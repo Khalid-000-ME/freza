@@ -23,3 +23,7 @@ scratch/
 
 # demo narration: working material for the builder
 docs/DEMO.md
+
+# probe artefacts and unrelated local files
+data/.cu-probe-markets.json
+*.pdf
