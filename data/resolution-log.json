@@ -1,5 +1,159 @@
 {
-  "updatedTs": 0,
-  "entries": [],
+  "updatedTs": 1796159886,
+  "entries": [
+    {
+      "productId": "demo-sol-1796158937",
+      "assetId": "sol",
+      "direction": "up",
+      "strike": 73.4233104998985,
+      "rung": 0,
+      "obs": {
+        "price": 73.24846253,
+        "conf": 0,
+        "publishTime": 1796159349,
+        "sourceKind": "api",
+        "label": "coingecko:solana@resolve"
+      },
+      "side": "no",
+      "tx": "YotM2Cj2zjBrUbcS9UyKJV3C9QRCEDYcvyLhhYjHpig55rfosCSN7NmGDeBgpdLUMxz7xsRdmdFDPtfs9EKmAf6",
+      "resolvedAt": 1796159373
+    },
+    {
+      "productId": "demo-sol-1796158937",
+      "assetId": "sol",
+      "direction": "up",
+      "strike": 73.5362953996955,
+      "rung": 1,
+      "obs": {
+        "price": 73.24846253,
+        "conf": 0,
+        "publishTime": 1796159349,
+        "sourceKind": "api",
+        "label": "coingecko:solana@resolve"
+      },
+      "side": "no",
+      "tx": "5jSCsat1vY18x1Vtou4w7kJvD4eBhiF9nRBdEUwjf8AM1MbHs7HZzdmbMzv6DxpBWcCns7C5NGyMz1nSXJ3S3XVR",
+      "resolvedAt": 1796159374
+    },
+    {
+      "productId": "demo-sol-1796158937",
+      "assetId": "sol",
+      "direction": "up",
+      "strike": 73.6492802994925,
+      "rung": 2,
+      "obs": {
+        "price": 73.24846253,
+        "conf": 0,
+        "publishTime": 1796159349,
+        "sourceKind": "api",
+        "label": "coingecko:solana@resolve"
+      },
+      "side": "no",
+      "tx": "31TW34P3kPpEZgukRE2T5XHXTJrfJ6NuB5fjDSVMjvSQhMxVBVB1yVLEwP2Wzsc5MbDzpdTE79U3ZNy9jpaZgBKM",
+      "resolvedAt": 1796159375
+    },
+    {
+      "productId": "demo-sol-1796158937",
+      "assetId": "sol",
+      "direction": "up",
+      "strike": 73.7622651992895,
+      "rung": 3,
+      "obs": {
+        "price": 73.24846253,
+        "conf": 0,
+        "publishTime": 1796159349,
+        "sourceKind": "api",
+        "label": "coingecko:solana@resolve"
+      },
+      "side": "no",
+      "tx": "5ufChiqCpap6cPUoy4h6Dgxg6yPrLnc846zBmR8hnfU9VPFyhz4DXR8TyMWY9nKNCGfX9AZjN9StjzaRmAfqbiJX",
+      "resolvedAt": 1796159376
+    },
+    {
+      "productId": "demo-sol-1796158937",
+      "assetId": "sol",
+      "direction": "up",
+      "strike": 73.87525009908651,
+      "rung": 4,
+      "obs": {
+        "price": 73.24846253,
+        "conf": 0,
+        "publishTime": 1796159349,
+        "sourceKind": "api",
+        "label": "coingecko:solana@resolve"
+      },
+      "side": "no",
+      "tx": "rfgw9UfjFHtHvQPphifXbUfEHbVkEqUoNaiUfjvv7YQAjTYT74NZqy2w9TqkcHjFQrsiSsMnEdgkSjPLv3kpLnZ",
+      "resolvedAt": 1796159377
+    },
+    {
+      "productId": "demo-sol-up-1796159424",
+      "assetId": "sol",
+      "direction": "up",
+      "strike": 73.26677464563251,
+      "rung": 0,
+      "obs": {
+        "price": 73.24445009,
+        "conf": 0,
+        "publishTime": 1796159814,
+        "sourceKind": "api",
+        "label": "coingecko:solana@resolve"
+      },
+      "side": "no",
+      "tx": "4VmsAty7RwfVL1QHk5LXiM22NzwyYYhNxfkhX7YoaTvYGAR6MKiZDQr9bTzG7z8doE8mUpvaFJtRGNKG4oXGGu8V",
+      "resolvedAt": 1796159841
+    },
+    {
+      "productId": "demo-sol-up-1796159424",
+      "assetId": "sol",
+      "direction": "up",
+      "strike": 73.3033988768975,
+      "rung": 1,
+      "obs": {
+        "price": 73.24445009,
+        "conf": 0,
+        "publishTime": 1796159814,
+        "sourceKind": "api",
+        "label": "coingecko:solana@resolve"
+      },
+      "side": "no",
+      "tx": "3YY6nEuNQU55gJNY9KVdMLrJQ8bgyvSTqGgVaiRnhPbuUqxYvu75KLLWobsL9sqjU52BrVJsHdgGN5StNqQ2Us4o",
+      "resolvedAt": 1796159842
+    },
+    {
+      "productId": "demo-sol-down-1796159469",
+      "assetId": "sol",
+      "direction": "down",
+      "strike": 73.18981202148751,
+      "rung": 0,
+      "obs": {
+        "price": 73.24445009,
+        "conf": 0,
+        "publishTime": 1796159814,
+        "sourceKind": "api",
+        "label": "coingecko:solana@resolve"
+      },
+      "side": "no",
+      "tx": "3Gawmuz1vhqtX2nodiWhKTbJRmTMgnK4fmT8FpSNLk7VTBsCdZTPJVYckzmSTCbtD3AsD7svX4qUXBAbVdGCnzTC",
+      "resolvedAt": 1796159885
+    },
+    {
+      "productId": "demo-sol-down-1796159469",
+      "assetId": "sol",
+      "direction": "down",
+      "strike": 73.15320796446251,
+      "rung": 1,
+      "obs": {
+        "price": 73.24445009,
+        "conf": 0,
+        "publishTime": 1796159814,
+        "sourceKind": "api",
+        "label": "coingecko:solana@resolve"
+      },
+      "side": "no",
+      "tx": "hY25yjwFg24z9kznLh7Vt11THbFJAAUEKRzKDinp63RJuSpoXsWhECLCNVtXgmViCRffCmpQgxMPQyYBw5qJJXi",
+      "resolvedAt": 1796159886
+    }
+  ],
   "comment": "Public audit trail: every rung resolution with its observation and evidence hash."
 }
