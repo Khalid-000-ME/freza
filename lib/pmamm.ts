@@ -16,7 +16,7 @@ import { PmAmmClient, type MarketAccount } from "@pm-amm/sdk";
 import { estimateSwapOutput, i80f48ToNumber, priceFromReserves } from "@pm-amm/sdk/math";
 import { Connection, PublicKey } from "@solana/web3.js";
 import { CONFIG, assertDevnet } from "@/config";
-import { toRaw } from "@/lib/pricing";
+import { toHuman, toRaw } from "@/lib/pricing";
 
 export const PROGRAM_ID = new PublicKey(CONFIG.pmAmmProgramId);
 export const USDC_MINT = new PublicKey(CONFIG.usdcMint);
@@ -56,13 +56,55 @@ export function effectiveL(
 }
 
 /**
+ * What a rung costs and what it should deliver.
+ *
+ * Sizing is done off `priceFromReserves`, NOT `estimateSwapOutput`. Measured
+ * on devnet: the curve price tracked the realised fill closely (quoted
+ * 43.32%, realised 45.65% for a 4 mUSDC order against a 60 mUSDC pool — about
+ * 5% of impact), while `estimateSwapOutput` returned ~9.5 tokens for a
+ * near-zero input on a traded market, so its absolute scale cannot be relied
+ * on for either sizing or a slippage bound.
+ *
+ * `IMPACT_ALLOWANCE` is the depth-driven shortfall we expect to absorb. It is
+ * deliberately generous: a rejected buy costs the user a retry, while a
+ * `minOutput` set too tight fails on chain with SlippageExceeded even when
+ * nothing moved.
+ */
+export const SWAP_FEE_RATE_INV = 1 - SWAP_FEE_RATE;
+export const IMPACT_ALLOWANCE = 0.12;
+
+export function sizeRung(
+  market: MarketAccount,
+  targetTokens: number,
+  nowSecs: number = Math.floor(Date.now() / 1000),
+): {
+  amountInRaw: number;
+  minOutRaw: number;
+  usdcInHuman: number;
+  curvePrice: number;
+  /** Cover we expect to land, allowing for price impact. */
+  tokensExpected: number;
+} {
+  const curvePrice = marketPrice(market, nowSecs);
+  const usdcInHuman = (targetTokens * curvePrice) / SWAP_FEE_RATE_INV;
+  const tokensExpected = targetTokens * (1 - IMPACT_ALLOWANCE);
+  return {
+    amountInRaw: toRaw(usdcInHuman),
+    minOutRaw: Math.max(1, toRaw(tokensExpected)),
+    usdcInHuman,
+    curvePrice,
+    tokensExpected,
+  };
+}
+
+/**
  * minOutput for a USDC->YES buy, fee-aware, with explicit slippage tolerance.
  * `usdcInHuman` is what the user pays; only 0.98 of it reaches the curve.
  */
 export function sizeMinOut(
   market: MarketAccount,
   usdcInHuman: number,
-  slippage = 0.01,
+  slippage = IMPACT_ALLOWANCE,
   nowSecs: number = Math.floor(Date.now() / 1000),
 ): { amountInRaw: number; minOutRaw: number; estTokens: number; priceAfter: number } {
   const lEff = effectiveL(market, nowSecs);
