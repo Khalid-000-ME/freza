@@ -2,6 +2,7 @@ import type { Direction } from "../lib/pricing-core.cjs";
 
 export type AssetSource =
   | { kind: "pyth"; feedId: string; symbol: string }
+  | { kind: "coingecko"; coinId?: string; fiat?: string; symbol: string }
   | { kind: "attested"; adapter: "fare-v1" };
 
 export type AssetConfig = {

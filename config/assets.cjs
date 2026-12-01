@@ -104,11 +104,11 @@ const ASSETS = [
     blurb: "A volatile corridor. Nobody locks this for two weeks.",
     class: "fx",
     direction: "down",
-    source: {
-      kind: "pyth",
-      feedId: "032a2eba1c2635bf973e95fb62b2c0705c1be2603b9572cc8d5edeaf8744e058",
-      symbol: "FX.USD/TRY",
-    },
+    /* Pyth publishes FX.USD/TRY
+       (032a2eba1c2635bf973e95fb62b2c0705c1be2603b9572cc8d5edeaf8744e058) and it
+       is the better source, but our key is not entitled to it — so this ships
+       on CoinGecko and is badged as a public API rather than an oracle. */
+    source: { kind: "coingecko", fiat: "try", symbol: "USD/TRY" },
     sigma: 0.15,
     cap: 0.12,
     rungCount: 5,
@@ -126,11 +126,10 @@ const ASSETS = [
     blurb: "A managed float. The lock is nearly free — and so is the pain it removes.",
     class: "fx",
     direction: "down",
-    source: {
-      kind: "pyth",
-      feedId: "0ac0f9a2886fc2dd708bc66cc2cea359052ce89d324f45d95fadbc6c4fcf1809",
-      symbol: "FX.USD/INR",
-    },
+    /* Pyth has FX.USD/INR
+       (0ac0f9a2886fc2dd708bc66cc2cea359052ce89d324f45d95fadbc6c4fcf1809); same
+       entitlement story as USD/TRY. */
+    source: { kind: "coingecko", fiat: "inr", symbol: "USD/INR" },
     sigma: 0.05,
     cap: 0.04,
     rungCount: 4,
@@ -148,7 +147,7 @@ const ASSETS = [
     blurb: "Not shipped: no Pyth feed exists for USD/NGN.",
     class: "fx",
     direction: "down",
-    source: { kind: "pyth", feedId: "", symbol: "FX.USD/NGN" },
+    source: { kind: "coingecko", fiat: "ngn", symbol: "USD/NGN" },
     sigma: 0.28,
     cap: 0.15,
     rungCount: 5,
@@ -158,11 +157,11 @@ const ASSETS = [
     tier: "primary",
     priceCurrency: "NGN",
     deliveredCurrency: "NGN",
-    enabled: false,
+    enabled: true,
     note:
-      "Pyth publishes no USD/NGN feed (checked 2026-11-30). Shipping it would mean " +
-      "attesting our own FX prints, which we are not willing to do for a corridor " +
-      "where a public feed is the honest answer. USD/TRY ships instead.",
+      "Pyth publishes no USD/NGN feed at all, so this corridor settles from CoinGecko's " +
+      "published rate — a public API, not an oracle. Every settlement observation is in " +
+      "the public log.",
   },
 
   /* ---------------- SECONDARY — one config row each ---------------- */
@@ -172,11 +171,10 @@ const ASSETS = [
     blurb: "Our test harness: the only tenor short enough to settle on camera.",
     class: "crypto",
     direction: "up",
-    source: {
-      kind: "pyth",
-      feedId: "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
-      symbol: "Crypto.SOL/USD",
-    },
+    /* Pyth has Crypto.SOL/USD
+       (ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d); same
+       entitlement story. */
+    source: { kind: "coingecko", coinId: "solana", symbol: "SOL/USD" },
     sigma: 0.70,
     cap: 0.20,
     rungCount: 5,
@@ -207,8 +205,12 @@ const ASSETS = [
     maxNotional: 5000,
     tier: "secondary",
     priceCurrency: "USD",
-    enabled: true,
-    note: "Adjacent to Roster Finance (Stocklana 1st place), who sell capped-loss options on tokenized stocks.",
+    enabled: false,
+    note:
+      "Needs Pyth's Equity.US.SPY/USD feed, which our key is not entitled to. CoinGecko only " +
+      "carries tokenized SPY proxies, which are a different underlying with their own basis, " +
+      "so this row waits for the feed rather than quietly settling on a proxy. " +
+      "Adjacent to Roster Finance (Stocklana 1st place), who sell capped-loss options on tokenized stocks.",
   },
 ];
 
