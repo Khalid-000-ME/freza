@@ -16,13 +16,13 @@ const { getAssociatedTokenAddressSync } = require("@solana/spl-token");
 const { requireAsset, DEMO_TENOR_SECS } = require("../config/assets.cjs");
 const pricing = require("../lib/pricing-core.cjs");
 const { CONFIG } = require("../config/runtime.cjs");
-const { buildBuyGroups, simulateGroup } = require("../lib/buy.cjs");
+const { sizeAndSimulate } = require("../lib/buy.cjs");
 const {
   makeClient,
   loadProducts,
   saveProducts,
   appendResolutionLog,
-  pythSpot,
+  spotFor,
   checkObservation,
   arg,
   log,
@@ -46,18 +46,30 @@ async function main() {
   log(`demo: ${asset.id}, ${secs}s tenor, notional ${NOTIONAL}, keeper ${owner.toBase58()}`);
 
   /* ---------- 1. spot ---------- */
-  const obs = await pythSpot(asset.source.feedId);
+  const obs = await spotFor(asset);
   const guard = checkObservation(obs);
   if (!guard.ok) throw new Error(`bad spot: ${guard.reason}`);
-  log(`spot ${obs.price} (pyth, publishTime ${obs.publishTime})`);
+  log(`spot ${obs.price} (${obs.sourceKind}: ${obs.label}, publishTime ${obs.publishTime})`);
 
   /* ---------- 2. ladder ---------- */
+  /* The asset's cap is set for its real tenors. Over a few minutes it would
+     sit tens of sigma away and the lock would be worthless, so a short demo
+     needs a cap in proportion to what the price can do in the time. */
+  const days = secs / 86400;
+  const cap = arg("cap") ? Number(arg("cap")) : pricing.suggestCap(asset.sigma, days);
+  const plaus = pricing.capPlausibility(cap, asset.sigma, days);
+  log(
+    `cap ${(cap * 100).toFixed(2)}% = ${plaus.sigmas.toFixed(1)} sigma ` +
+      `(1 sigma = ${(plaus.sigmaMovePct * 100).toFixed(2)}% over ${(days * 24 * 60).toFixed(0)} min) ` +
+      `[${plaus.verdict}]`,
+  );
+
   const ladder = pricing.buildLadder({
     spot: obs.price,
     sigma: asset.sigma,
-    days: secs / 86400,
+    days,
     notional: NOTIONAL,
-    cap: asset.cap,
+    cap,
     rungCount: asset.rungCount,
     direction: asset.direction,
     loadBps: CONFIG.loadBps,
@@ -100,7 +112,7 @@ async function main() {
     class: asset.class,
     direction: asset.direction,
     label: `${asset.label} (demo, ${Math.round(secs / 60)} min)`,
-    sourceKind: "pyth",
+    sourceKind: obs.sourceKind,
     priceCurrency: asset.priceCurrency,
     tenorDays: secs / 86400,
     createdTs,
@@ -108,7 +120,7 @@ async function main() {
     spotAtCreation: obs.price,
     spotObservation: obs,
     sigma: asset.sigma,
-    cap: asset.cap,
+    cap,
     rungCount: asset.rungCount,
     rungs,
     status: "open",
@@ -118,45 +130,31 @@ async function main() {
   saveProducts(products);
 
   /* ---------- 4. buy, with a real CU measurement ---------- */
-  const buyRungs = [];
-  for (const r of rungs) {
-    const market = await client.fetchMarket(new PublicKey(r.market));
-    const nowSecs = Math.floor(Date.now() / 1000);
-    const { i80f48ToNumber, priceFromReserves, estimateSwapOutput } = require("@pm-amm/sdk/math");
-    const lEff = i80f48ToNumber(market.lZero) * Math.sqrt(Math.max(market.endTs.toNumber() - nowSecs, 1));
-    const price = priceFromReserves(i80f48ToNumber(market.reserveYes), i80f48ToNumber(market.reserveNo), lEff);
-    // Buy `rungNotional` YES tokens; only 0.98 of the USDC reaches the curve.
-    const usdcIn = (ladder.rungNotional * price) / 0.98;
-    const amountInRaw = pricing.toRaw(usdcIn);
-    const { output } = estimateSwapOutput(
-      i80f48ToNumber(market.reserveYes),
-      i80f48ToNumber(market.reserveNo),
-      lEff,
-      amountInRaw * 0.98,
-      "yes",
-    );
-    buyRungs.push({
+  const { groups, sized } = await sizeAndSimulate(
+    client,
+    connection,
+    owner,
+    rungs.map((r) => ({
       index: r.index,
       market: r.market,
       yesMint: r.yesMint,
-      usdcIn,
-      amountInRaw,
-      minOut: Math.max(1, Math.floor(output * 0.99)),
-    });
-    log(`  rung ${r.index}: curve ${(price * 100).toFixed(2)}% -> pay ${usdcIn.toFixed(4)} USDC`);
+      targetTokens: ladder.rungNotional,
+    })),
+    CONFIG.usdcMint,
+  );
+
+  for (const s of sized) {
+    log(
+      `  rung ${s.index}: curve ${(s.curvePrice * 100).toFixed(2)}% -> pay ${s.usdcIn.toFixed(4)} mUSDC, ` +
+        `floor ${s.floorTokens.toFixed(4)} cover (${(s.allowance * 100).toFixed(0)}% allowance), ` +
+        `${(s.unitsConsumed || 0).toLocaleString("en-US")} CU`,
+    );
   }
 
-  const totalPaid = buyRungs.reduce((n, r) => n + r.usdcIn, 0);
-  log(`premium to pay: ${totalPaid.toFixed(4)} USDC (${((totalPaid / NOTIONAL) * 100).toFixed(2)}%)`);
+  const totalPaid = sized.reduce((n, s) => n + s.usdcIn, 0);
+  log(`premium to pay: ${totalPaid.toFixed(4)} mUSDC (${((totalPaid / NOTIONAL) * 100).toFixed(2)}%)`);
 
-  const { groups } = await buildBuyGroups(client, owner, buyRungs, CONFIG.usdcMint);
   for (const g of groups) {
-    const sim = await simulateGroup(connection, owner, g.instructions);
-    log(`  simulate ${g.label}: unitsConsumed=${sim.unitsConsumed} err=${JSON.stringify(sim.err)}`);
-    if (sim.err) {
-      log(`  simulation logs:\n${sim.logs.slice(-12).join("\n")}`);
-      throw new Error("buy simulation failed — not sending");
-    }
     const sig = await client.sendIxs(g.instructions);
     log(`  buy ${g.label} sent: ${sig}`);
   }
@@ -167,7 +165,7 @@ async function main() {
   await sleep(Math.max(waitMs, 0));
 
   /* ---------- 6. resolve ---------- */
-  const settle = await pythSpot(asset.source.feedId, product.expiryTs);
+  const settle = await spotFor(asset, product.expiryTs);
   const g2 = checkObservation(settle, product.expiryTs);
   if (!g2.ok) throw new Error(`refusing to resolve: ${g2.reason}`);
   log(`settlement ${settle.price} (publishTime ${settle.publishTime})`);

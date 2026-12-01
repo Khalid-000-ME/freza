@@ -113,7 +113,7 @@ async function main() {
       usdcIn,
       amountInRaw,
       /* A compute probe must not fail on price movement. Production sizing
-         keeps a real slippage bound — see sizeMinOut in lib/pmamm.ts. */
+         keeps a real bound — see sizeRung in lib/buy.cjs. */
       minOut: 1,
       estOut: Math.floor(output),
     });
