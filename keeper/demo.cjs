@@ -4,7 +4,7 @@
  *
  *   node keeper/demo.cjs
  *
- * Creates a 10-minute SOL ladder (300s is the on-chain minimum), buys a lock
+ * Creates a 10-minute SOL ladder (the on-chain floor is just over 300s), buys a lock
  * from the keeper wallet, measures the real compute units at 5 rungs, waits for
  * expiry, resolves from the oracle, claims, and prints what arrived.
  *
@@ -36,7 +36,12 @@ async function main() {
   const owner = keypair.publicKey;
   const asset = requireAsset(String(arg("asset", "sol")));
   const secs = Number(arg("secs", DEMO_TENOR_SECS));
-  if (secs < 300) throw new Error("durationSecs must be >= 300");
+  if (secs <= 300) {
+    throw new Error(
+      `durationSecs must be > 300 (on-chain floor is strictly greater; ` +
+        `use >= ${CONFIG.recommendedMinDurationSecs})`,
+    );
+  }
 
   log(`demo: ${asset.id}, ${secs}s tenor, notional ${NOTIONAL}, keeper ${owner.toBase58()}`);
 
