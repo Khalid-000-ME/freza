@@ -1,0 +1,4 @@
+{
+  "comment": "Our own wallets. /stats subtracts these so outside traction is never overstated. Add every wallet you test with.",
+  "wallets": []
+}
