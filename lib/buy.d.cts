@@ -49,3 +49,39 @@ export function simulateGroup(
   payer: string | PublicKey,
   instructions: TransactionInstruction[],
 ): Promise<{ unitsConsumed: number | null; err: unknown; logs: string[] }>;
+
+export const IMPACT_ALLOWANCE: number;
+
+/** Price a rung off the curve and set a minOutput the chain will accept. */
+export function sizeRung(
+  market: import("@pm-amm/sdk").MarketAccount,
+  targetTokens: number,
+  nowSecs?: number,
+  allowance?: number,
+): {
+  amountInRaw: number;
+  minOutRaw: number;
+  usdcInHuman: number;
+  curvePrice: number;
+  tokensExpected: number;
+};
+
+export type SizedRung = {
+  index: number;
+  /** The minOutput allowance the chain actually accepted. */
+  allowance: number;
+  usdcIn: number;
+  curvePrice: number;
+  floorTokens: number;
+  unitsConsumed: number | null;
+};
+
+/** Size and simulate each rung, relaxing the floor only as far as required. */
+export function sizeAndSimulate(
+  client: unknown,
+  connection: Connection,
+  owner: string | PublicKey,
+  specs: Array<{ index: number; market: string; yesMint: string; targetTokens: number }>,
+  collateralMint: string | PublicKey,
+  allowances?: number[],
+): Promise<{ groups: BuyGroup[]; sized: SizedRung[] }>;
