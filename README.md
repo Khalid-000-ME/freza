@@ -7,8 +7,9 @@
 Freza freezes a price you have not paid yet — a flight fare, or the amount your family receives
 when you send money home — for a small fee, and pays you the difference if it moves against you.
 Each lock is a ladder of [pm-AMM](https://pm-amm-devnet.vercel.app) binary markets on Solana, one
-market per step of the move. Currencies, crypto and equities settle from Pyth; fares settle from a
-signed observation whose raw evidence is published, because no oracle covers one route on one date.
+market per step of the move. Currency and crypto locks settle from CoinGecko's published rate;
+fares settle from a signed observation whose raw evidence is published, because no oracle covers
+one route on one date.
 
 ---
 
@@ -42,10 +43,15 @@ use. Reproduce any row with `python3 scripts/verify-pricing.py`.
 |---|---|---|---|
 | Delhi → Dubai economy fare | rises | 14 d | **3.41%** |
 | Delhi → Dubai economy fare | rises | 7 d | 2.35% |
-| Lira your family receives (USD/TRY) | falls | 14 d | **1.45%** |
+| Naira your family receives (USD/NGN) | falls | 14 d | **2.75%** |
+| Lira your family receives (USD/TRY) | falls | 14 d | 1.45% |
 | Rupees your family receives (USD/INR) | falls | 14 d | 0.48% |
-| SOL | rises | 7 d | 4.74% |
-| S&P 500 (SPY) | rises | 14 d | 1.75% |
+| SOL | rises | 1 d | 1.77% |
+
+A cap is only worth selling if it is in proportion to what the price can do in the time. Freza
+checks that before creating a product: SOL at σ 0.70 moves 0.26% at one sigma over seven minutes,
+so a 20% cap there would sit 78 sigma away and the lock could never pay. `suggestCap` picks three
+sigma, and the keeper warns rather than quietly shipping a worthless ladder.
 
 ## What a ladder costs to run
 
@@ -169,12 +175,15 @@ program. A settlement price landing exactly on a strike is a tie, and resolves a
 
 | Source | Covers | Mechanism |
 |---|---|---|
-| **Pyth** | FX, crypto, equities | A public feed: anyone can read the same number at the same second. [`lib/sources/pyth.ts`](lib/sources/pyth.ts) |
+| **CoinGecko** | FX, crypto | A public API read over HTTPS. Fiat rates come from `/exchange_rates` via the BTC cross, which avoids the peg basis you inherit by proxying USD with a stablecoin. It is an API, not an oracle, so these settle trusted-operator and every observation is logged. [`lib/sources/coingecko.cjs`](lib/sources/coingecko.cjs) |
+| **Pyth** | FX, crypto, equities — *supported, preferred, not currently active* | A public feed anyone can read at the same second. The integration is complete and selected per asset in [`config/assets.cjs`](config/assets.cjs); it switches on as soon as a key entitled to the feeds is supplied. [`lib/sources/pyth.ts`](lib/sources/pyth.ts) |
 | **Attested** | flight fares | The keeper pins the exact query, archives the raw upstream response, publishes its sha256 and signs price + timestamp + query. Anyone can re-run the query and check the hash. This is a trusted operator rather than a trustless oracle; productionising it takes a multi-source median and a dispute window. [`lib/sources/attested.ts`](lib/sources/attested.ts) |
 
 The keeper **refuses to settle** on a bad observation — a confidence interval wider than 0.5% of
 the price, a print more than 120 seconds from expiry, or an archive whose hash or signature does
-not verify. It logs the reason, skips, and retries on the next pass.
+not verify. It logs the reason, skips, and retries on the next pass. A public API publishes no
+confidence interval, so that particular guard cannot apply to CoinGecko-sourced products; the
+staleness guard does, and the source is badged in the UI so the difference is visible.
 
 A lock pays **in steps of `cap/n`** and **stops at the cap**: between steps it under-pays by up to
 one step, and nothing beyond the cap is covered. That table is rendered on the buy screen before

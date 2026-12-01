@@ -125,8 +125,16 @@ P(S_T > K) = Φ(d2)          P(S_T < K) = Φ(−d2)`}
         <h2 className="font-display font-semibold">Where prices come from</h2>
         <ul className="mt-2 list-disc space-y-2 pl-5 text-dim">
           <li>
-            <strong>Remittance FX, crypto, equities</strong> settle from a{" "}
-            <strong>public Pyth feed</strong>. Anyone can read the same number at the same second.
+            <strong>Remittance FX and crypto</strong> settle from{" "}
+            <strong>CoinGecko&apos;s published rate</strong> — a public API, read over HTTPS.
+            Fiat rates come from the BTC cross rather than a stablecoin proxy, so a depegged
+            stablecoin cannot leak into your lock. It is an API and not an oracle, so these
+            settle on our observation of it, and every observation is in the log.
+          </li>
+          <li>
+            <strong>Pyth is supported and preferred</strong>, and switches on per asset as soon
+            as a key entitled to the feeds is in place. Nothing settles from it today, which is
+            why its mark is not on the landing page.
           </li>
           <li>
             <strong>Flight fares</strong> have no feed and never will — no oracle covers one route
@@ -141,7 +149,10 @@ P(S_T > K) = Φ(d2)          P(S_T < K) = Φ(−d2)`}
         <p className="mt-2 text-dim">
           Either way the keeper <strong>refuses to resolve</strong> on a bad observation: a
           confidence interval wider than 0.5% of the price, a print more than 120 seconds from
-          expiry, or an archive whose hash does not match. It logs the reason, skips, and retries.
+          expiry, or an archive whose hash or signature does not verify. It logs the reason,
+          skips, and retries. A public API publishes no confidence interval, so that guard
+          cannot run for those products — the staleness guard still does, and the badge on every
+          price tells you which source you are trusting.
         </p>
         <p className="mt-2 text-xs">
           <a className="text-freza underline" href="/api/resolution-log" target="_blank" rel="noreferrer">
