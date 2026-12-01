@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 32" fill="none" role="img" aria-label="Freza">
+  <g fill="currentColor">
+    <rect x="1" y="3.4" width="22" height="3.2" rx="0.5"/>
+    <rect x="1" y="9" width="17.8" height="3.2" rx="0.5"/>
+    <rect x="1" y="14.6" width="13.6" height="3.2" rx="0.5"/>
+    <rect x="1" y="20.2" width="9.4" height="3.2" rx="0.5"/>
+    <rect x="1" y="25.8" width="5.2" height="3.2" rx="0.5"/>
+  </g>
+  <text x="34" y="23" fill="currentColor"
+        font-family="Raleway, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+        font-size="25" font-weight="600" letter-spacing="-0.5">Freza</text>
+</svg>
