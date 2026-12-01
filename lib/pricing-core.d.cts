@@ -78,6 +78,13 @@ export function payoutTableForTokens(
   notional: number,
   movesPct?: number[],
 ): PayoutRow[];
+export function sigmaMove(sigma: number, days: number): number;
+export function capPlausibility(
+  cap: number,
+  sigma: number,
+  days: number,
+): { sigmas: number; sigmaMovePct: number; verdict: "sane" | "unreachable" | "too-tight" };
+export function suggestCap(sigma: number, days: number, sigmas?: number): number;
 export function clampBps(bps: number): number;
 export function seedPriceBps(fairDigital: number, loadBps?: number): number;
 export function realisedSigma(observations: number[], periodsPerYear: number, floorSigma: number): number;
