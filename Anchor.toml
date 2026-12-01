@@ -1,0 +1,17 @@
+# Phase 2 only. Nothing here is deployed; `programs/price_lock` is a reviewed
+# skeleton with todo!() bodies so it cannot be mistaken for audited code.
+[toolchain]
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+price_lock = "Lat3h11111111111111111111111111111111111111"
+
+[provider]
+cluster = "devnet"
+wallet = "./keeper/keeper-keypair.json"
+
+[scripts]
+test = "echo 'Phase 2 tests are not written yet — Phase 1 ships with zero custom contracts.'"
