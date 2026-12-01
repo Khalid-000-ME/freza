@@ -9,6 +9,8 @@ export const CONFIG: {
   maxLagSecs: number;
   quoteTtlSecs: number;
   resolveIntervalMins: number;
+  minMarketDurationSecs: number;
+  recommendedMinDurationSecs: number;
   pyth: { hermesUrl: string; apiKey: string };
   fare: { kind: "manual" | "amadeus" };
   keeperKeypair: string;

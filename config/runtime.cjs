@@ -23,6 +23,13 @@ const CONFIG = {
   quoteTtlSecs: 30,
   /** Keeper resolve cadence, minutes (documented for the cron line in the README). */
   resolveIntervalMins: 15,
+  /**
+   * On-chain floor: initialize_market requires `end_ts > now + 300`, i.e.
+   * STRICTLY more than 300s, not ">= 300" as llms.txt words it. 360 leaves
+   * room for the seconds between building and landing the transaction.
+   */
+  minMarketDurationSecs: 301,
+  recommendedMinDurationSecs: 360,
 
   pyth: {
     hermesUrl: process.env.PYTH_HERMES_URL || "https://hermes.pyth.network",

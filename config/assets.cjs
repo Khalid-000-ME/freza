@@ -224,7 +224,7 @@ function requireAsset(id) {
   return a;
 }
 
-/** Short-tenor demo product: 10 minutes on SOL (on-chain minimum is 300s). */
+/** Short-tenor demo product: 10 minutes on SOL (the on-chain floor is just over 300s). */
 const DEMO_TENOR_SECS = 600;
 
 module.exports = { ASSETS, ENABLED_ASSETS, getAsset, requireAsset, DEMO_TENOR_SECS };
