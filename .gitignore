@@ -1,0 +1,19 @@
+# dependencies and build output
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets and keys — never commit these
+.env
+.env.local
+.env*.local
+keeper/keeper-keypair.json
+*.keypair.json
+
+# local working material, not part of the project
+PRD.md
+docs/VERIFIED.md
+scratch/
+*.log
