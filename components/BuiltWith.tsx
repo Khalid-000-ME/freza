@@ -8,6 +8,10 @@
  *
  * pm-AMM publishes no logo asset (its site ships only a 16px favicon), so it
  * is set as a wordmark rather than a redrawn approximation.
+ *
+ * Pyth's mark is deliberately absent: Freza supports Pyth and prefers it, but
+ * our key is not entitled to the feeds, so nothing currently settles from it.
+ * A logo for something the app does not actually use would be a false claim.
  */
 const MARKS = [
   {
@@ -17,8 +21,8 @@ const MARKS = [
     className: "h-3.5",
   },
   {
-    name: "Pyth",
-    src: "/brands/pyth.svg",
+    name: "CoinGecko",
+    src: "/brands/coingecko.png",
     href: "/how-it-works#settlement",
     className: "h-4",
   },
