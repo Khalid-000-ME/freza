@@ -69,6 +69,15 @@ export function payoutTable(
   notional: number,
   movesPct?: number[],
 ): PayoutRow[];
+export function payoutTableForTokens(
+  spot: number,
+  direction: Direction,
+  rungs: Array<{ strike: number; tokens: number }>,
+  capPct: number,
+  stepPct: number,
+  notional: number,
+  movesPct?: number[],
+): PayoutRow[];
 export function clampBps(bps: number): number;
 export function seedPriceBps(fairDigital: number, loadBps?: number): number;
 export function realisedSigma(observations: number[], periodsPerYear: number, floorSigma: number): number;

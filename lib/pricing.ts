@@ -21,6 +21,7 @@ export {
   rungsPaid,
   payout,
   payoutTable,
+  payoutTableForTokens,
   clampBps,
   seedPriceBps,
   realisedSigma,
