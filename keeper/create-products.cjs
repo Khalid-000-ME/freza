@@ -28,10 +28,23 @@ const {
 } = require("./common.cjs");
 const fs = require("node:fs");
 
-/** Seed scales with the rung's fair value so capital isn't stranded on tails. */
-function seedForRung(fairDigital) {
-  const seed = 20 * Math.max(fairDigital, 0.05);
-  return Math.round(seed * 100) / 100;
+/**
+ * How much collateral to seed into a rung.
+ *
+ * A rung must be able to SELL `coverPerRung` YES tokens without the price
+ * impact eating the cover. Measured on devnet: a 20 mUSDC pool filled only a
+ * third of a 10-token order. Depth in USDC scales with tokens x price, so:
+ *
+ *   seed ~= 3 x coverPerRung x digital
+ *
+ * capped, because a ladder for the largest allowed lock would otherwise need
+ * more collateral than the keeper holds. Locks bigger than `depthNotional`
+ * will see a liquidity warning on the quote screen rather than silently
+ * receiving less cover than they paid for.
+ */
+function seedForRung(fairDigital, coverPerRung) {
+  const seed = 3 * coverPerRung * Math.max(fairDigital, 0.02);
+  return Math.round(Math.min(Math.max(seed, 10), 120) * 100) / 100;
 }
 
 function truncateNameBytes(name, maxBytes = 64) {
@@ -96,13 +109,17 @@ async function createLadder(ctx, asset, tenorSecs, tenorDays) {
       `direction ${asset.direction}, ${asset.rungCount} rungs, cap ${(asset.cap * 100).toFixed(1)}%`,
   );
 
+  /* The cover one rung must be able to sell, for a lock of `depthNotional`. */
+  const depthNotional = Math.min(asset.maxNotional, Number(arg("depth", 500)));
+  const coverPerRung = depthNotional * step;
+
   const rungs = [];
   let totalSeed = 0;
   for (let i = 0; i < asset.rungCount; i++) {
     const K = pricing.strikeFor(S, step, i, asset.direction);
     const fair = pricing.digital(S, K, asset.sigma, T, asset.direction);
     const seedBps = pricing.seedPriceBps(fair, CONFIG.loadBps);
-    const depositUsdc = seedForRung(fair);
+    const depositUsdc = seedForRung(fair, coverPerRung);
     totalSeed += depositUsdc;
     const name = truncateNameBytes(`${asset.id} ${tenorDays}d K=${K.toFixed(4)}`);
 
@@ -169,7 +186,10 @@ async function createLadder(ctx, asset, tenorSecs, tenorDays) {
     note: asset.note,
   };
 
-  log(`  -> product ${product.id}, seeded ${totalSeed.toFixed(2)} USDC across ${rungs.length} rungs`);
+  log(
+    `  -> product ${product.id}, seeded ${totalSeed.toFixed(2)} mUSDC across ${rungs.length} rungs ` +
+      `(deep enough for locks up to ~${depthNotional} mUSDC)`,
+  );
   return product;
 }
 
@@ -189,7 +209,12 @@ async function main() {
   for (const asset of assets) {
     if (secsArg) {
       const secs = Number(secsArg);
-      if (secs < 300) throw new Error("durationSecs must be >= 300 (on-chain minimum)");
+      if (secs < CONFIG.minMarketDurationSecs) {
+        throw new Error(
+          `durationSecs must be > 300 (on-chain floor is strictly greater; use ` +
+            `>= ${CONFIG.recommendedMinDurationSecs} to allow for signing latency)`,
+        );
+      }
       products.push(await createLadder(ctx, asset, secs, secs / 86400));
       continue;
     }
