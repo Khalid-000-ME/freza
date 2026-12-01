@@ -19,7 +19,7 @@ const {
   makeClient,
   loadProducts,
   saveProducts,
-  pythSpot,
+  spotFor,
   checkObservation,
   ATTESTATION_DIR,
   readJson,
@@ -82,7 +82,7 @@ function latestAttestation(assetId) {
 }
 
 async function getSpot(asset) {
-  if (asset.source.kind === "pyth") return pythSpot(asset.source.feedId);
+  if (asset.source.kind !== "attested") return spotFor(asset);
   const obs = latestAttestation(asset.id);
   if (!obs) {
     throw new Error(
@@ -108,6 +108,18 @@ async function createLadder(ctx, asset, tenorSecs, tenorDays) {
     `${asset.id} ${tenorDays}d (${tenorSecs}s): spot ${S} ${asset.priceCurrency}, ` +
       `direction ${asset.direction}, ${asset.rungCount} rungs, cap ${(asset.cap * 100).toFixed(1)}%`,
   );
+
+  const plaus = pricing.capPlausibility(asset.cap, asset.sigma, tenorDays);
+  if (plaus.verdict !== "sane") {
+    log(
+      `  ! cap ${(asset.cap * 100).toFixed(2)}% is ${plaus.sigmas.toFixed(1)} sigma out ` +
+        `(1 sigma = ${(plaus.sigmaMovePct * 100).toFixed(2)}% over ${tenorDays}d): ` +
+        (plaus.verdict === "unreachable"
+          ? `this lock would almost never pay. Suggested cap ` +
+            `${(pricing.suggestCap(asset.sigma, tenorDays) * 100).toFixed(2)}%.`
+          : `this lock would pay in full almost every time, leaving nothing to sell.`),
+    );
+  }
 
   /* The cover one rung must be able to sell, for a lock of `depthNotional`. */
   const depthNotional = Math.min(asset.maxNotional, Number(arg("depth", 500)));

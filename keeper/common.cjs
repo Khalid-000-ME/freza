@@ -104,6 +104,16 @@ async function pythSpot(feedId, atTs) {
   };
 }
 
+/** Spot for any asset, whichever source its config names. */
+async function spotFor(asset, atTs) {
+  if (asset.source.kind === "pyth") return pythSpot(asset.source.feedId, atTs);
+  if (asset.source.kind === "coingecko") {
+    const { coingeckoSpot, coingeckoSettlement } = require("../lib/sources/coingecko.cjs");
+    return atTs ? coingeckoSettlement(asset.source, atTs) : coingeckoSpot(asset.source);
+  }
+  throw new Error(`spotFor: ${asset.id} has no live source (kind ${asset.source.kind})`);
+}
+
 /** The §7.4 guards, in the keeper. Skip and retry rather than resolve on garbage. */
 function checkObservation(obs, expectedTs) {
   if (!Number.isFinite(obs.price) || obs.price <= 0) {
@@ -112,9 +122,13 @@ function checkObservation(obs, expectedTs) {
   if (!Number.isFinite(obs.conf) || obs.conf < 0) {
     return { ok: false, reason: `invalid confidence (${obs.conf})` };
   }
-  const confPct = obs.conf / obs.price;
-  if (confPct > CONFIG.maxConfPct) {
-    return { ok: false, reason: `confidence too wide: ${(confPct * 100).toFixed(4)}%` };
+  /* A public API publishes no confidence interval, so that guard cannot run
+     for it; staleness still applies. */
+  if (!(obs.sourceKind === "api" && obs.conf === 0)) {
+    const confPct = obs.conf / obs.price;
+    if (confPct > CONFIG.maxConfPct) {
+      return { ok: false, reason: `confidence too wide: ${(confPct * 100).toFixed(4)}%` };
+    }
   }
   if (expectedTs !== undefined) {
     const lag = Math.abs(obs.publishTime - expectedTs);
@@ -162,6 +176,7 @@ module.exports = {
   saveProducts,
   appendResolutionLog,
   pythSpot,
+  spotFor,
   checkObservation,
   arg,
   log,

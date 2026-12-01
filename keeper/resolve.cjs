@@ -21,7 +21,7 @@ const {
   loadProducts,
   saveProducts,
   appendResolutionLog,
-  pythSpot,
+  spotFor,
   checkObservation,
   ATTESTATION_DIR,
   readJson,
@@ -62,7 +62,7 @@ function attestationNearest(assetId, atTs) {
 }
 
 async function getSettlement(asset, atTs) {
-  if (asset.source.kind === "pyth") return pythSpot(asset.source.feedId, atTs);
+  if (asset.source.kind !== "attested") return spotFor(asset, atTs);
   const obs = attestationNearest(asset.id, atTs);
   if (!obs) {
     throw new Error(

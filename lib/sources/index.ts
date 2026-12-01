@@ -1,6 +1,6 @@
 import { CONFIG } from "@/config";
 
-export type SourceKind = "pyth" | "attested" | "simulated";
+export type SourceKind = "pyth" | "attested" | "api" | "simulated";
 
 export type Observation = {
   price: number;
@@ -52,12 +52,19 @@ export function checkObservation(
   if (!Number.isFinite(obs.conf) || obs.conf < 0) {
     return { ok: false, reason: `invalid confidence (${obs.conf})` };
   }
-  const confPct = obs.conf / obs.price;
-  if (confPct > maxConfPct) {
-    return {
-      ok: false,
-      reason: `confidence too wide: ${(confPct * 100).toFixed(4)}% > ${(maxConfPct * 100).toFixed(4)}%`,
-    };
+  /**
+   * A public REST API publishes no confidence interval, so this guard cannot
+   * run for it — the staleness guard below is the only one that applies. Pyth
+   * does publish one, and a zero there would mean a broken read.
+   */
+  if (!(obs.sourceKind === "api" && obs.conf === 0)) {
+    const confPct = obs.conf / obs.price;
+    if (confPct > maxConfPct) {
+      return {
+        ok: false,
+        reason: `confidence too wide: ${(confPct * 100).toFixed(4)}% > ${(maxConfPct * 100).toFixed(4)}%`,
+      };
+    }
   }
   if (expectedTs !== undefined) {
     const lag = Math.abs(obs.publishTime - expectedTs);

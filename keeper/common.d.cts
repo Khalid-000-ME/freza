@@ -31,6 +31,9 @@ export function appendResolutionLog(entry: Record<string, unknown>): void;
 /** Reads Hermes. Pass `atTs` for the benchmark price at a specific second. */
 export function pythSpot(feedId: string, atTs?: number): Promise<Observation>;
 
+/** Spot (or settlement, with `atTs`) from whichever source the asset names. */
+export function spotFor(asset: { id: string; source: unknown }, atTs?: number): Promise<Observation>;
+
 /** The refuse-to-resolve guards, keeper-side. */
 export function checkObservation(
   obs: Observation,
