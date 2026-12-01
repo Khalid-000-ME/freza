@@ -21,6 +21,7 @@ signed observation whose raw evidence is published, because no oracle covers one
 | Collateral | mUSDC [`3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`](https://solscan.io/account/3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ?cluster=devnet) (6 dp) |
 | Wallet needed | none — a burner is created in the browser and funded from the pm-AMM faucet |
 | Settlement log | [`data/resolution-log.json`](data/resolution-log.json), served at `/api/resolution-log` |
+| A ladder bought on devnet | five transactions, one per rung — [1](https://solscan.io/tx/KFUPHUFkj6J6yLC3nYWMmomPek5ujqaTUNxvhrb1rVTW4L9m4Bi176jJuHm7nwBNJNL6eYxGEdU9GtZ6UuMej6o?cluster=devnet) · [2](https://solscan.io/tx/wqpCeADwU5vM9MZmt3AzAP9qPgFQZaWxHCcRuuHk9G5UXGRJEsCPi9XnCtbfeYiJHro2MPjK4JdvWwizuCHGQ1L?cluster=devnet) · [3](https://solscan.io/tx/5pXyxBox2vDryGDGy3hcEow442aU2HUutNxLW71Kv7hPjXhb9aKWzw22eeTHcFTUQrKrPbykbfKUxhn4cJTAu96N?cluster=devnet) · [4](https://solscan.io/tx/63DL23BPzVceYNz5Av3K2KKmtoyzS8RFut7bkaSyEeTVLa1vv4pPcAbyv2TbEja8gPHpRG1w49DGH29BV8Bhk42r?cluster=devnet) · [5](https://solscan.io/tx/3vknCdX4u7xnQpK6MqMbe9jua2eToBbEXFJDDJUS2afvqYW68wfrpR4jHdcVef47xVht8LK5uXapgEUsqW6srGyE?cluster=devnet) |
 
 ```bash
 cp .env.example .env.local        # set PYTH_HERMES_API_KEY (PYTH_API_KEY also works)
@@ -45,6 +46,23 @@ use. Reproduce any row with `python3 scripts/verify-pricing.py`.
 | Rupees your family receives (USD/INR) | falls | 14 d | 0.48% |
 | SOL | rises | 7 d | 4.74% |
 | S&P 500 (SPY) | rises | 14 d | 1.75% |
+
+## What a ladder costs to run
+
+Measured on devnet with `node keeper/measure-cu.cjs`, which seeds probe markets across the
+price range a real fare ladder uses and simulates each rung with the full compute budget.
+
+| | |
+|---|---|
+| Compute per swap | 567,431 CU at 43% on the curve, rising to 733,304 CU at the 1% tail |
+| Compute for a 5-rung ladder | ~3.34M CU — so **one rung per transaction**, not one transaction for the ladder |
+| Transaction size | 660 bytes per rung against a 1232-byte limit, so size never binds first |
+| Market creation | ~0.04 SOL per rung, ~0.2 SOL for a five-rung ladder |
+| Cover delivered | a 10-token target against a 60 mUSDC pool paid 4.4209 mUSDC and landed 9.6527 tokens |
+
+A lock's payout is its token count — each YES pays 1 mUSDC if that rung hits — so a rung is
+priced off the curve and `minOutput` sits a measured 12% below the target. `/positions` then
+reads the real balances, so what you hold is never inferred from what you were quoted.
 
 ## Track qualification
 
