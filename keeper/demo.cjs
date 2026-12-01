@@ -35,6 +35,11 @@ async function main() {
   const { client, connection, keypair } = makeClient();
   const owner = keypair.publicKey;
   const asset = requireAsset(String(arg("asset", "sol")));
+  /* A demo may run the opposite direction of the asset's real exposure, so the
+     claim path can be proven whichever way the price moved. Labelled as such. */
+  const direction = String(arg("direction", asset.direction));
+  if (direction !== "up" && direction !== "down") throw new Error(`bad --direction ${direction}`);
+  const rungCount = Number(arg("rungs", asset.rungCount));
   const secs = Number(arg("secs", DEMO_TENOR_SECS));
   if (secs <= 300) {
     throw new Error(
@@ -70,8 +75,8 @@ async function main() {
     days,
     notional: NOTIONAL,
     cap,
-    rungCount: asset.rungCount,
-    direction: asset.direction,
+    rungCount,
+    direction,
     loadBps: CONFIG.loadBps,
   });
   log(
@@ -86,7 +91,7 @@ async function main() {
   for (const r of ladder.rungs) {
     const seedBps = pricing.seedPriceBps(r.digital, CONFIG.loadBps);
     const created = await client.send.createMarket({
-      name: `demo ${asset.id} K=${r.strike.toFixed(4)}`.slice(0, 64),
+      name: `demo ${asset.id} ${direction} K=${r.strike.toFixed(4)}`.slice(0, 64),
       durationSecs: secs,
       initialPriceBps: seedBps,
       depositUsdc: Math.max(5, Math.round(20 * r.digital * 100) / 100),
@@ -107,11 +112,11 @@ async function main() {
   }
 
   const product = {
-    id: `demo-${asset.id}-${createdTs}`,
+    id: `demo-${asset.id}-${direction}-${createdTs}`,
     assetId: asset.id,
     class: asset.class,
-    direction: asset.direction,
-    label: `${asset.label} (demo, ${Math.round(secs / 60)} min)`,
+    direction,
+    label: `${asset.label} (demo ${direction}, ${Math.round(secs / 60)} min)`,
     sourceKind: obs.sourceKind,
     priceCurrency: asset.priceCurrency,
     tenorDays: secs / 86400,
@@ -121,7 +126,7 @@ async function main() {
     spotObservation: obs,
     sigma: asset.sigma,
     cap,
-    rungCount: asset.rungCount,
+    rungCount,
     rungs,
     status: "open",
   };
