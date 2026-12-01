@@ -17,3 +17,9 @@ PRD.md
 docs/VERIFIED.md
 scratch/
 *.log
+
+# macOS
+.DS_Store
+
+# demo narration: working material for the builder
+docs/DEMO.md
