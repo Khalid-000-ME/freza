@@ -10,34 +10,39 @@ export type BuyRung = {
 };
 
 export type BuyGroup = {
+  /** "1 of 2" — shown to the user while a split buy lands. */
   label: string;
   rungIndexes: number[];
   instructions: TransactionInstruction[];
+  /** Measured serialised size, bytes. */
+  sizeBytes: number;
+};
+
+export type BuyPlan = {
+  transactions: number;
+  maxRungsPerTx: number;
+  estimatedCu: number;
+  sizes: number[];
+  ownerKey: PublicKey;
+  mint: PublicKey;
 };
 
 export const CU_PER_SWAP: number;
 export const CU_BASE: number;
 export const CU_MAX: number;
+export const MAX_TX_BYTES: number;
 
-export function planBuy(
-  client: unknown,
-  owner: string | PublicKey,
-  rungs: BuyRung[],
-  collateralMint: string | PublicKey,
-): {
-  estimatedCu: number;
-  maxRungsPerTx: number;
-  chunks: BuyRung[][];
-  ownerKey: PublicKey;
-  mint: PublicKey;
-};
+export function serializedSize(
+  instructions: TransactionInstruction[],
+  payer: PublicKey,
+): number;
 
 export function buildBuyGroups(
   client: unknown,
   owner: string | PublicKey,
   rungs: BuyRung[],
   collateralMint: string | PublicKey,
-): Promise<{ groups: BuyGroup[]; plan: ReturnType<typeof planBuy> }>;
+): Promise<{ groups: BuyGroup[]; plan: BuyPlan }>;
 
 export function simulateGroup(
   connection: Connection,
