@@ -22,6 +22,7 @@ one route on one date.
 | Collateral | mUSDC [`3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`](https://solscan.io/account/3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ?cluster=devnet) (6 dp) |
 | Wallet needed | none — a burner is created in the browser and funded from the pm-AMM faucet |
 | Settlement log | [`data/resolution-log.json`](data/resolution-log.json), served at `/api/resolution-log` |
+| A claim, paid out | [4.935306 YES burned for 4.935306 mUSDC](https://solscan.io/tx/45XYXC4wDparKGa7RXdxTZV5NjFa3fkf8QHzjUWYty5Y2iP18HZ9zWcr74K9KXfVZRJVb6D7rC2mxewpgAgCgzqv?cluster=devnet) |
 | A ladder bought on devnet | five transactions, one per rung — [1](https://solscan.io/tx/KFUPHUFkj6J6yLC3nYWMmomPek5ujqaTUNxvhrb1rVTW4L9m4Bi176jJuHm7nwBNJNL6eYxGEdU9GtZ6UuMej6o?cluster=devnet) · [2](https://solscan.io/tx/wqpCeADwU5vM9MZmt3AzAP9qPgFQZaWxHCcRuuHk9G5UXGRJEsCPi9XnCtbfeYiJHro2MPjK4JdvWwizuCHGQ1L?cluster=devnet) · [3](https://solscan.io/tx/5pXyxBox2vDryGDGy3hcEow442aU2HUutNxLW71Kv7hPjXhb9aKWzw22eeTHcFTUQrKrPbykbfKUxhn4cJTAu96N?cluster=devnet) · [4](https://solscan.io/tx/63DL23BPzVceYNz5Av3K2KKmtoyzS8RFut7bkaSyEeTVLa1vv4pPcAbyv2TbEja8gPHpRG1w49DGH29BV8Bhk42r?cluster=devnet) · [5](https://solscan.io/tx/3vknCdX4u7xnQpK6MqMbe9jua2eToBbEXFJDDJUS2afvqYW68wfrpR4jHdcVef47xVht8LK5uXapgEUsqW6srGyE?cluster=devnet) |
 
 ```bash
@@ -69,6 +70,20 @@ price range a real fare ladder uses and simulates each rung with the full comput
 A lock's payout is its token count — each YES pays 1 mUSDC if that rung hits — so a rung is
 priced off the curve and `minOutput` sits a measured 12% below the target. `/positions` then
 reads the real balances, so what you hold is never inferred from what you were quoted.
+
+## Every path has run on devnet
+
+| Path | Evidence |
+|---|---|
+| Create a ladder | 5 markets per product, ~0.04 SOL each |
+| Buy a lock | one transaction per rung, all confirmed |
+| Positions from on-chain balances | YES held on every rung after a buy |
+| Settle, direction-aware | an `up` and a `down` product both settled through `keeper/resolve.cjs` |
+| Refuse to settle | an expired product was skipped on the staleness guard, logged, and left for the next pass |
+| Claim | 4.935306 YES burned for exactly 4.935306 mUSDC |
+
+`npm run prove-claim` reproduces the last row deterministically: one market, buy, resolve, claim,
+asserting that one YES pays one mUSDC.
 
 ## Track qualification
 
