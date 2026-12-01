@@ -23,7 +23,7 @@ export type HeldPosition = {
     cap: number;
     rungCount: number;
     status: "open" | "expired" | "resolved";
-    sourceKind: "pyth" | "attested" | "simulated";
+    sourceKind: "pyth" | "attested" | "api" | "simulated";
     settlementPrice?: number;
     rungs: Array<{ index: number; strike: number; market: string; yesMint: string }>;
   };

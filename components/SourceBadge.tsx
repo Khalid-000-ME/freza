@@ -1,10 +1,17 @@
-type Kind = "pyth" | "attested" | "simulated";
+type Kind = "pyth" | "attested" | "api" | "simulated";
 
 const COPY: Record<Kind, { text: string; cls: string; detail: string }> = {
   pyth: {
     text: "Pyth oracle",
     cls: "bg-emerald-500/15 text-emerald-300",
     detail: "Settles from a public Pyth price feed. Anyone can read the same number.",
+  },
+  api: {
+    text: "Public API",
+    cls: "bg-sky-500/15 text-sky-300",
+    detail:
+      "Settles from CoinGecko's published rate. That is a public API, not an oracle: " +
+      "we read it, and every observation we settle from is in the public log.",
   },
   attested: {
     text: "Attested — see evidence",

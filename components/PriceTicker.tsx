@@ -9,7 +9,7 @@ type PriceResponse = {
   price?: number;
   conf?: number;
   publishTime?: number;
-  sourceKind?: "pyth" | "attested" | "simulated";
+  sourceKind?: "pyth" | "attested" | "api" | "simulated";
   currency?: string;
   usable?: boolean;
   rejectedReason?: string;

@@ -23,7 +23,7 @@ export type FlowProduct = {
   direction: "up" | "down";
   priceCurrency: string;
   deliveredCurrency?: string;
-  sourceKind: "pyth" | "attested" | "simulated";
+  sourceKind: "pyth" | "attested" | "api" | "simulated";
   minNotional: number;
   maxNotional: number;
   tenorDays: number;
