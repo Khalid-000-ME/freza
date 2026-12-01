@@ -7,7 +7,13 @@ import {
   payoutTableForTokens,
   type PayoutRow,
 } from "@/lib/pricing";
-import { IMPACT_ALLOWANCE, SWAP_FEE_RATE, marketPrice, readOnlyClient, sizeRung } from "@/lib/pmamm";
+import {
+  IMPACT_ALLOWANCE,
+  SWAP_FEE_RATE,
+  marketPrice,
+  readOnlyClient,
+  sizeRung,
+} from "@/lib/pmamm";
 import type { LockProduct } from "@/lib/products";
 import { checkObservation, type Observation } from "@/lib/sources";
 import { sourceFor } from "@/lib/sources/registry";
