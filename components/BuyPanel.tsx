@@ -12,8 +12,9 @@ import { BurnerBadge } from "./BurnerBadge";
 import { TxProgress, type TxStep } from "./TxProgress";
 
 /**
- * Buy: one swap per rung, one transaction where the compute budget allows,
- * two with a visible "1 of 2" otherwise (§6.4).
+ * Buy: one swap per rung. A pm-AMM swap costs 567k-733k compute units, so one
+ * rung fits per transaction and a ladder lands as a sequence with a visible
+ * "1 of 5". The burner signs without a popup, so the user still taps once.
  *
  * We ALWAYS simulate first and surface the measured CU. A buy that would fail
  * on chain should never cost the user a signature.
