@@ -21,8 +21,8 @@
 </defs>
   </defs>
 
-  <text x="28" y="40" font-size="15" fill="#E8EDF4">Freza — price lock architecture</text>
-  <text x="28" y="60" font-size="10.5" fill="#5E6B7C">accent path = one user freezing a price</text>
+  <text x="28" y="40" font-size="15" fill="#E8EDF4">Freza — fare hold architecture</text>
+  <text x="28" y="60" font-size="10.5" fill="#5E6B7C">accent path = one traveller freezing a fare</text>
 
   <rect x="28" y="86" width="300" height="200" rx="0" fill="none" stroke="#1E2733" stroke-width="1"/>
   <text x="38" y="104" font-size="10" fill="#5E6B7C">BROWSER</text>
@@ -94,16 +94,16 @@
     <text x="12" y="36" font-size="9.5" fill="#8794A5">binary mkt</text>
   </g>
   <rect x="708" y="330" width="244" height="150" rx="0" fill="none" stroke="#2A3340" stroke-width="1.5"/>
-  <text x="718" y="350" font-size="10" fill="#5E6B7C">PRICE SOURCE</text>
-  <g transform="translate(724,362)" clip-path="url(#crop)">
-    <image x="0" y="0" width="32" height="32" href="data:image/png;base64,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"/>
+  <text x="718" y="350" font-size="10" fill="#5E6B7C">FARE SOURCE</text>
+  <g transform="translate(724,362)">
+    <rect width="212" height="44" rx="0" fill="none" stroke="#4CC9F0" stroke-width="1.5"/>
+    <text x="12" y="19" font-size="12" fill="#E8EDF4">pinned fare query</text>
+    <text x="12" y="35" font-size="9.5" fill="#8794A5">route · date · cabin · cheapest</text>
   </g>
-  <text x="766" y="382" font-size="12.5" fill="#E8EDF4">CoinGecko</text>
-  <text x="724" y="412" font-size="10.5" fill="#8794A5">FX + crypto · public API</text>
-  <g transform="translate(724,428)">
-    <rect width="212" height="40" rx="0" fill="none" stroke="#2A3340" stroke-width="1.5"/>
-    <text x="12" y="17" font-size="11.5" fill="#E8EDF4">Attested source</text>
-    <text x="12" y="32" font-size="9.5" fill="#8794A5">fares: signed + hashed evidence</text>
+  <g transform="translate(724,418)">
+    <rect width="212" height="50" rx="0" fill="none" stroke="#2A3340" stroke-width="1.5"/>
+    <text x="12" y="19" font-size="12" fill="#E8EDF4">operator attestation</text>
+    <text x="12" y="35" font-size="9.5" fill="#8794A5">ed25519 signed · sha256 evidence</text>
   </g>
   <g transform="translate(28,520)">
     <rect width="300" height="60" rx="0" fill="none" stroke="#2A3340" stroke-width="1.5"/>
