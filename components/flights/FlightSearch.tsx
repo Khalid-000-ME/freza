@@ -142,14 +142,14 @@ export function FlightSearch() {
   return (
     <section id="flights" aria-label="Search flights">
       <div className="mx-auto w-[min(1400px,calc(100%-2rem))] pt-20">
-        <div className="rounded-[40px] border border-edge bg-surface-2 px-5 py-12 sm:px-12 sm:py-16">
-          <div className="text-center">
-            <p className="eyebrow">Search</p>
-            <h2 className="mt-4 text-[clamp(2rem,4.5vw,3.5rem)] font-normal leading-tight">Track a fare. Freeze it when you like.</h2>
+        <div className="rounded-[40px] border border-edge bg-surface-2 px-5 pb-12 pt-6 shadow-[0_-20px_60px_rgba(0,0,0,0.5)] sm:px-10 sm:pb-14 sm:pt-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-1">
+            <h2 className="text-xl font-medium sm:text-2xl">Search flights</h2>
+            <p className="text-sm text-dim">Track a fare. Freeze it when you like.</p>
           </div>
 
           <form
-            className="mt-10 flex flex-col gap-1 lg:flex-row"
+            className="mt-5 flex flex-col gap-1 lg:flex-row"
             onSubmit={(e) => {
               e.preventDefault();
               if (ready) run({ from, to, date, cabin });

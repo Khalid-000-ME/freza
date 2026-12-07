@@ -77,7 +77,7 @@ export function HeroDock({ children }: { children: ReactNode }) {
   return (
     <motion.div
       ref={ref}
-      className="relative z-20 -mt-[calc(5rem+5rem)] origin-top"
+      className="relative z-20 -mt-[calc(7rem+5rem)] origin-top"
       style={reduce ? undefined : { scale }}
     >
       {children}
