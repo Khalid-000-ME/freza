@@ -39,7 +39,7 @@ export default async function LockPage({
     .map((p) => ({ id: p.id, tenorDays: p.tenorDays, expiryTs: p.expiryTs }));
 
   return (
-    <main className="shell pt-28">
+    <main className="shell pb-28 pt-28">
       <Link
         href="/lock"
         className="inline-flex items-center gap-1.5 text-xs text-dim hover:text-text"

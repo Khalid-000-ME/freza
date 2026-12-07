@@ -51,7 +51,7 @@ function Ladder() {
 
 export default function HowItWorks() {
   return (
-    <main className="shell pt-28 leading-relaxed">
+    <main className="shell pb-28 pt-28 leading-relaxed">
       <PageHeader eyebrow="The mechanism" title="How a fare is frozen" />
       <div className="mt-8 grid gap-10 lg:grid-cols-[220px_1fr]">
       <nav aria-label="On this page" className="hidden lg:block">

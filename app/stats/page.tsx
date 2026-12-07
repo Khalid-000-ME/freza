@@ -47,7 +47,7 @@ export default function StatsPage() {
   const teamHolders = (data?.holdersByProduct ?? []).filter((h) => h.team);
 
   return (
-    <main className="shell space-y-6 pt-28">
+    <main className="shell space-y-6 pb-28 pt-28">
       <PageHeader
         eyebrow="Proof, on chain"
         title="Traction"

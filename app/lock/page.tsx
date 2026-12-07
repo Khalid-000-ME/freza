@@ -40,7 +40,7 @@ export default async function LockIndex() {
 
 
   return (
-    <main className="shell pt-28">
+    <main className="shell pb-28 pt-28">
       <PageHeader
         eyebrow="Open routes"
         title="Which flight?"
