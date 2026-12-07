@@ -4,7 +4,11 @@
  *
  *   node keeper/attest.cjs --asset fare-del-dxb-eco                      # upstream (FARE_SOURCE_KIND)
  *   node keeper/attest.cjs --asset fare-del-dxb-eco --manual \
- *        --price 96.40 --screenshot ./shot.png --note "Skyscanner, cheapest"
+ *        --price 96.40 --screenshot ./shot.png --site skyscanner --note "cheapest"
+ *
+ * Each --site counts as its own source. At settlement the fare is the median
+ * across sources, so reading the fare off two more sites beside Google Flights
+ * means no single source decides the result.
  *
  * Writes data/attestations/<assetId>/<ts>.json containing the raw payload, its
  * sha256, the pinned query and an ed25519 signature from the keeper key.
@@ -77,6 +81,7 @@ async function main() {
     snapshot: typeof arg("snapshot") === "string" ? arg("snapshot") : undefined,
     price: arg("price") ? Number(arg("price")) : undefined,
     note: typeof arg("note") === "string" ? arg("note") : undefined,
+    site: typeof arg("site") === "string" ? arg("site") : undefined,
     observedAt: typeof arg("at") === "string" ? arg("at") : undefined,
   };
 
