@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowUpRight, FileCheck2, Lock, RotateCcw } from "lucide-react";
 import { FlightSearch } from "@/components/flights/FlightSearch";
@@ -112,7 +113,9 @@ export default function Home() {
       </ScrollHero>
 
       <HeroDock>
-        <FlightSearch />
+        <Suspense>
+          <FlightSearch />
+        </Suspense>
       </HeroDock>
 
       {/* The difference. */}

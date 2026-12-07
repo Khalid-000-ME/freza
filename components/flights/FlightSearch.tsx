@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeftRight, Bookmark, BookmarkCheck, Plane, Search, X } from "lucide-react";
 import { AirportField, type Place } from "./AirportField";
@@ -71,7 +72,27 @@ function History({ points }: { points: PriceInsights["history"] }) {
   );
 }
 
-export function FlightSearch() {
+/** Builds the results-page link for a search. */
+function resultsHref(q: Query, travellers: number) {
+  const p = new URLSearchParams({
+    from: q.from.iata,
+    fromCity: q.from.city,
+    to: q.to.iata,
+    toCity: q.to.city,
+    date: q.date,
+    cabin: q.cabin,
+    pax: String(travellers),
+  });
+  return `/flights?${p}`;
+}
+
+/**
+ * The search form. On the landing page ("form") a search opens the results
+ * page; on the results page ("results") it searches in place.
+ */
+export function FlightSearch({ variant = "form" }: { variant?: "form" | "results" }) {
+  const router = useRouter();
+  const params = useSearchParams();
   const [from, setFrom] = useState<Place | null>(ROUTES[0][0]);
   const [to, setTo] = useState<Place | null>(ROUTES[0][1]);
   const [date, setDate] = useState(ROUTES[0][2]);
@@ -125,7 +146,31 @@ export function FlightSearch() {
     if (query && cheapest && data) observe(keyOf(query), cheapest, data.fetchedAt);
   }, [query, cheapest, data, observe]);
 
+  /* On the results page, start from the search in the address bar. */
+  useEffect(() => {
+    if (variant !== "results") return;
+    const f = params.get("from"), t = params.get("to"), d = params.get("date");
+    if (!f || !t || !d) return;
+    const q: Query = {
+      from: { iata: f, city: params.get("fromCity") ?? f },
+      to: { iata: t, city: params.get("toCity") ?? t },
+      date: d,
+      cabin: ((params.get("cabin") as Cabin) ?? "ECONOMY"),
+    };
+    setTravellers(Math.min(4, Math.max(1, Number(params.get("pax")) || 1)));
+    setFrom(q.from);
+    setTo(q.to);
+    setDate(q.date);
+    setCabin(q.cabin);
+    setQuery(q);
+  }, [variant, params]);
+
   function run(q: Query) {
+    if (variant === "form") {
+      router.push(resultsHref(q, travellers));
+      return;
+    }
+    router.replace(resultsHref(q, travellers), { scroll: false });
     setFrom(q.from);
     setTo(q.to);
     setDate(q.date);
@@ -170,7 +215,7 @@ export function FlightSearch() {
               </button>
               <AirportField label="To" value={to} onChange={setTo} className="rounded-2xl border border-edge" />
               <label className="block rounded-2xl border border-edge bg-surface px-4 py-3">
-                <span className="block text-xs font-semibold text-faint">Depart</span>
+                <span className="block text-xs font-medium text-faint">Depart</span>
                 <input
                   type="date"
                   min={today}
@@ -180,7 +225,7 @@ export function FlightSearch() {
                 />
               </label>
               <div className="rounded-2xl border border-edge bg-surface px-4 py-3">
-                <span className="block text-xs font-semibold text-faint">Travellers and cabin</span>
+                <span className="block text-xs font-medium text-faint">Travellers and cabin</span>
                 <div className="flex gap-2">
                   <select
                     aria-label="Travellers"
@@ -239,6 +284,7 @@ export function FlightSearch() {
         </div>
       </div>
 
+      {variant === "results" ? (
       <div ref={results} className="shell scroll-mt-24 py-8">
         {watch.items.length > 0 ? (
           <div className="mb-8">
@@ -253,7 +299,7 @@ export function FlightSearch() {
                       className="min-w-0 flex-1 text-left"
                       onClick={() => run({ from: w.from, to: w.to, date: w.date, cabin: w.cabin as Cabin })}
                     >
-                      <span className="block font-semibold">
+                      <span className="block font-medium">
                         {w.from.iata} to {w.to.iata}
                       </span>
                       <span className="block text-xs text-faint">{w.date}</span>
@@ -367,7 +413,7 @@ export function FlightSearch() {
                           setSelectedId(o.id);
                           if (window.innerWidth < 1024) panel.current?.scrollIntoView({ behavior: "smooth" });
                         }}
-                        className={`card flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-left transition-shadow hover:shadow-md ${isSel ? "ring-2 ring-action" : ""}`}
+                        className={`card flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-left transition-shadow hover:shadow-md ${isSel ? "ring-2 ring-text" : ""}`}
                       >
                         {o.logo ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -438,6 +484,7 @@ export function FlightSearch() {
           </div>
         ) : null}
       </div>
+      ) : null}
     </section>
   );
 }
