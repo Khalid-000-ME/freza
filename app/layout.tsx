@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -51,7 +52,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans">
         <Providers>
           <SmoothScroll />
-          <Navbar />
+          <Suspense>
+            <Navbar />
+          </Suspense>
           {children}
         </Providers>
       </body>
