@@ -1,7 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, Plane, ShieldCheck } from "lucide-react";
 import { BuiltWith } from "@/components/BuiltWith";
-import Heatwave from "@/components/Heatwave/Heatwave";
 import { Logo } from "@/components/Logo";
 import { BRAND } from "@/config/brand";
 import { buildLadder } from "@/lib/pricing";
@@ -41,17 +41,10 @@ export default function Home() {
   return (
     <>
       <section className="theme-light relative flex min-h-[92svh] items-center overflow-hidden bg-ink pt-28">
-        {/* Heat rising from the bottom of the screen — the thing a fare hold protects against. */}
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <Heatwave
-            colors={["#eaf8fe", "#cdeffb", "#a3e2f8", "#6fd0f2", "#3fb6e3"]}
-            backgroundColor="#ffffff"
-            source="bottom"
-            heat={1.1}
-            fade={0.35}
-            opacity={1}
-            grain={0.08}
-          />
+          <Image src="/hero.jpg" alt="" fill priority sizes="100vw" quality={90} className="object-cover" />
+          {/* A light wash at the top keeps the navbar readable over the deeper blues. */}
+          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-ink/80 to-ink/0" />
         </div>
 
         <div className="shell relative z-10 flex flex-col items-center text-center">
