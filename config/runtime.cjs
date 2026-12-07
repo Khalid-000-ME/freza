@@ -20,6 +20,12 @@ const CONFIG = {
   /** Refuse-to-resolve guards. */
   maxConfPct: 0.005,
   maxLagSecs: 120,
+  /**
+   * An attested fare is read and signed by a person, who cannot hit an
+   * arbitrary second. Fare locks expire at a fixed 12:00 UTC and the operator
+   * attests the settlement fare inside this window around it.
+   */
+  maxAttestedLagSecs: 3600,
   quoteTtlSecs: 30,
   /** Keeper resolve cadence, minutes (documented for the cron line in the README). */
   resolveIntervalMins: 15,
@@ -31,11 +37,6 @@ const CONFIG = {
   minMarketDurationSecs: 301,
   recommendedMinDurationSecs: 360,
 
-  pyth: {
-    hermesUrl: process.env.PYTH_HERMES_URL || "https://hermes.pyth.network",
-    // PYTH_API_KEY is accepted as an alias: it is what the Pyth dashboard calls it.
-    apiKey: process.env.PYTH_HERMES_API_KEY || process.env.PYTH_API_KEY || "",
-  },
   fare: { kind: process.env.FARE_SOURCE_KIND || "manual" },
   keeperKeypair: process.env.KEEPER_KEYPAIR || "./keeper/keeper-keypair.json",
   allowSimulatedPrices: process.env.ALLOW_SIMULATED_PRICES === "1",

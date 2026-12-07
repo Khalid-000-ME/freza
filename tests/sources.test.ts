@@ -10,15 +10,18 @@ import {
 } from "@/lib/sources/attested";
 import { marketName, truncateName, utf8Length } from "@/lib/names";
 import type { Observation } from "@/lib/sources";
+import { fareExpiryTs } from "@/config/assets";
 
+/** An attested fare, as the keeper archives it. */
 const base: Observation = {
   price: 100,
   conf: 0.1,
   publishTime: 1_800_000_000,
-  sourceKind: "pyth",
+  sourceKind: "attested",
+  evidence: "a".repeat(64),
 };
 
-describe("§7.4 refuse-to-resolve guards", () => {
+describe("refuse-to-settle guards", () => {
   it("accepts a tight, timely observation", () => {
     expect(checkObservation(base, base.publishTime).ok).toBe(true);
   });
@@ -34,10 +37,19 @@ describe("§7.4 refuse-to-resolve guards", () => {
     expect(checkObservation({ ...base, conf: 0.5001 }, base.publishTime).ok).toBe(false);
   });
 
-  it("rejects a stale print, in either direction", () => {
-    expect(checkObservation(base, base.publishTime + 121).ok).toBe(false);
-    expect(checkObservation(base, base.publishTime - 121).ok).toBe(false);
-    expect(checkObservation(base, base.publishTime + 119).ok).toBe(true);
+  /* A person attests the settlement fare, so they get an hour either side of
+     the fixed 12:00 UTC expiry. Two minutes would make every lock unsettleable. */
+  it("gives an attested fare an hour either side of expiry", () => {
+    expect(checkObservation(base, base.publishTime + 3599).ok).toBe(true);
+    expect(checkObservation(base, base.publishTime - 3599).ok).toBe(true);
+    expect(checkObservation(base, base.publishTime + 3601).ok).toBe(false);
+    expect(checkObservation(base, base.publishTime - 3601).ok).toBe(false);
+  });
+
+  it("holds a non-attested reading to the tight two-minute window", () => {
+    const sim: Observation = { ...base, sourceKind: "simulated", evidence: undefined };
+    expect(checkObservation(sim, sim.publishTime + 119).ok).toBe(true);
+    expect(checkObservation(sim, sim.publishTime + 121).ok).toBe(false);
   });
 
   it("ignores lag when no expiry is supplied (spot read)", () => {
@@ -51,9 +63,29 @@ describe("§7.4 refuse-to-resolve guards", () => {
   });
 
   it("rejects an attested observation with no evidence hash", () => {
-    const r = checkObservation({ ...base, sourceKind: "attested" });
+    const r = checkObservation({ ...base, evidence: undefined });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.reason).toMatch(/no evidence hash/);
+  });
+});
+
+describe("fare expiry", () => {
+  const at = (iso: string) => Math.floor(new Date(iso).getTime() / 1000);
+
+  it("lands on 12:00 UTC, tenor days later", () => {
+    expect(fareExpiryTs(at("2026-12-07T09:30:00Z"), 14)).toBe(at("2026-12-21T12:00:00Z"));
+  });
+
+  it("snaps to 12:00 UTC whatever time of day the lock opened", () => {
+    expect(fareExpiryTs(at("2026-12-07T00:00:01Z"), 14)).toBe(at("2026-12-21T12:00:00Z"));
+    expect(fareExpiryTs(at("2026-12-07T23:59:59Z"), 14)).toBe(at("2026-12-21T12:00:00Z"));
+  });
+
+  it("is always a 12:00 UTC instant", () => {
+    for (let h = 0; h < 24; h++) {
+      const e = fareExpiryTs(at(`2026-12-07T${String(h).padStart(2, "0")}:15:00Z`), 7);
+      expect(new Date(e * 1000).toISOString().slice(11)).toBe("12:00:00.000Z");
+    }
   });
 });
 

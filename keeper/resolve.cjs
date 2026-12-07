@@ -4,6 +4,10 @@
  *
  * Run every 15 minutes from cron (see README for the crontab line).
  *
+ * A fare lock expires at 12:00 UTC. It settles from the attested fare closest
+ * to that moment, and only if one was signed within an hour of it — otherwise
+ * it is skipped and retried, never settled on a stale print.
+ *
  * A single misplaced comparison here silently inverts every payout in the
  * system, so the side comes from lib/pricing-core.cjs `settlementSide` — the
  * same function the unit tests hammer in isolation.
@@ -21,7 +25,6 @@ const {
   loadProducts,
   saveProducts,
   appendResolutionLog,
-  spotFor,
   checkObservation,
   ATTESTATION_DIR,
   readJson,
@@ -62,12 +65,11 @@ function attestationNearest(assetId, atTs) {
 }
 
 async function getSettlement(asset, atTs) {
-  if (asset.source.kind !== "attested") return spotFor(asset, atTs);
   const obs = attestationNearest(asset.id, atTs);
   if (!obs) {
     throw new Error(
-      `No valid attestation near ${new Date(atTs * 1000).toISOString()} for ${asset.id}. ` +
-        `Run keeper/attest.cjs at expiry.`,
+      `No attested fare near ${new Date(atTs * 1000).toISOString()} for ${asset.id}. ` +
+        `Attest the settlement fare within an hour of 12:00 UTC on the expiry day.`,
     );
   }
   return obs;

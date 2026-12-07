@@ -1,19 +1,28 @@
 import { CONFIG } from "@/config";
 
-export type SourceKind = "pyth" | "attested" | "api" | "simulated";
+/**
+ * Where a price came from. A fare has no public oracle, so every live
+ * observation is `attested`: read from a pinned fare query, signed by the
+ * keeper, with the raw evidence published. `simulated` exists only for offline
+ * UI work and is labelled as such everywhere it appears.
+ *
+ * The interface stays general on purpose: the path to production is a median
+ * across several fare sources, each one a PriceSource.
+ */
+export type SourceKind = "attested" | "simulated";
 
 export type Observation = {
   price: number;
-  /** Confidence half-width, same units as price. */
+  /** Half-width of the price's uncertainty, same units. A fare is not one number. */
   conf: number;
   /** Unix seconds. */
   publishTime: number;
   sourceKind: SourceKind;
-  /** attested: the exact query that produced this number. */
+  /** The exact query that produced this number. */
   query?: Record<string, string | number>;
-  /** attested: sha256 of the raw payload archived under data/attestations/. */
+  /** sha256 of the raw payload archived under data/attestations/. */
   evidence?: string;
-  /** attested: keeper signature over the canonical observation. */
+  /** Keeper signature over the canonical observation. */
   signature?: string;
   /** Human label for the UI badge. */
   label?: string;
@@ -32,11 +41,11 @@ export class ObservationRejected extends Error {
 }
 
 /**
- * §7.4 — refuse to resolve on a bad observation. Resolving a user's lock off a
- * garbage print is the worst thing this system can do.
+ * Refuse to settle on a bad observation. Settling a lock off a garbage print is
+ * the worst thing this system can do.
  *
- * @param expectedTs the timestamp the observation is supposed to describe
- *                   (expiry for settlement). Pass undefined for a spot read.
+ * @param expectedTs the moment the observation should describe (expiry, for a
+ *                   settlement). Omit for a spot read.
  */
 export function checkObservation(
   obs: Observation,
@@ -44,7 +53,11 @@ export function checkObservation(
   opts: { maxConfPct?: number; maxLagSecs?: number } = {},
 ): { ok: true } | { ok: false; reason: string } {
   const maxConfPct = opts.maxConfPct ?? CONFIG.maxConfPct;
-  const maxLagSecs = opts.maxLagSecs ?? CONFIG.maxLagSecs;
+  /* A person attests a fare and cannot hit an arbitrary second, so attested
+     observations get the wider window around the fixed 12:00 UTC expiry. */
+  const maxLagSecs =
+    opts.maxLagSecs ??
+    (obs.sourceKind === "attested" ? CONFIG.maxAttestedLagSecs : CONFIG.maxLagSecs);
 
   if (!Number.isFinite(obs.price) || obs.price <= 0) {
     return { ok: false, reason: `non-positive or non-finite price (${obs.price})` };
@@ -52,24 +65,20 @@ export function checkObservation(
   if (!Number.isFinite(obs.conf) || obs.conf < 0) {
     return { ok: false, reason: `invalid confidence (${obs.conf})` };
   }
-  /**
-   * A public REST API publishes no confidence interval, so this guard cannot
-   * run for it — the staleness guard below is the only one that applies. Pyth
-   * does publish one, and a zero there would mean a broken read.
-   */
-  if (!(obs.sourceKind === "api" && obs.conf === 0)) {
-    const confPct = obs.conf / obs.price;
-    if (confPct > maxConfPct) {
-      return {
-        ok: false,
-        reason: `confidence too wide: ${(confPct * 100).toFixed(4)}% > ${(maxConfPct * 100).toFixed(4)}%`,
-      };
-    }
+  const confPct = obs.conf / obs.price;
+  if (confPct > maxConfPct) {
+    return {
+      ok: false,
+      reason: `confidence too wide: ${(confPct * 100).toFixed(4)}% > ${(maxConfPct * 100).toFixed(4)}%`,
+    };
   }
   if (expectedTs !== undefined) {
     const lag = Math.abs(obs.publishTime - expectedTs);
     if (lag > maxLagSecs) {
-      return { ok: false, reason: `stale observation: |publishTime - expiry| = ${lag}s > ${maxLagSecs}s` };
+      return {
+        ok: false,
+        reason: `stale observation: |publishTime - expiry| = ${lag}s > ${maxLagSecs}s`,
+      };
     }
   }
   if (obs.sourceKind === "attested" && !obs.evidence) {
