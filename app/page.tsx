@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, Plane, ShieldCheck } from "lucide-react";
 import { BuiltWith } from "@/components/BuiltWith";
+import { FlightSearch } from "@/components/flights/FlightSearch";
 import { Logo } from "@/components/Logo";
 import { BRAND } from "@/config/brand";
 import { buildLadder } from "@/lib/pricing";
@@ -55,7 +56,7 @@ export default function Home() {
           <p className="mt-5 max-w-[46ch] text-lg text-dim">{BRAND.tagline}</p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/lock" className="btn-primary">
+            <Link href="#flights" className="btn-primary">
               Freeze a fare
               <ArrowRight className="h-4 w-4" />
             </Link>
@@ -68,14 +69,16 @@ export default function Home() {
         </div>
       </section>
 
+      <FlightSearch />
+
       {/* Proof: a real fare, priced by the engine. */}
       <section className="shell py-16" id="proof">
         <div className="card">
-          <p className="label">Delhi → Dubai, economy, two weeks out</p>
+          <p className="label">Example: a $96 economy fare, two weeks out</p>
           <div className="mt-4 flex flex-wrap items-end gap-x-10 gap-y-4">
             <div>
               <p className="font-mono text-3xl">{usd(EXAMPLE_FARE, 0)}</p>
-              <p className="label mt-1">fare today</p>
+              <p className="label mt-1">fare</p>
             </div>
             <div>
               <p className="font-mono text-3xl text-freza">{usd(EXAMPLE.quotedPremium)}</p>
@@ -83,8 +86,8 @@ export default function Home() {
             </div>
           </div>
           <p className="mt-5 text-sm text-dim">
-            Fares on this route can move 20% while you decide. If it does, the hold pays you the
-            rise in cash, so the ticket costs what it did today.
+            Fares can move 20% while you decide. If this one does, the hold pays you the rise in
+            cash, so the ticket costs what it did when you froze it. Search above for real fares.
           </p>
         </div>
       </section>
