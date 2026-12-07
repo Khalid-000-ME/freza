@@ -122,6 +122,21 @@ export async function fundBurner(connection: Connection, owner: PublicKey): Prom
 export const LOW = { sol: 0.003, usdc: 10 };
 
 /** Fund the wallet if it is low on SOL or mUSDC. */
+/** Ask for test funds now, whatever the balance: the faucet first, then the app. */
+export async function requestFunds(connection: Connection, owner: PublicKey) {
+  let fund = await fundBurner(connection, owner);
+  if (!fund.funded) fund = await topUpFromApp(connection, owner, fund.reason);
+  let balances = await getBalances(connection, owner);
+  if (balances.sol < LOW.sol) {
+    const sol = await topUpFromApp(connection, owner, "no SOL for fees");
+    if (sol.funded) {
+      fund = sol;
+      balances = await getBalances(connection, owner);
+    }
+  }
+  return { balances, fund };
+}
+
 export async function ensureFunded(connection: Connection, owner: PublicKey) {
   const before = await getBalances(connection, owner);
   if (before.sol >= LOW.sol && before.usdc >= LOW.usdc) return { balances: before, fund: null };
@@ -129,10 +144,19 @@ export async function ensureFunded(connection: Connection, owner: PublicKey) {
   /* Freza: the shared faucet hits a daily cap; fall back to the app's own
      devnet top-up, funded by the keeper wallet. */
   if (!fund.funded) fund = await topUpFromApp(connection, owner, fund.reason);
-  return { balances: fund.funded ? await getBalances(connection, owner) : before, fund };
+  let after = fund.funded ? await getBalances(connection, owner) : before;
+  /* The faucet can send mUSDC but no SOL, leaving nothing for network fees. */
+  if (after.sol < LOW.sol) {
+    const sol = await topUpFromApp(connection, owner, "no SOL for fees");
+    if (sol.funded) {
+      fund = sol;
+      after = await getBalances(connection, owner);
+    }
+  }
+  return { balances: after, fund };
 }
 
-async function topUpFromApp(connection: Connection, owner: PublicKey, faucetReason: string): Promise<FundResult> {
+export async function topUpFromApp(connection: Connection, owner: PublicKey, faucetReason: string): Promise<FundResult> {
   try {
     const res = await fetch("/api/fund", {
       method: "POST",

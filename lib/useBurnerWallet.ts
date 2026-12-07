@@ -16,6 +16,7 @@ import {
   type Balances,
   createBurnerClient,
   ensureFunded,
+  requestFunds,
   exportBurner,
   getBalances,
   importBurner,
@@ -84,7 +85,16 @@ export function useBurnerWallet(opts: { storageKey?: string; rpc?: string } = {}
     setBackedUp(true);
   }, [backupKey]);
 
+  /** Ask the faucet (then the app) for test funds. Returns why, if refused. */
+  const topUp = useCallback(async (): Promise<string | null> => {
+    if (!keypair) return "No wallet yet.";
+    const { balances, fund } = await requestFunds(connection, keypair.publicKey);
+    setBalances(balances);
+    return fund.funded ? null : fund.reason;
+  }, [connection, keypair]);
+
   return {
+    topUp,
     publicKey,
     client,
     connection,
