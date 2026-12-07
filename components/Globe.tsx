@@ -67,7 +67,7 @@ export function Globe({ className = "" }: { className?: string }) {
 
       ctx.beginPath();
       path(land);
-      ctx.fillStyle = "rgba(56,189,248,0.55)";
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
       ctx.fill();
       ctx.strokeStyle = "rgba(3,7,12,0.6)";
       ctx.lineWidth = 0.5;
@@ -78,7 +78,7 @@ export function Globe({ className = "" }: { className?: string }) {
         const interp = geoInterpolate(a, b);
         ctx.beginPath();
         path({ type: "LineString", coordinates: Array.from({ length: 33 }, (_, i) => interp(i / 32)) });
-        ctx.strokeStyle = "#ffffff";
+        ctx.strokeStyle = "#38bdf8";
         ctx.lineWidth = 1.6;
         ctx.stroke();
         const at = interp(((t / 2600) % 1 + 1) % 1);
@@ -88,7 +88,7 @@ export function Globe({ className = "" }: { className?: string }) {
         if (head && geoDistance(at, [-rl, -rp]) < Math.PI / 2) {
           ctx.beginPath();
           ctx.arc(head[0], head[1], 3, 0, Math.PI * 2);
-          ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = "#38bdf8";
           ctx.fill();
         }
       }
