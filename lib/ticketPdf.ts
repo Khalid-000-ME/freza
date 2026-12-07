@@ -10,36 +10,37 @@ export async function downloadTicketPdf(t: DemoTicket) {
   const doc = new jsPDF({ unit: "pt", format: [420, 640] });
   const W = 420;
 
-  doc.setFillColor(10, 10, 10);
+  doc.setFillColor(244, 244, 242);
   doc.roundedRect(20, 20, W - 40, 600, 22, 22, "F");
 
-  doc.setTextColor(150);
+  doc.setTextColor(110);
   doc.setFont("courier", "normal");
   doc.setFontSize(9);
-  doc.text("FREZA  -  BOARDING PASS  -  PROTOTYPE", 44, 58);
-  doc.setTextColor(240);
+  doc.text("FREZA  -  BOARDING PASS", 44, 58);
+  doc.setTextColor(10);
   doc.text(t.reference, W - 44, 58, { align: "right" });
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(44);
+  doc.setTextColor(10);
   doc.text(t.from, 44, 130);
   doc.text(t.to, W - 44, 130, { align: "right" });
   doc.setFont("courier", "normal");
   doc.setFontSize(12);
-  doc.setTextColor(170);
+  doc.setTextColor(110);
   doc.text(t.departs.slice(11, 16), 44, 152);
   doc.text(t.arrives.slice(11, 16), W - 44, 152, { align: "right" });
-  doc.setDrawColor(90);
+  doc.setDrawColor(170);
   doc.line(196, 118, W - 196, 118);
 
   const field = (label: string, value: string, x: number, y: number) => {
     doc.setFont("courier", "normal");
     doc.setFontSize(8);
-    doc.setTextColor(130);
+    doc.setTextColor(120);
     doc.text(label.toUpperCase(), x, y);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(13);
-    doc.setTextColor(240);
+    doc.setTextColor(10);
     doc.text(doc.splitTextToSize(value, 160), x, y + 17);
   };
 
@@ -55,7 +56,7 @@ export async function downloadTicketPdf(t: DemoTicket) {
   field("Booking ref", t.reference, 220, 315);
 
   /* What the freeze did for this booking. */
-  doc.setFillColor(242, 242, 242);
+  doc.setFillColor(230, 230, 225);
   doc.roundedRect(36, 360, W - 72, 190, 14, 14, "F");
   const row = (label: string, value: string, y: number, strong = false) => {
     doc.setFont("helvetica", strong ? "bold" : "normal");
@@ -73,7 +74,7 @@ export async function downloadTicketPdf(t: DemoTicket) {
   if (t.fareAtBooking) row("Cheapest fare when you booked", money(t.fareAtBooking), 436);
   row("Ticket", money(ticket), 458);
   row("Freeze paid", `-${money(t.holdValueAtBooking)}`, 480);
-  doc.setDrawColor(200);
+  doc.setDrawColor(190);
   doc.line(54, 494, W - 54, 494);
   row("You paid", money(Math.max(0, ticket - t.holdValueAtBooking)), 518, true);
   doc.setFont("helvetica", "normal");
@@ -85,7 +86,7 @@ export async function downloadTicketPdf(t: DemoTicket) {
   doc.setFontSize(7);
   doc.setTextColor(120);
   doc.text(`Payment ${t.signature.slice(0, 40)}...`, 44, 580);
-  doc.text("Prototype ticket. No airline seat is booked.", 44, 594);
+  doc.text("Keep this PDF with your booking.", 44, 594);
 
   doc.save(`freza-ticket-${t.reference}.pdf`);
 }
