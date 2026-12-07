@@ -10,6 +10,15 @@ import { loadProducts, productStatusNow } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * "saved" (default): serve only real searches captured earlier, from
+ * data/fare-snapshots, and never call the API. "live": search Google Flights
+ * through SerpApi. Saved mode exists to spare the 250-a-month free quota while
+ * the app is being built.
+ */
+const MODE = process.env.FARE_SEARCH_MODE === "live" ? "live" : "saved";
+const SNAPSHOTS = path.join(process.cwd(), "data", "fare-snapshots");
+
 const Query = z.object({
   from: z.string().regex(/^[A-Z]{3}$/),
   to: z.string().regex(/^[A-Z]{3}$/),
@@ -62,7 +71,22 @@ export async function GET(req: Request) {
   }
 
   const key = `${q.from}-${q.to}-${q.date}-${q.cabin}`;
-  let results = await cached(key);
+  let results: FlightResults | null = null;
+
+  if (MODE === "saved") {
+    results = await fs
+      .readFile(path.join(SNAPSHOTS, `${key}.json`), "utf8")
+      .then((t) => JSON.parse(t) as FlightResults)
+      .catch(() => null);
+    if (!results) {
+      return NextResponse.json(
+        { error: "Only the saved routes are available right now. Pick one of the routes below.", code: "not-saved" },
+        { status: 404 },
+      );
+    }
+  } else {
+    results = await cached(key);
+  }
 
   if (!results) {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
@@ -108,6 +132,7 @@ export async function GET(req: Request) {
   const { raw: _raw, ...body } = results;
   return NextResponse.json({
     ...body,
+    mode: MODE,
     query: q,
     /** Volatility used for the indicative fee. An assumption, not a measurement. */
     sigma: asset?.sigma ?? 0.35,
