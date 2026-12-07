@@ -6,6 +6,8 @@ import { rungsPaid, settlementSide, toRaw } from "@/lib/pricing";
 import { countdown, price, usd } from "@/lib/format";
 import { SourceBadge } from "./SourceBadge";
 import { TxProgress, type TxStep } from "./TxProgress";
+import { BookFlight } from "./BookFlight";
+import type { DemoTicket } from "@/lib/tickets";
 import type { useBurnerWallet } from "@/lib/useBurnerWallet";
 
 export type HeldPosition = {
@@ -23,6 +25,7 @@ export type HeldPosition = {
     status: "open" | "expired" | "resolved" | "refunding" | "refunded";
     refundReason?: string;
     refunds?: Array<{ holder: string; amount: number }>;
+    route?: { from: string; to: string; date: string; cabin: string } | null;
     sourceKind: "attested" | "simulated";
     settlementPrice?: number;
     rungs: Array<{ index: number; strike: number; market: string; yesMint: string }>;
@@ -41,14 +44,17 @@ export function PositionCard({
   position,
   burner,
   onChanged,
+  onBooked,
 }: {
   position: HeldPosition;
   burner: ReturnType<typeof useBurnerWallet>;
   onChanged?: () => void;
+  onBooked?: (t: DemoTicket) => void;
 }) {
   const { product, balances, livePrice } = position;
   const [steps, setSteps] = useState<TxStep[]>([]);
   const [busy, setBusy] = useState(false);
+  const [booking, setBooking] = useState(false);
 
   const step = product.cap / product.rungCount;
   const strikes = product.rungs.map((r) => r.strike);
@@ -197,7 +203,28 @@ export function PositionCard({
           : `Settles in ${countdown(product.expiryTs)}.`}
       </p>
 
-      <div className="flex gap-3">
+      {booking && product.route ? (
+        <BookFlight
+          route={product.route}
+          productId={product.id}
+          seats={seats}
+          holdValue={payoutNow ?? 0}
+          direction={product.direction}
+          burner={burner}
+          onClose={() => setBooking(false)}
+          onBooked={(t) => {
+            setBooking(false);
+            onBooked?.(t);
+          }}
+        />
+      ) : null}
+
+      <div className="flex flex-wrap gap-3">
+        {product.route && product.direction === "up" && !booking ? (
+          <button type="button" className="btn-primary" onClick={() => setBooking(true)}>
+            Book this flight
+          </button>
+        ) : null}
         {resolved ? (
           <button type="button" className="btn-primary" disabled={busy} onClick={() => act("claim")}>
             {busy ? "Claiming…" : "Claim"}

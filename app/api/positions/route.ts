@@ -1,3 +1,4 @@
+import { getAsset } from "@/config/assets";
 import { NextResponse } from "next/server";
 import { loadProducts, productStatusNow } from "@/lib/products";
 import { checkObservation } from "@/lib/sources";
@@ -46,6 +47,10 @@ export async function GET() {
         sourceKind: p.sourceKind,
         settlementPrice: p.settlement?.price,
         refundReason: p.refundReason,
+        route: (() => {
+          const q = getAsset(p.assetId)?.fareQuery;
+          return q ? { from: q.origin, to: q.destination, date: q.departureDate, cabin: q.cabin } : null;
+        })(),
         refunds: (p.refunds ?? []).map((r) => ({ holder: r.holder, amount: r.amount })),
         rungs: p.rungs.map((r) => ({
           index: r.index,

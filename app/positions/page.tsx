@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { PublicKey } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { BurnerBadge } from "@/components/BurnerBadge";
+import { BoardingPass } from "@/components/BookFlight";
+import { useTickets } from "@/lib/tickets";
 import { PositionCard, type HeldPosition } from "@/components/PositionCard";
 import { useBurnerWallet } from "@/lib/useBurnerWallet";
 
@@ -15,6 +17,7 @@ type PositionsData = {
 
 export default function PositionsPage() {
   const burner = useBurnerWallet({ storageKey: "freza-burner" });
+  const tickets = useTickets(burner.publicKey?.toBase58() ?? null);
 
   const data = useQuery<PositionsData>({
     queryKey: ["positions-data"],
@@ -69,6 +72,17 @@ export default function PositionsPage() {
 
       <BurnerBadge burner={burner} />
 
+      {tickets.tickets.length > 0 ? (
+        <section className="space-y-3">
+          <h2 className="eyebrow">Your tickets</h2>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {tickets.tickets.map((t) => (
+              <BoardingPass key={t.id} t={t} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {held.isLoading ? <p className="text-sm text-dim">Reading your wallet…</p> : null}
 
       {held.data?.length === 0 ? (
@@ -93,6 +107,7 @@ export default function PositionsPage() {
           key={p.product.id}
           position={p}
           burner={burner}
+          onBooked={tickets.add}
           onChanged={() => {
             held.refetch();
             data.refetch();
