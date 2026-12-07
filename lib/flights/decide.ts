@@ -1,5 +1,5 @@
 import { CONFIG } from "@/config/public-pricing";
-import { bookingCurveDrift, buildLadder, digital, horizonSigma } from "@/lib/pricing";
+import { bookingCurveDrift, buildLadder, digital, horizonSigma, payout } from "@/lib/pricing";
 
 /**
  * The terms a fare hold would have for this fare. Pure: the real pricing engine.
@@ -50,6 +50,17 @@ export function holdEstimate(
     measuredSigma: measured,
     /** Expected rise over the hold from the booking curve, as a fraction. */
     expectedRise: Math.expm1(drift),
+    /**
+     * What the trip really costs per seat where the fare ends, fee included.
+     * Rise: you buy at the end fare, less the payout. Drop: you paid `fare`
+     * already, and the payout comes back to you.
+     */
+    totalCost: [-0.15, 0, 0.1, 0.2, 0.3].map((move) => {
+      const end = fare * (1 + move);
+      const paid = payout(end, l.rungs.map((r) => r.strike), l.rungNotional, direction);
+      const ticket = protects === "rise" ? end : fare;
+      return { move, end, paid, total: ticket + l.quotedPremium - paid, without: ticket };
+    }),
     /** Too expensive to sell: past the premium cap the app refuses holds. */
     tooSteep: l.pctOfNotional > CONFIG.maxPremiumPct,
   };

@@ -86,3 +86,24 @@ describe("drop protection", () => {
     expect(drop.fee).toBeLessThan(rise.fee);
   });
 });
+
+describe("holdEstimate totalCost", () => {
+  const now = Date.parse("2026-12-01T00:00:00Z") / 1000;
+  it("a flat fare costs the fare plus the fee", () => {
+    const e = holdEstimate(230, "2027-01-14", 0.75, [], now, "rise")!;
+    const flat = e.totalCost.find((r) => r.move === 0)!;
+    expect(flat.total).toBeCloseTo(230 + e.fee, 6);
+  });
+  it("a 30% rise is capped: you pay at most fare x 1.25 plus the fee, give or take half a step", () => {
+    const e = holdEstimate(230, "2027-01-14", 0.75, [], now, "rise")!;
+    const big = e.totalCost.find((r) => r.move === 0.3)!;
+    expect(big.paid).toBeCloseTo(230 * 0.25, 6);
+    expect(big.total).toBeLessThan(big.without);
+  });
+  it("drop protection pays back when the fare falls after booking", () => {
+    const e = holdEstimate(230, "2027-01-14", 0.75, [], now, "drop")!;
+    const fall = e.totalCost.find((r) => r.move === -0.15)!;
+    expect(fall.paid).toBeGreaterThan(0);
+    expect(fall.without).toBe(230);
+  });
+});
