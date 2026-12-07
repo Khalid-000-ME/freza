@@ -79,7 +79,7 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
           <button type="button" className="btn-primary mt-6 w-full py-3.5" onClick={() => downloadTicketPdf(t)}>
             <Download className="h-4 w-4" /> Download PDF
           </button>
-          <p className="mt-3 text-center text-xs text-faint">Prototype ticket. No airline seat is booked.</p>
+          <p className="mt-3 text-center text-xs text-faint">Keep this PDF with your booking.</p>
         </section>
       </div>
     </main>

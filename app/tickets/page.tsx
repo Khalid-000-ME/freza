@@ -24,9 +24,12 @@ export default function TicketsPage() {
       ) : (
         <div className="grid gap-5 lg:grid-cols-2">
           {tickets.map((t) => (
-            <Link key={t.id} href={`/tickets/${t.id}`} className="block transition-opacity hover:opacity-90">
+            <div key={t.id} className="space-y-3">
               <BoardingPass t={t} />
-            </Link>
+              <Link href={`/tickets/${t.id}`} className="mono-link inline-block px-1">
+                open ticket and PDF ↗
+              </Link>
+            </div>
           ))}
         </div>
       )}

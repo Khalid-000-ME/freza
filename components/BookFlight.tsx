@@ -23,7 +23,7 @@ type Route = { from: string; to: string; date: string; cabin: string };
 const hhmm = (s: string) => s.slice(11, 16);
 
 /**
- * Prototype booking. Pick a flight on the held route, pay for it in test
+ * Booking. Pick a flight on the held route, pay for it in test
  * mUSDC, get a boarding pass. The hold is untouched: it still pays out at
  * settlement, which is what makes the ticket cost what it did when you froze.
  */
@@ -64,7 +64,7 @@ export function BookFlight({
     },
   });
 
-  /* Prototype: every fare has risen by the one sampled amount since you froze. */
+  /* Every fare has risen by the one sampled amount since you froze. */
   const nowPrice = (o: FlightOffer) => Math.round(o.price * (1 + DEMO_RISE));
   const list = (offers.data?.offers ?? []).slice().sort((a, b) => a.price - b.price).slice(0, 8);
   const fareToday = fareAtBooking(heldFare);
@@ -126,12 +126,12 @@ export function BookFlight({
     <div className="rounded-[24px] border border-edge bg-surface-2 p-5 sm:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="eyebrow">Book · prototype</p>
+          <p className="eyebrow">Book</p>
           <h4 className="mt-2 text-xl font-medium">
             {route.from} → {route.to} · {route.date}
           </h4>
           <p className="mt-1 text-sm text-dim">
-            {seats} seat{seats > 1 ? "s" : ""}. Prototype: fares are a fixed sample, {Math.round(DEMO_RISE * 100)}% above the day you froze. No airline seat is booked.
+            {seats} seat{seats > 1 ? "s" : ""}. Fares today are {Math.round(DEMO_RISE * 100)}% above the day you froze.
           </p>
         </div>
         <button type="button" className="icon-btn bg-surface" aria-label="Close" onClick={onClose}>
@@ -214,45 +214,91 @@ export function BookFlight({
   );
 }
 
-/** A booked prototype ticket, as a boarding pass. */
+/** Bars for the stub's barcode, derived from the booking signature so each ticket differs. */
+function bars(seed: string) {
+  return Array.from(seed.slice(0, 44)).map((ch) => 1 + (ch.charCodeAt(0) % 4));
+}
+
+/**
+ * A booked ticket: a light pass with a dark tear-off stub, notched
+ * where they meet. Side by side on wide screens, stacked on narrow ones.
+ */
 export function BoardingPass({ t }: { t: DemoTicket }) {
+  const ticket = t.pricePerSeat * t.seats;
+  const paid = Math.max(0, ticket - t.holdValueAtBooking);
   return (
-    <div className="overflow-hidden rounded-[28px] border border-edge bg-black text-white">
-      <div className="flex items-center justify-between px-6 pt-5">
-        <span className="font-code text-xs uppercase tracking-[0.18em] text-white/50">Boarding pass · prototype</span>
-        <span className="font-code text-sm">{t.reference}</span>
-      </div>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-4 px-6 pb-5 pt-6">
-        <div>
-          <p className="text-4xl font-medium tracking-tight">{t.from}</p>
-          <p className="mt-1 font-code text-sm text-white/60">{hhmm(t.departs)}</p>
+    <div className="relative flex flex-col overflow-hidden rounded-[24px] text-[#0a0a0a] drop-shadow-[0_20px_40px_rgba(0,0,0,0.45)] sm:flex-row">
+      {/* Main pass */}
+      <div className="flex-1 bg-[#f4f4f2] px-6 pb-6 pt-5">
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-2 text-sm font-medium">
+            <Plane className="h-4 w-4 -rotate-45" /> Freza
+          </span>
+          <span className="rounded-full bg-[#0a0a0a]/[0.06] px-2.5 py-1 font-code text-[0.65rem] uppercase tracking-[0.16em] text-[#0a0a0a]/60">
+            Boarding pass
+          </span>
         </div>
-        <Plane className="mb-3 h-5 w-5 text-white/50" />
-        <div className="text-right">
-          <p className="text-4xl font-medium tracking-tight">{t.to}</p>
-          <p className="mt-1 font-code text-sm text-white/60">{hhmm(t.arrives)}</p>
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-4 border-t border-dashed border-white/20 px-6 py-5 text-sm sm:grid-cols-4">
-        {[
-          ["Date", t.date],
-          ["Flight", t.flightNumbers.join(" + ")],
-          ["Seats", String(t.seats)],
-          ["Ticket", usd(t.pricePerSeat * t.seats)],
-          ["Freeze paid", usd(t.holdValueAtBooking)],
-          ["You paid", usd(Math.max(0, t.pricePerSeat * t.seats - t.holdValueAtBooking))],
-          ["Saved vs today", usd(t.holdValueAtBooking)],
-        ].map(([k, v]) => (
-          <div key={k}>
-            <p className="font-code text-[0.7rem] uppercase tracking-wider text-white/45">{k}</p>
-            <p className="mt-1 truncate">{v}</p>
+
+        <div className="mt-6 flex items-end justify-between gap-3">
+          <div>
+            <p className="text-[2.6rem] font-medium leading-none tracking-tight">{t.from}</p>
+            <p className="mt-2 font-code text-xs text-[#0a0a0a]/55">{hhmm(t.departs)}</p>
           </div>
-        ))}
+          <div className="mb-5 flex flex-1 items-center gap-2 text-[#0a0a0a]/35">
+            <span className="h-px flex-1 border-t border-dashed border-current" />
+            <Plane className="h-4 w-4 text-[#0a0a0a]" />
+            <span className="h-px flex-1 border-t border-dashed border-current" />
+          </div>
+          <div className="text-right">
+            <p className="text-[2.6rem] font-medium leading-none tracking-tight">{t.to}</p>
+            <p className="mt-2 font-code text-xs text-[#0a0a0a]/55">{hhmm(t.arrives)}</p>
+          </div>
+        </div>
+
+        <dl className="mt-6 grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-6 gap-y-3 text-sm">
+          {[
+            ["Date", t.date],
+            ["Flight", t.flightNumbers.join(" + ")],
+            ["Seats", String(t.seats)],
+          ].map(([k, v]) => (
+            <div key={k} className="min-w-0">
+              <dt className="font-code text-[0.62rem] uppercase tracking-[0.14em] text-[#0a0a0a]/45">{k}</dt>
+              <dd className="mt-1 truncate font-medium">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-5 flex items-center justify-between rounded-2xl bg-[#0a0a0a]/[0.05] px-4 py-3 text-sm">
+          <span className="whitespace-nowrap text-xs text-[#0a0a0a]/60">
+            Ticket {usd(ticket)} <span className="text-[#15803d]">− {usd(t.holdValueAtBooking)}</span>
+          </span>
+          <span className="whitespace-nowrap font-medium">You paid {usd(paid)}</span>
+        </div>
+        <p className="mt-3 truncate text-xs text-[#0a0a0a]/45">{t.airline}</p>
       </div>
-      <div className="flex items-center justify-between bg-white/[0.06] px-6 py-3 text-xs text-white/60">
-        <span>{t.airline}</span>
-        <a href={txUrl(t.signature)} target="_blank" rel="noreferrer" className="font-code hover:text-white">
-          payment {t.signature.slice(0, 8)}… ↗
+
+      {/* Perforation, with a notch cut at each end */}
+      <div className="relative bg-[#f4f4f2] sm:w-0 sm:bg-[linear-gradient(90deg,#f4f4f2_50%,#e6e6e1_50%)]">
+        <span className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-ink sm:left-1/2 sm:top-0 sm:-translate-x-1/2" />
+        <span className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-ink sm:bottom-0 sm:left-1/2 sm:right-auto sm:top-auto sm:-translate-x-1/2 sm:translate-y-1/2" />
+        <span className="mx-5 block border-t-2 border-dashed border-[#0a0a0a]/20 sm:mx-0 sm:my-5 sm:h-[calc(100%-2.5rem)] sm:border-l-2 sm:border-t-0" />
+      </div>
+
+      {/* Stub */}
+      <div className="flex flex-col justify-between gap-4 bg-[#e6e6e1] px-6 py-5 sm:w-[11rem]">
+        <div>
+          <p className="font-code text-[0.62rem] uppercase tracking-[0.14em] text-[#0a0a0a]/45">Ref</p>
+          <p className="mt-1 font-code text-lg tracking-[0.12em]">{t.reference}</p>
+          <p className="mt-3 font-code text-[0.62rem] uppercase tracking-[0.14em] text-[#0a0a0a]/45">Saved</p>
+          <p className="mt-1 text-lg font-medium text-[#15803d]">{usd(t.holdValueAtBooking)}</p>
+        </div>
+        <div className="flex h-12 items-stretch gap-[2px]" aria-hidden="true">
+          {bars(t.signature).map((w, i) => (
+            <span key={i} className="bg-[#0a0a0a]" style={{ width: w }} />
+          ))}
+        </div>
+        <a href={txUrl(t.signature)} target="_blank" rel="noreferrer" className="font-code text-[0.7rem] text-[#0a0a0a]/55 hover:text-[#0a0a0a]">
+          payment {t.signature.slice(0, 6)}… ↗
         </a>
       </div>
     </div>
