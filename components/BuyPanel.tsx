@@ -107,15 +107,15 @@ export function BuyPanel({ quote, onDone }: { quote: Quote; onDone?: () => void 
         onClick={buy}
       >
         {busy
-          ? "Locking…"
+          ? "Freezing…"
           : insufficient
             ? `Need ${usd(quote.quotedPremium)} mUSDC`
-            : `Lock for ${usd(quote.quotedPremium)}`}
+            : `Freeze for ${usd(quote.quotedPremium)}`}
       </button>
 
       {done ? (
         <p className="text-sm text-emerald-300">
-          Locked. It is in <a className="underline" href="/positions">My locks</a>.
+          Frozen. It is in <a className="underline" href="/positions">My holds</a>.
         </p>
       ) : null}
 

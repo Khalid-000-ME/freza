@@ -39,6 +39,11 @@ export type Quote = {
   productId: string;
   assetId: string;
   label: string;
+  /** Seats held. The lock holds the fare for each. */
+  seats: number;
+  /** The fare per seat being held: the latest attested fare. */
+  fare: number;
+  /** fare x seats — the amount of price the lock protects. */
   notional: number;
   spot: number;
   direction: "up" | "down";
@@ -56,7 +61,6 @@ export type Quote = {
   sourceKind: Observation["sourceKind"];
   sourceLabel: string;
   evidenceUri?: string;
-  deliveredNow?: { amount: number; currency: string };
   quoteValidUntil: number;
   warnings: string[];
 };
@@ -69,17 +73,15 @@ export class QuoteRejected extends Error {}
  */
 export async function buildQuote(
   product: LockProduct,
-  notional: number,
+  seats: number,
   opts: { now?: number; skipChain?: boolean } = {},
 ): Promise<Quote> {
   const asset = requireAsset(product.assetId);
   const now = opts.now ?? Math.floor(Date.now() / 1000);
   const warnings: string[] = [];
 
-  if (notional < asset.minNotional || notional > asset.maxNotional) {
-    throw new QuoteRejected(
-      `Notional must be between ${asset.minNotional} and ${asset.maxNotional} (got ${notional}).`,
-    );
+  if (!Number.isInteger(seats) || seats < 1 || seats > asset.maxSeats) {
+    throw new QuoteRejected(`Seats must be a whole number from 1 to ${asset.maxSeats} (got ${seats}).`);
   }
   if (product.expiryTs <= now) {
     throw new QuoteRejected(`Product ${product.id} expired at ${product.expiryTs}.`);
@@ -92,9 +94,12 @@ export async function buildQuote(
   if (obs.sourceKind === "attested") {
     warnings.push(
       "This fare settles from our own signed observation, with the raw evidence published. " +
-        "Trusted operator, not a trustless oracle.",
+        "That is a trusted operator, not a trustless oracle.",
     );
   }
+
+  /* The lock holds today's attested fare for each seat. */
+  const notional = obs.price * seats;
 
   const remainingDays = (product.expiryTs - now) / 86400;
   const ladder = buildLadder({
@@ -166,7 +171,7 @@ export async function buildQuote(
     warnings.push(
       `Cover can land up to ${(IMPACT_ALLOWANCE * 100).toFixed(0)}% below the headline ` +
         `if a step's pool is thin when you buy. The payout below is the guaranteed floor, ` +
-        `and My locks shows exactly what you hold.`,
+        `and My holds shows exactly what you hold.`,
     );
   }
 
@@ -174,6 +179,8 @@ export async function buildQuote(
     productId: product.id,
     assetId: product.assetId,
     label: product.label,
+    seats,
+    fare: obs.price,
     notional,
     spot: obs.price,
     direction: product.direction,
@@ -198,10 +205,6 @@ export async function buildQuote(
     sourceKind: obs.sourceKind,
     sourceLabel: obs.label ?? obs.sourceKind,
     evidenceUri: obs.evidence ? `/api/evidence/${product.assetId}/${obs.evidence}` : undefined,
-    deliveredNow:
-      asset.class === "fx" && asset.deliveredCurrency
-        ? { amount: notional * obs.price, currency: asset.deliveredCurrency }
-        : undefined,
     quoteValidUntil: now + CONFIG.quoteTtlSecs,
     // Deduped: the per-rung loop can raise the same warning n times.
     warnings: [...new Set(warnings)],

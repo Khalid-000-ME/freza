@@ -23,11 +23,9 @@ export async function GET() {
       cap: a.cap,
       rungCount: a.rungCount,
       tenorsDays: a.tenorsDays,
-      minNotional: a.minNotional,
-      maxNotional: a.maxNotional,
+      maxSeats: a.maxSeats,
       priceCurrency: a.priceCurrency,
-      deliveredCurrency: a.deliveredCurrency,
-      note: a.note,
+      fareQuery: a.fareQuery,
       products: products
         .filter((p) => p.assetId === a.id)
         .map((p) => ({

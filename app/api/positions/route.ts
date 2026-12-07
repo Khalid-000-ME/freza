@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { requireAsset } from "@/config/assets";
 import { loadProducts, productStatusNow } from "@/lib/products";
 import { checkObservation } from "@/lib/sources";
 import { sourceFor } from "@/lib/sources/registry";
@@ -32,7 +31,6 @@ export async function GET() {
   return NextResponse.json({
     prices,
     products: products.map((p) => {
-      const asset = requireAsset(p.assetId);
       return {
         id: p.id,
         assetId: p.assetId,
@@ -40,7 +38,6 @@ export async function GET() {
         class: p.class,
         direction: p.direction,
         priceCurrency: p.priceCurrency,
-        deliveredCurrency: asset.deliveredCurrency,
         expiryTs: p.expiryTs,
         spotAtCreation: p.spotAtCreation,
         cap: p.cap,

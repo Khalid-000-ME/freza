@@ -16,7 +16,7 @@ export async function generateMetadata({
   const { productId } = await params;
   const products = await loadProducts();
   const product = products.find((p) => p.id === productId);
-  return { title: product ? `Freeze ${product.label}` : "Freeze a price" };
+  return { title: product ? `Freeze ${product.label}` : "Freeze a fare" };
 }
 
 export default async function LockPage({
@@ -44,7 +44,7 @@ export default async function LockPage({
         className="inline-flex items-center gap-1.5 text-xs text-dim hover:text-text"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        All prices
+        All routes
       </Link>
 
       <h1 className="mt-4 font-display text-2xl font-semibold">{product.label}</h1>
@@ -55,28 +55,30 @@ export default async function LockPage({
             id: product.id,
             assetId: product.assetId,
             label: product.label,
-            class: product.class,
-            direction: product.direction,
             priceCurrency: product.priceCurrency,
-            deliveredCurrency: product.deliveredCurrency,
             sourceKind: product.sourceKind,
-            minNotional: asset.minNotional,
-            maxNotional: asset.maxNotional,
+            maxSeats: asset.maxSeats,
             tenorDays: product.tenorDays,
+            expiryTs: product.expiryTs,
+            fare: product.spotAtCreation,
           }}
-          terms={terms.length > 0 ? terms : [{ id: product.id, tenorDays: product.tenorDays, expiryTs: product.expiryTs }]}
+          terms={
+            terms.length > 0
+              ? terms
+              : [{ id: product.id, tenorDays: product.tenorDays, expiryTs: product.expiryTs }]
+          }
         />
       </div>
 
       {/* The markets behind this lock, each verifiable on the explorer. */}
       <section className="mt-10">
-        <h2 className="label">The five markets behind it</h2>
+        <h2 className="label">The markets behind this lock</h2>
         <div className="mt-3 overflow-x-auto">
           <table className="num w-full text-xs">
             <thead className="text-faint">
               <tr>
                 <th>Step</th>
-                <th>Pays {product.direction === "up" ? "above" : "below"}</th>
+                <th>Pays if the fare is above</th>
                 <th>Seeded</th>
                 <th>Market</th>
               </tr>
@@ -85,7 +87,7 @@ export default async function LockPage({
               {product.rungs.map((r) => (
                 <tr key={r.index} className="border-t border-edge">
                   <td>{r.index + 1}</td>
-                  <td className="font-mono">{r.strike.toFixed(4)}</td>
+                  <td className="font-mono">${r.strike.toFixed(2)}</td>
                   <td className="font-mono">{(r.seededPriceBps / 100).toFixed(2)}%</td>
                   <td>
                     <Hash value={r.market} />

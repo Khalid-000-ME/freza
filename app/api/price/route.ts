@@ -5,7 +5,7 @@ import { sourceFor } from "@/lib/sources/registry";
 
 export const dynamic = "force-dynamic";
 
-/** GET /api/price?assetId=usdinr */
+/** GET /api/price?assetId=fare-del-dxb-eco — the latest attested fare. */
 export async function GET(req: Request) {
   const assetId = new URL(req.url).searchParams.get("assetId");
   if (!assetId) return NextResponse.json({ error: "assetId is required" }, { status: 400 });
@@ -26,7 +26,6 @@ export async function GET(req: Request) {
       sourceKind: obs.sourceKind,
       sourceLabel: obs.label,
       currency: asset.priceCurrency,
-      deliveredCurrency: asset.deliveredCurrency,
       evidence: obs.evidence,
       usable: guard.ok,
       rejectedReason: guard.ok ? undefined : guard.reason,

@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 
 const Body = z.object({
   productId: z.string().min(1),
-  notional: z.number().finite().positive(),
+  /** Seats to hold the fare for. The amount held is the attested fare x seats. */
+  seats: z.number().int().positive(),
   /** Skip chain reads: fair-value estimate only. Used by tests and offline UI work. */
   offline: z.boolean().optional(),
 });
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const quote = await buildQuote(product, body.notional, { skipChain: body.offline });
+    const quote = await buildQuote(product, body.seats, { skipChain: body.offline });
     return NextResponse.json(quote);
   } catch (e) {
     if (e instanceof QuoteRejected) {
