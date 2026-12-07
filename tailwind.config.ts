@@ -16,6 +16,7 @@ export default {
         faint: "color-mix(in srgb, var(--text-faint) calc(<alpha-value> * 100%), transparent)",
         freza: "color-mix(in srgb, var(--freza) calc(<alpha-value> * 100%), transparent)",
         navy: "color-mix(in srgb, var(--navy) calc(<alpha-value> * 100%), transparent)",
+        black: "color-mix(in srgb, var(--black) calc(<alpha-value> * 100%), transparent)",
         action: "color-mix(in srgb, var(--action) calc(<alpha-value> * 100%), transparent)",
         warn: "color-mix(in srgb, var(--warn) calc(<alpha-value> * 100%), transparent)",
         up: "color-mix(in srgb, var(--up) calc(<alpha-value> * 100%), transparent)",

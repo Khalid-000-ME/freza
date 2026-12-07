@@ -4,23 +4,25 @@
 
 /* Tokens. Nothing in a component hardcodes a hex value. */
 :root {
-  color-scheme: light;
+  /* Dark by default. */
+  color-scheme: dark;
 
-  --ink: #f1f1f0;
-  --surface: #ffffff;
-  --surface-2: #f1f2ee;
-  --edge: #ececea;
-  --edge-strong: #d3d5ce;
+  --ink: #050505;
+  --surface: #0d0d0d;
+  --surface-2: #141414;
+  --edge: #232323;
+  --edge-strong: #333333;
+  --black: #000000;
 
-  --text: #121417;
-  --text-dim: #4a5160;
-  --text-faint: #646b78;
+  --text: #f2f2f2;
+  --text-dim: #a3a3a3;
+  --text-faint: #767676;
 
-  --freza: #0a6c96;
-  --freza-ink: #ffffff;
-  --warn: #9a5b00;
-  --up: #157a3c;
-  --down: #b42318;
+  --freza: #4cc3f5;
+  --freza-ink: #031018;
+  --warn: #f5b74a;
+  --up: #4ade80;
+  --down: #f87171;
 
   /* The search band and its action button. */
   --navy: #0b2142;
@@ -56,8 +58,8 @@
   h1,
   h2,
   h3 {
-    line-height: 1.15;
-    letter-spacing: -0.025em;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
     font-weight: 500;
   }
 
@@ -79,21 +81,72 @@
 }
 
 @layer components {
-  /* White, borderless, soft — the reference's cards. */
+  /* White with a hairline border and generous corners, as on Scout Bar. */
   .card {
-    border-radius: 24px;
+    border-radius: 28px;
     background: var(--surface);
-    padding: 1.25rem;
-    box-shadow:
-      0 1px 2px rgb(16 24 40 / 0.04),
-      0 1px 1px rgb(16 24 40 / 0.02);
+    border: 1px solid var(--edge);
+    padding: 1.5rem;
   }
 
+  /* The quiet grey panel (guardrails, proof, the "today" side). */
+  .card-muted {
+    border-radius: 32px;
+    background: var(--surface-2);
+    border: 1px solid var(--edge);
+    padding: 2rem;
+  }
+
+  /* The one card that should stand out: the inverse of the page. Tokens are
+     redefined inside, so everything nested in it flips with it. */
+  .card-dark,
+  .inverse {
+    --text: #0b0b0b;
+    --text-dim: #4f4f4f;
+    --text-faint: #6f6f6f;
+    --edge: #dddddd;
+    --edge-strong: #c9c9c9;
+    --surface: #ffffff;
+    --surface-2: #ececec;
+    --freza: #0a6c96;
+    background: #f2f2f2;
+    color: var(--text);
+  }
   .card-dark {
-    border-radius: 24px;
-    background: #121417;
-    color: #fff;
-    padding: 1.25rem;
+    border-radius: 32px;
+    padding: 2rem;
+  }
+
+  /* Section eyebrow: spaced monospace capitals. */
+  .eyebrow {
+    font-family: var(--font-code), ui-monospace, monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  /* Pill tags such as "rule" or "market". */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    padding: 0.1rem 0.7rem;
+    font-family: var(--font-code), ui-monospace, monospace;
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+
+  /* Monospace link with an arrow, for explorer and record links. */
+  .mono-link {
+    font-family: var(--font-code), ui-monospace, monospace;
+    font-size: 0.85rem;
+    color: var(--text);
+  }
+  .mono-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .btn {
@@ -137,7 +190,7 @@
   }
 
   .btn-primary:hover:not(:disabled) {
-    background: #2a2f37;
+    opacity: 0.88;
   }
 
   .btn-ghost {
@@ -211,14 +264,14 @@
 
   /* Big, light figures. */
   .stat {
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.03em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
 
   .shell {
-    width: min(1100px, calc(100% - 2rem));
+    width: min(1180px, calc(100% - 2rem));
     margin-inline: auto;
   }
 
@@ -251,6 +304,14 @@
 /* The hero sits on a white field rather than the page grey. */
 .theme-light {
   --ink: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f3f3f3;
+  --edge: #e8e8e8;
+  --edge-strong: #d4d4d4;
+  --text: #0b0b0b;
+  --text-dim: #555555;
+  --text-faint: #737373;
+  --freza: #0a6c96;
 }
 
 @media (prefers-reduced-motion: reduce) {

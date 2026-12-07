@@ -1,16 +1,14 @@
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import type { Metadata } from "next";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { DevnetBanner } from "@/components/DevnetBanner";
-import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { BRAND } from "@/config/brand";
 import { Providers } from "./providers";
 
-/* One family, as in the design reference: Inter for headings, text and figures
-   (tabular where numbers update). Geist Mono is kept only for hashes and keys. */
-const sans = Inter({
+/* Geist for headings and text, Geist Mono for eyebrows, tags, hashes and
+   formulas — the pairing of the Scout Bar site this design follows. */
+const sans = Geist({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600"],
   variable: "--font-sans",
@@ -19,7 +17,7 @@ const sans = Inter({
 
 const code = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400"],
+  weight: ["400", "500"],
   variable: "--font-code",
   display: "swap",
 });
@@ -53,10 +51,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans">
         <Providers>
           <SmoothScroll />
-          <DevnetBanner />
           <Navbar />
           {children}
-          <Footer />
         </Providers>
       </body>
     </html>
