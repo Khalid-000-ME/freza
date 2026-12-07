@@ -5,7 +5,7 @@ export const metadata = { title: "How it works" };
 function Ladder() {
   const l = buildLadder({
     spot: 96,
-    sigma: 0.35,
+    sigma: 0.75,
     days: 14,
     notional: 96,
     cap: 0.25,
@@ -82,8 +82,28 @@ export default function HowItWorks() {
           <Ladder />
         </div>
         <p className="mt-2 text-xs text-faint">
-          A $96 fare held for 14 days. Computed live by the same code that prices a real lock.
+          A $96 fare held for 14 days, at the 75% yearly swing measured on real routes. Computed
+          live by the same code that prices a real hold.
         </p>
+      </section>
+
+      <section className="card">
+        <h2 className="font-display font-medium">How fares actually move</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-dim">
+          <li>
+            From about three months to three weeks before departure, fares jump both ways — often
+            20–40% in a day — but on average go nowhere.
+          </li>
+          <li>
+            In the last three weeks they climb, in steps at 21, 14, 7 and 3 days out, and can
+            nearly double.
+          </li>
+          <li>
+            So Freza prices each route on its own measured swings, adds the expected climb for any
+            part of a hold inside the last three weeks, and won&apos;t sell a hold whose fee would
+            pass 15% of the fare. In practice: freeze early.
+          </li>
+        </ul>
       </section>
 
       <section className="card">

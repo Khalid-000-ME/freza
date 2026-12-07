@@ -5,7 +5,7 @@
 **Freeze flight rates before they go up, buy the whole on your wish**
 
 Freza lets you freeze the fare of a flight you have not booked yet. You pay a small fee — about
-3.4% of the fare for two weeks — and if the fare rises before you buy, Freza pays you the
+7% of the fare for two weeks — and if the fare rises before you buy, Freza pays you the
 difference. Each hold is a ladder of five [pm-AMM](https://pm-amm-devnet.vercel.app) binary
 markets on Solana, one for each 5% step the fare could rise.
 
@@ -31,15 +31,20 @@ npm run dev                       # http://localhost:3000
 
 1. **Pick a route.** Today's fare is shown — say $96 for Delhi → Dubai, economy.
 2. **Choose seats.** The hold covers that fare for each seat.
-3. **Pay the fee.** For a 14-day hold it is about 3.4% of the fare.
+3. **Pay the fee.** For a 14-day hold it is about 7% of the fare, priced on the route's measured swings.
 4. **If the fare rises, you are paid.** In steps of 5%, up to 25% above the fare you held.
 
 | Route | Fare | Hold for 14 days |
 |---|---|---|
-| Delhi → Dubai, economy | $96 | $3.27 (3.41%) |
+| Delhi → Dubai, economy | $230 | $15.76 (6.85%) |
 
 The fee is computed by [`lib/pricing-core.cjs`](lib/pricing-core.cjs), the same file the keeper
-and the tests use. Freza pays cash; it does not book or hold the seat — you still buy the ticket.
+and the tests use. It prices each route on its own measured 14-day fare swings (never below 75% a
+year, the level measured on real Google Flights histories) and adds the expected climb for any
+part of a hold that falls in the last three weeks before departure. A hold whose fee would pass 15%
+of the fare is not sold. `node scripts/backtest-holds.cjs` replays every past 14-day hold on the
+saved routes: at the original 35% guess the holds paid out 1.5–1.8× their fees; at measured
+volatility, 0.74–0.78×. Freza pays cash; it does not book or hold the seat — you still buy the ticket.
 
 ## Built on pm-AMM
 
