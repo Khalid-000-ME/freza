@@ -54,7 +54,7 @@ export function Navbar() {
           "rounded-lg border",
           scrolled
             ? "border-edge bg-surface/80 shadow-[0_1px_0_0_rgba(255,255,255,0.03)] backdrop-blur-xl"
-            : "border-transparent bg-transparent",
+            : "theme-light border-transparent bg-transparent",
         ].join(" ")}
       >
         <Link href="/" aria-label="Freza home">
