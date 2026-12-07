@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { PageHeader } from "@/components/PageHeader";
 
 type Stats = {
   cluster: string;
@@ -25,12 +26,12 @@ type Stats = {
   note?: string;
 };
 
-function Tile({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
+function Tile({ label, value, hint, big = false }: { label: string; value: string | number; hint?: string; big?: boolean }) {
   return (
-    <div className="card">
+    <div className={big ? "card p-7" : "rounded-[20px] bg-surface-2 p-5"}>
       <p className="label">{label}</p>
-      <p className="mt-1 font-mono text-xl">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-faint">{hint}</p> : null}
+      <p className={`stat mt-2 ${big ? "text-5xl text-freza" : "text-3xl"}`}>{value}</p>
+      {hint ? <p className="mt-2 text-xs text-dim">{hint}</p> : null}
     </div>
   );
 }
@@ -47,27 +48,24 @@ export default function StatsPage() {
 
   return (
     <main className="shell space-y-6 pt-28">
-      <div>
-        <h1 className="font-display text-2xl font-medium">Traction</h1>
-        <p className="mt-1 text-sm text-dim">
-          Our own wallets are listed and subtracted, so every number here is somebody else&apos;s.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Proof, on chain"
+        title="Traction"
+        lead="Our own wallets are listed and subtracted, so every number here is somebody else's."
+      />
 
       {isLoading ? <p className="text-sm text-dim">Loading…</p> : null}
 
       {data ? (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Tile
-              label="Outside wallets"
-              value={data.wallets?.outside ?? 0}
-              hint="wallets that are not ours"
-            />
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Tile big label="Outside wallets" value={data.wallets?.outside ?? 0} hint="wallets that are not ours" />
+            <Tile big label="Markets created" value={data.marketsCreated} hint="one per ladder step" />
+            <Tile big label="Locks live" value={data.productsLive} hint="routes on sale now" />
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Tile label="Team wallets" value={data.wallets?.team ?? 0} hint="ours, excluded above" />
-            <Tile label="Markets created" value={data.marketsCreated} hint="one per ladder step" />
             <Tile label="Steps resolved" value={data.rungsResolved ?? data.resolutionLogEntries} />
-            <Tile label="Locks live" value={data.productsLive} />
             <Tile label="Products settled" value={data.productsResolved} />
           </div>
 
@@ -78,13 +76,13 @@ export default function StatsPage() {
           ) : null}
 
           <section className="card text-sm">
-            <h2 className="font-display font-medium">Who holds cover right now</h2>
+            <h2 className="font-display text-lg font-semibold">Who holds cover right now</h2>
             {outsideHolders.length === 0 && teamHolders.length === 0 ? (
               <p className="mt-2 text-dim">Nobody yet.</p>
             ) : (
               <div className="mt-2 overflow-x-auto">
-                <table className="num w-full text-xs">
-                  <thead className="text-dim">
+                <table className="num w-full text-left text-sm">
+                  <thead className="label">
                     <tr>
                       <th>Wallet</th>
                       <th>Product</th>
@@ -95,7 +93,7 @@ export default function StatsPage() {
                   </thead>
                   <tbody>
                     {[...outsideHolders, ...teamHolders].map((h, i) => (
-                      <tr key={i} className="border-t border-edge">
+                      <tr key={i} className="border-t border-edge [&>td]:py-2.5">
                         <td className="font-mono">
                           {h.owner.slice(0, 6)}…{h.owner.slice(-4)}
                         </td>
