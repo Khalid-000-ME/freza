@@ -1,5 +1,97 @@
 {
-  "updatedTs": 0,
-  "products": [],
-  "comment": "Written by keeper/create-products.cjs. One shared ladder per route."
+  "updatedTs": 1796648651,
+  "products": [
+    {
+      "id": "fare-del-dxb-eco-14d-2026-12-21",
+      "assetId": "fare-del-dxb-eco",
+      "class": "fare",
+      "direction": "up",
+      "label": "Delhi → Dubai, economy",
+      "sourceKind": "attested",
+      "priceCurrency": "USD",
+      "tenorDays": 13.955486111111112,
+      "createdTs": 1796648646,
+      "expiryTs": 1797854400,
+      "spotAtCreation": 230,
+      "spotObservation": {
+        "price": 230,
+        "conf": 0.46,
+        "publishTime": 1796646971,
+        "sourceKind": "attested",
+        "query": {
+          "origin": "DEL",
+          "destination": "DXB",
+          "departureDate": "2027-01-14",
+          "cabin": "ECONOMY",
+          "pax": 1,
+          "currency": "USD",
+          "selection": "cheapest"
+        },
+        "evidence": "82d9cdf5a7978cd8d6dfec676e2872daa998849c3f62f087ddebd55732dc0226",
+        "signature": "66o2J6mpioYvzB5L8xX3536ubYyf7AVaNUaVUKduhU6EihyGDK3DBebRHmeyArLShxezhR8QSJcojThB6apMVGKS",
+        "label": "attested · fare-v1/serpapi-snapshot"
+      },
+      "sigma": 0.35,
+      "cap": 0.25,
+      "rungCount": 5,
+      "rungs": [
+        {
+          "index": 0,
+          "strike": 235.74999999999997,
+          "market": "fxs2thXy8c8MTzY1XvHcCkzhMpXw8cgB4FE8MaLC8XC",
+          "marketId": 202681126432731,
+          "yesMint": "GexoVH2QFGrnVDrsmMkg64cEL1U9ZC7AAeyNLwoexx1X",
+          "noMint": "Ffx3BMq3mheXiahzi2rZKcUjEcwXGGSxdPtSBMTB1RBv",
+          "seededPriceBps": 4330,
+          "fairDigitalAtCreation": 0.3464126103970238,
+          "createTx": "4hZDPavfV7SqGBDDpNR3pGctoP6JQCnBfD23WjnRuBH7aGRa1wFd7gsruC1J7AKqu1eWM8jfGAu5AUNoH3F5ktaf"
+        },
+        {
+          "index": 1,
+          "strike": 247.25,
+          "market": "3jKMvYL6oKxQn4ce9kAC8364ZZrtCBRKzPGaBFZuDPKc",
+          "marketId": 169192809130006,
+          "yesMint": "6LHDp6XnSASdjFoxfneKpE3PZm7VD5PVCxRsiWyqraD4",
+          "noMint": "EEiaiHKycKWscJzy3N6knqAcjoMBXVzJVS42VjnoJQaH",
+          "seededPriceBps": 1721,
+          "fairDigitalAtCreation": 0.13764548054490444,
+          "createTx": "31sEBbQL7WFJwDRKdeixmHcqXiUTjyVcBcB9cJV493LJSbxjE9GuyFJhzDfNDT7qb7L3utBv6W6XZwh5ntDXHEvG"
+        },
+        {
+          "index": 2,
+          "strike": 258.75,
+          "market": "GBypDvpuvnRBkL8JHsjszaB33svnNDfwELbyBstvadnJ",
+          "marketId": 92864769122678,
+          "yesMint": "6zesBxZCaQT6ge1VHbEe5orZy5q5NArZ2Tz8v4yTo7eU",
+          "noMint": "Foi7pwXU6B7u6iTnzWzH1P7EctvJ7AvYgUHQVTuvFcJV",
+          "seededPriceBps": 495,
+          "fairDigitalAtCreation": 0.039608271670954376,
+          "createTx": "4hvGYEDyi2SwwQrH7GUVmTEaGooeri56fuygoXHX56oShm3TYxram5M1VfPNtvPHe4a7zV2XdqbFfWXRZARgkqg6"
+        },
+        {
+          "index": 3,
+          "strike": 270.25,
+          "market": "DUUJQtgm3gVjNPPf5QJcaL53L5zD9rERB7A1vhD924pD",
+          "marketId": 113948306156643,
+          "yesMint": "D4X2u3HekwsoY9Fdh5MMcS7Aix9R64ocqiemA73gfxVk",
+          "noMint": "HTgxxmbLwrKhaYPhZqTA1y8jFNoogMcmY4vqtaXR94Gm",
+          "seededPriceBps": 105,
+          "fairDigitalAtCreation": 0.008409313854207956,
+          "createTx": "35Wp7HooNeZ73Dgh9LLX8GyPAaVNmUuy4kppoQHvfe6MwCMrZZAtwtuZ4kdG2KeyNTARVvaK8acTeWoNS3KZ5rnB"
+        },
+        {
+          "index": 4,
+          "strike": 281.75,
+          "market": "44Hg6xeYEmpRJpZf7vRRiqszwCjQCrHZTzLcLFK422YK",
+          "marketId": 246575383148511,
+          "yesMint": "2JE5cLVeVV3J7oxbszRTcRazDdyBVL3BiymCsvzzGH79",
+          "noMint": "6NouDFaxSsMzRddPvCMKXEDpTsLFnDVHFQUpCWqPmpgP",
+          "seededPriceBps": 100,
+          "fairDigitalAtCreation": 0.0013518977875989768,
+          "createTx": "35FFjm3dR2V56fF3K1e2TZeVSfR34w8j3XTtjrGoyF5sppfYB3tY8iMDRWJ59LcVd5Shtaedfuu9usAawRhp1T7S"
+        }
+      ],
+      "status": "open"
+    }
+  ]
 }
