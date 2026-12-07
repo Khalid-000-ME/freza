@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { FlightSearch } from "@/components/flights/FlightSearch";
 import { HeroBackground, HeroGlobe } from "@/components/HeroArt";
 import { GrowBar, Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
-import { ScaleIn, ScrollHero } from "@/components/motion/ScrollHero";
+import { HeroDock, ScaleIn, ScrollHero } from "@/components/motion/ScrollHero";
 import { buildLadder, payout } from "@/lib/pricing";
 import { pct, usd } from "@/lib/format";
 
@@ -111,7 +111,9 @@ export default function Home() {
         </div>
       </ScrollHero>
 
-      <FlightSearch />
+      <HeroDock>
+        <FlightSearch />
+      </HeroDock>
 
       {/* The difference. */}
       <section className="shell py-28" id="proof">

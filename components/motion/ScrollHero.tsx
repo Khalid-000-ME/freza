@@ -64,3 +64,23 @@ export function ScaleIn({ children, className }: { children: ReactNode; classNam
     </motion.div>
   );
 }
+
+/**
+ * Peeks over the bottom of the hero at a small scale, then grows to full size
+ * as you scroll down to it.
+ */
+export function HeroDock({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.25"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [0.6, 1]);
+  return (
+    <motion.div
+      ref={ref}
+      className="relative z-20 -mt-[calc(5rem+5rem)] origin-top"
+      style={reduce ? undefined : { scale }}
+    >
+      {children}
+    </motion.div>
+  );
+}
