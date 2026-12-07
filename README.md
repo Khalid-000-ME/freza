@@ -27,6 +27,15 @@ npm test                          # unit tests, no network
 npm run dev                       # http://localhost:3000
 ```
 
+## Two sides of every route
+
+- **Haven't booked yet?** Freeze the fare: if it rises, Freza pays you the rise.
+- **Already booked?** Protect what you paid: if the fare drops afterwards, Freza pays you the drop.
+
+Both sides of a route settle from the same signed fare reading. Selling both means travellers
+mostly pay each other — whichever way the fare moves, the other side's fees help fund the winners
+— so Freza isn't a one-way bet against rising fares.
+
 ## How a fare is frozen
 
 1. **Pick a route.** Today's fare is shown — say $96 for Delhi → Dubai, economy.

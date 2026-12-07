@@ -60,6 +60,17 @@ export default function HowItWorks() {
         </p>
       </section>
 
+      <section className="card">
+        <h2 className="font-display font-medium">Two sides of every route</h2>
+        <p className="mt-2 text-dim">
+          Someone who hasn&apos;t booked fears the fare rising; someone who has booked fears it falling
+          after they paid. Freza sells both: a fare freeze pays as the fare climbs, drop protection
+          pays as it falls. Both settle from the same signed fare reading, so whichever way the fare
+          moves, the fees from the other side help pay the winners — travellers mostly cover each
+          other, instead of Freza betting one way against rising fares.
+        </p>
+      </section>
+
       <section className="card" id="chain">
         <h2 className="font-display font-medium">Why this needs a curve</h2>
         <p className="mt-2 text-dim">
