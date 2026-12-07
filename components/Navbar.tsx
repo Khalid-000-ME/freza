@@ -9,6 +9,7 @@ import { Wordmark } from "./Logo";
 const LINKS = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/positions", label: "My holds" },
+  { href: "/wallet", label: "Wallet" },
   { href: "/stats", label: "Traction" },
   { href: "https://github.com/Khalid-000-ME/freza", label: "GitHub", external: true },
 ];
@@ -39,7 +40,7 @@ export function Navbar() {
           merged ? "w-[calc(100%-3.5rem)] sm:w-[calc(100%-6rem)]" : "w-[min(1400px,calc(100%-2rem))]"
         }`}
       >
-        <Link href="/" aria-label="Freza home" className={merged ? "rounded-full bg-black/40 px-4 py-2 text-white backdrop-blur-md" : ""}>
+        <Link href="/" aria-label="Freza home" className={`flex items-center ${merged ? "rounded-full border border-white/10 bg-black/40 px-4 py-2.5 text-white backdrop-blur-md" : ""}`}>
           <Wordmark />
         </Link>
 

@@ -18,8 +18,8 @@ export function Logo({ className = "h-5 w-5" }: { className?: string }) {
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
-      <Logo className="h-6 w-6 ring-1 ring-white/15 rounded-[6px]" />
-      <span className="font-display text-[1.05rem] font-semibold tracking-tight">Freza</span>
+      <Logo className="block h-6 w-6 shrink-0 rounded-[6px] ring-1 ring-white/15" />
+      <span className="text-[1.05rem] font-semibold leading-none tracking-tight">Freza</span>
     </span>
   );
 }
