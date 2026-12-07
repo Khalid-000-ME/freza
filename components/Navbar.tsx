@@ -31,7 +31,7 @@ function modeOf(path: string): Mode {
 /** The call to action is the next useful step from this page. */
 function ctaOf(path: string): NavLink {
   if (path.startsWith("/positions")) return { href: "/#flights", label: "Search flights" };
-  if (path.startsWith("/flights") || path.startsWith("/lock/") || path.startsWith("/wallet")) return { href: "/positions", label: "My holds" };
+  if (path.startsWith("/flights") || path.startsWith("/lock/") || path.startsWith("/wallet") || path.startsWith("/tickets")) return { href: "/positions", label: "My holds" };
   if (path.startsWith("/lock")) return { href: "/#flights", label: "Search flights" };
   return { href: "/lock", label: "Freeze a fare" };
 }
@@ -46,6 +46,8 @@ function crumbOf(path: string, params: URLSearchParams): string | null {
   if (path.startsWith("/lock")) return "Routes";
   if (path.startsWith("/positions")) return "My holds";
   if (path.startsWith("/wallet")) return "Wallet";
+  if (path.startsWith("/tickets/")) return "Ticket";
+  if (path.startsWith("/tickets")) return "Tickets";
   if (path.startsWith("/how-it-works")) return "How it works";
   if (path.startsWith("/stats")) return "Traction";
   return null;

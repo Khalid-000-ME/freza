@@ -49,6 +49,13 @@ export function referenceFrom(signature: string): string {
 }
 
 /** Tickets booked by this wallet in this browser. */
+/** One ticket by id, from this browser. Undefined while loading, null if missing. */
+export function useTicket(id: string) {
+  const [t, setT] = useState<DemoTicket | null | undefined>(undefined);
+  useEffect(() => setT(readAll().find((x) => x.id === id) ?? null), [id]);
+  return t;
+}
+
 export function useTickets(wallet: string | null) {
   const [all, setAll] = useState<DemoTicket[]>([]);
   useEffect(() => setAll(readAll()), []);
@@ -57,5 +64,5 @@ export function useTickets(wallet: string | null) {
     localStorage.setItem(KEY, JSON.stringify(next));
     setAll(next);
   }, []);
-  return { tickets: wallet ? all.filter((t) => t.wallet === wallet) : [], add };
+  return { tickets: wallet ? all.filter((t) => t.wallet === wallet) : [], all, add };
 }
