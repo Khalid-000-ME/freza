@@ -59,10 +59,11 @@ export default function PositionsPage() {
 
   return (
     <main className="shell space-y-5 pt-28">
-      <div>
-        <h1 className="font-display text-2xl font-medium">My holds</h1>
-        <p className="mt-1 text-sm text-dim">
-          Read from the tokens in your wallet. We keep no record of you.
+      <div className="pb-2">
+        <p className="label text-freza">Your wallet</p>
+        <h1 className="mt-2 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-tight">My holds</h1>
+        <p className="mt-2 max-w-[60ch] text-dim">
+          Read straight from the tokens in your wallet. We keep no record of you, so back up your key.
         </p>
       </div>
 
@@ -71,10 +72,18 @@ export default function PositionsPage() {
       {held.isLoading ? <p className="text-sm text-dim">Reading your wallet…</p> : null}
 
       {held.data?.length === 0 ? (
-        <div className="card text-sm text-dim">
-          Nothing frozen yet.{" "}
-          <Link className="text-freza hover:underline" href="/lock">
-            Freeze a fare
+        <div className="card flex flex-col items-center px-6 py-14 text-center">
+          <div className="flex h-24 items-end gap-1.5" aria-hidden="true">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <span key={i} className="w-4 rounded-t-md bg-freza" style={{ height: `${i * 20}%`, opacity: 0.25 + i * 0.12 }} />
+            ))}
+          </div>
+          <p className="mt-6 font-display text-xl font-semibold">Nothing frozen yet</p>
+          <p className="mt-1 max-w-[40ch] text-sm text-dim">
+            Find a flight, freeze its fare for two weeks, and it shows up here with what it would pay right now.
+          </p>
+          <Link className="btn-primary mt-6" href="/#flights">
+            Search fares
           </Link>
         </div>
       ) : null}
