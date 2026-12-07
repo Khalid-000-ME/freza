@@ -8,7 +8,7 @@ import { WalletBackup, WalletRestore } from "./WalletBackup";
 type Panel = null | "backup" | "restore";
 
 /**
- * The devnet wallet made in this browser: balances, backup, restore. Starting a
+ * The wallet made in this browser: balances, backup, restore. Starting a
  * new wallet is guarded, because it throws away whatever the old one holds.
  */
 export function BurnerBadge({ burner }: { burner: ReturnType<typeof useBurnerWallet> }) {
@@ -29,7 +29,7 @@ export function BurnerBadge({ burner }: { burner: ReturnType<typeof useBurnerWal
     <div className="card space-y-3 text-xs">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <div>
-          <p className="label">Your devnet wallet</p>
+          <p className="label">Your wallet</p>
           <p className="font-code text-sm text-text">{address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "…"}</p>
         </div>
         <div>
@@ -66,7 +66,7 @@ export function BurnerBadge({ burner }: { burner: ReturnType<typeof useBurnerWal
           Couldn&apos;t fund this wallet: {error}. The faucet allows one claim per wallet per hour; wait and reload.
         </p>
       ) : null}
-      <p className="text-faint">Made in your browser and funded with play money. Devnet only.</p>
+      <p className="text-faint">Made in your browser and funded with test funds.</p>
     </div>
   );
 }

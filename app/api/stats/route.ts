@@ -31,7 +31,7 @@ export async function GET() {
   return NextResponse.json({
     cluster: "devnet",
     disclaimer:
-      "Devnet, play money. These numbers prove the mechanics work, not that the economics do.",
+      "Test funds. These numbers prove the mechanics work, not that the economics do.",
     productsLive: products.filter((p) => p.status === "open").length,
     productsResolved: products.filter((p) => p.status === "resolved").length,
     marketsCreated: products.reduce((n, p) => n + p.rungs.length, 0),

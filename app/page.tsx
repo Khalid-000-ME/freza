@@ -242,12 +242,12 @@ export default function Home() {
       <section className="shell py-20">
         <SectionHead
           eyebrow="Proof"
-          title="Real transactions, on devnet."
+          title="Real transactions, on chain."
           lead="A route opened, a hold bought one step per transaction, and a winning step claimed, each one on the explorer."
         />
         <div className="mt-16 grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
           <Reveal className="card-muted px-8 py-8 sm:px-10">
-            <p className={`${label} text-faint`}>Fare hold · Solana devnet</p>
+            <p className={`${label} text-faint`}>Fare hold · Solana</p>
             <ul className="mt-4">
               {PROOF.map((p) => (
                 <li key={p.step} className="grid grid-cols-[6rem_1fr_auto] items-baseline gap-4 py-4">

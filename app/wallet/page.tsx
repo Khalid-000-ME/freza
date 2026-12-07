@@ -6,7 +6,7 @@ import { BurnerBadge } from "@/components/BurnerBadge";
 import { PageHeader } from "@/components/PageHeader";
 import { useBurnerWallet } from "@/lib/useBurnerWallet";
 
-/** The devnet wallet: balances, backup, restore and starting over, on its own page. */
+/** The browser wallet: balances, backup, restore and starting over, on its own page. */
 export default function WalletPage() {
   const burner = useBurnerWallet({ storageKey: "freza-burner" });
   const [funding, setFunding] = useState(false);
@@ -16,14 +16,14 @@ export default function WalletPage() {
       <PageHeader
         eyebrow="Your wallet"
         title="Wallet"
-        lead="Made in this browser and funded with devnet play money. Back up the key: Freza keeps no copy, and your holds live in this wallet."
+        lead="Made in this browser and funded with test funds. Back up the key: Freza keeps no copy, and your holds live in this wallet."
       />
       <BurnerBadge burner={burner} />
       <div className="card-muted flex flex-wrap items-center gap-4 px-7 py-6">
         <div className="min-w-0 flex-1">
           <p className="label">Test funds</p>
           <p className="mt-2 text-sm text-dim">
-            Devnet play money for trying Freza: mUSDC for holds and a little SOL for network fees. The faucet gives up to 1,000 mUSDC an hour.
+            Test funds for trying Freza: mUSDC for holds and a little SOL for network fees. The faucet gives up to 1,000 mUSDC an hour.
           </p>
           {fundMsg ? <p className="mt-2 text-sm text-warn">{fundMsg}</p> : null}
         </div>

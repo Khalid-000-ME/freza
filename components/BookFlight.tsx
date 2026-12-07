@@ -23,7 +23,7 @@ type Route = { from: string; to: string; date: string; cabin: string };
 const hhmm = (s: string) => s.slice(11, 16);
 
 /**
- * Prototype booking. Pick a flight on the held route, pay for it in devnet
+ * Prototype booking. Pick a flight on the held route, pay for it in test
  * mUSDC, get a boarding pass. The hold is untouched: it still pays out at
  * settlement, which is what makes the ticket cost what it did when you froze.
  */

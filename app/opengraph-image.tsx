@@ -36,7 +36,7 @@ export default function OpengraphImage() {
             {BRAND.tagline}
           </div>
           <div style={{ fontSize: 24, color: "#5e6b7c", marginTop: 24 }}>
-            Fare holds built on pm-AMM · Solana devnet
+            Fare holds built on pm-AMM · Solana
           </div>
         </div>
       </div>

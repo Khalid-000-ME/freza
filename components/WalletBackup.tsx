@@ -17,7 +17,7 @@ export function WalletBackup({ burner, compact = false }: { burner: Burner; comp
   function download() {
     if (!secret) return;
     const file = {
-      app: "Freza (devnet)",
+      app: "Freza",
       address,
       secretKeyBase58: secret,
       secretKeyBytes: Array.from(bs58.decode(secret)),
