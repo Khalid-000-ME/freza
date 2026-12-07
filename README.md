@@ -15,7 +15,7 @@ markets on Solana, one for each 5% step the fare could rise.
 
 | | |
 |---|---|
-| Cluster | Solana **devnet** (play money, no real value) |
+| Network | Solana test network (test funds) |
 | pm-AMM program | [`GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`](https://solscan.io/account/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet) |
 | Collateral | mUSDC [`3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`](https://solscan.io/account/3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ?cluster=devnet) (6 dp) |
 | Wallet needed | none — a burner is created in the browser and funded from the pm-AMM faucet |
@@ -64,10 +64,10 @@ volatility, 0.74–0.78×. Freza pays cash; it does not book or hold the seat �
 | Settling | `resolveMarket` per rung from the attested fare at expiry | [`keeper/resolve.cjs`](keeper/resolve.cjs) |
 | Paying out | `claimWinnings` burns each winning YES for 1 mUSDC | [`components/PositionCard.tsx`](components/PositionCard.tsx), [`keeper/claim.cjs`](keeper/claim.cjs) |
 | Units and fees | `toRaw`/`toHuman` at every boundary; the 2% swap fee priced in | [`lib/pricing-core.cjs`](lib/pricing-core.cjs) |
-| Devnet only | Import-time guard throws on any non-devnet RPC | [`config/runtime.cjs`](config/runtime.cjs) |
+| Test network only | Import-time guard throws on any other network | [`config/runtime.cjs`](config/runtime.cjs) |
 | No wallet install | Browser burner, auto-funded from the faucet | [`lib/burner.ts`](lib/burner.ts) |
 
-## What has run on devnet
+## What has run on chain
 
 These transactions use **probe markets** — pm-AMM markets with fixed seed prices and no fare
 behind them — to prove the mechanics a fare hold rides on. No fare hold has settled yet; that
@@ -133,7 +133,7 @@ sequenceDiagram
 
 ```bash
 solana-keygen new --no-bip39-passphrase -o keeper/keeper-keypair.json
-# fund it at https://faucet.solana.com (devnet)
+# fund it at https://faucet.solana.com (test network)
 
 # 1. attest today's fare for a route
 npm run attest -- --asset fare-del-dxb-eco --manual --price 96.40 --screenshot ./fare.png
@@ -207,7 +207,7 @@ programs/price_lock/ Phase 2 Anchor program
 ```bash
 npm test                          # unit tests: pricing, guards, expiry, attestations
 python3 scripts/verify-pricing.py # independent cross-check of the pricing vectors
-npm run test:devnet               # opt-in: real devnet transactions
+npm run test:devnet               # opt-in: real test-network transactions
 ```
 
 ## Prior art
