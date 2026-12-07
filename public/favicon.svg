@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Freza">
-  <rect width="24" height="24" rx="5" fill="#07090d"/>
-  <g fill="#4cc9f0">
-    <rect x="4" y="4.2" width="16" height="2.4" rx="0.4"/>
-    <rect x="4" y="8.4" width="13" height="2.4" rx="0.4"/>
-    <rect x="4" y="12.6" width="10" height="2.4" rx="0.4"/>
-    <rect x="4" y="16.8" width="7" height="2.4" rx="0.4"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#000"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"><g transform="rotate(0 12 12)"><path d="M12 4.5v15"/><path d="M9.8 6.3 12 8.2l2.2-1.9M9.8 17.7 12 15.8l2.2 1.9"/></g><g transform="rotate(60 12 12)"><path d="M12 4.5v15"/><path d="M9.8 6.3 12 8.2l2.2-1.9M9.8 17.7 12 15.8l2.2 1.9"/></g><g transform="rotate(120 12 12)"><path d="M12 4.5v15"/><path d="M9.8 6.3 12 8.2l2.2-1.9M9.8 17.7 12 15.8l2.2 1.9"/></g></g></svg>
