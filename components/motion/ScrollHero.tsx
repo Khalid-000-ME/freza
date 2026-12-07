@@ -40,7 +40,7 @@ export function ScrollHero({
         </motion.div>
         {below ? (
           <motion.div
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] mx-auto w-[min(1000px,130vw)]"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] mx-auto w-[min(1340px,174vw)]"
             style={{ y: reduce ? "70%" : belowY }}
           >
             {below}
