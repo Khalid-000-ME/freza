@@ -1,12 +1,7 @@
 import { PublicKey } from "@solana/web3.js";
 import { CONFIG } from "@/config";
 import { requireAsset } from "@/config/assets";
-import {
-  buildLadder,
-  payoutTable,
-  payoutTableForTokens,
-  type PayoutRow,
-} from "@/lib/pricing";
+import { digital, payoutTableForTokens, type PayoutRow } from "@/lib/pricing";
 import {
   IMPACT_ALLOWANCE,
   SWAP_FEE_RATE,
@@ -41,7 +36,7 @@ export type Quote = {
   label: string;
   /** Seats held. The lock holds the fare for each. */
   seats: number;
-  /** The fare per seat being held: the latest attested fare. */
+  /** The fare per seat being held: the fare the ladder was built on. */
   fare: number;
   /** fare x seats — the amount of price the lock protects. */
   notional: number;
@@ -98,29 +93,29 @@ export async function buildQuote(
     );
   }
 
-  /* The lock holds today's attested fare for each seat. */
-  const notional = obs.price * seats;
+  /*
+   * Anchor everything to the PRODUCT, not to the newest attestation. The rungs'
+   * strikes were fixed on chain from the fare at creation; the fare is
+   * re-attested later (at settlement, or for another hold on the route), and a
+   * quote built from that newer fare would describe a ladder that does not
+   * exist. So: the held fare and strikes come from the product, and the newest
+   * attested fare is used only to value each rung against its fixed strike.
+   */
+  const heldFare = product.spotAtCreation;
+  const notional = heldFare * seats;
+  const step = product.cap / product.rungCount;
+  const rungNotional = notional * step;
+  const remainingYears = Math.max(product.expiryTs - now, 0) / 86400 / 365;
 
-  const remainingDays = (product.expiryTs - now) / 86400;
-  const ladder = buildLadder({
-    spot: obs.price,
-    sigma: product.sigma,
-    days: remainingDays,
-    notional,
-    cap: product.cap,
-    rungCount: product.rungCount,
-    direction: product.direction,
-    loadBps: CONFIG.loadBps,
-  });
-
-  // Rungs keep their creation strikes: the product is shared, never per-user.
   const rungs: QuoteRung[] = [];
   let paid = 0;
+  let fairPremium = 0;
   const client = opts.skipChain ? null : readOnlyClient();
 
   for (const r of product.rungs) {
-    const fairDigital = ladder.rungs[r.index]?.digital ?? 0;
-    const tokensToBuy = ladder.rungNotional;
+    const fairDigital = digital(obs.price, r.strike, product.sigma, remainingYears, product.direction);
+    fairPremium += rungNotional * fairDigital;
+    const tokensToBuy = rungNotional;
     let curvePrice = fairDigital * (1 + CONFIG.loadBps / 10_000);
     let minOut = 0;
     let usdcIn: number;
@@ -149,7 +144,7 @@ export async function buildQuote(
     rungs.push({
       index: r.index,
       strike: r.strike,
-      rungNotional: ladder.rungNotional,
+      rungNotional,
       fairDigital,
       curvePrice,
       tokensToBuy,
@@ -180,28 +175,26 @@ export async function buildQuote(
     assetId: product.assetId,
     label: product.label,
     seats,
-    fare: obs.price,
+    fare: heldFare,
     notional,
     spot: obs.price,
     direction: product.direction,
     tenorDays: product.tenorDays,
     expiresAt: product.expiryTs,
-    fairPremium: ladder.fairPremium,
+    fairPremium,
     quotedPremium: paid,
     pctOfNotional: paid / notional,
     rungs,
     capPct: product.cap,
-    stepPct: ladder.stepPct,
-    payoutTable: rungs.some((r) => r.tokensExpected < r.tokensToBuy * 0.999)
-      ? payoutTableForTokens(
-          obs.price,
-          product.direction,
-          rungs.map((r) => ({ strike: r.strike, tokens: r.tokensExpected })),
-          product.cap,
-          ladder.stepPct,
-          notional,
-        )
-      : payoutTable(ladder, notional),
+    stepPct: step,
+    payoutTable: payoutTableForTokens(
+      heldFare,
+      product.direction,
+      rungs.map((r) => ({ strike: r.strike, tokens: r.tokensExpected })),
+      product.cap,
+      step,
+      notional,
+    ),
     sourceKind: obs.sourceKind,
     sourceLabel: obs.label ?? obs.sourceKind,
     evidenceUri: obs.evidence ? `/api/evidence/${product.assetId}/${obs.evidence}` : undefined,
