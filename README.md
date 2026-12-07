@@ -141,13 +141,50 @@ npm run attest -- --asset fare-del-dxb-eco --manual --price 96.40 --screenshot .
 # 2. open a hold on that route (~0.2 SOL)
 npm run create-products -- --asset fare-del-dxb-eco
 
-# 3. on the expiry day, attest the fare within an hour of 12:00 UTC, then settle
-npm run attest -- --asset fare-del-dxb-eco --manual --price <fare> --screenshot ./fare.png
-npm run resolve
+# 3. settlement runs itself: one pass every 10 minutes (see below)
+npm run settle -- --once
 ```
 
-The keeper writes `data/products.json` and `data/resolution-log.json`; commit them so a deployed
-app shows the current holds.
+### Settlement, automatically
+
+`keeper/settle-auto.cjs` follows one tested rule ([`lib/settlement.cjs`](lib/settlement.cjs)) for every hold:
+
+| When | What it does |
+|---|---|
+| 11:00–13:00 UTC on the last day, no reading | records one (`SETTLE_FARE_SOURCE=serpapi`, about one search per route), or prints the manual command |
+| a valid reading exists, after 12:00 | settles every step on the **median across sources** |
+| no valid reading by 12:00 UTC the next day | **refunds** every holder the fee they paid, then closes the markets |
+
+Install it on macOS so it runs while the machine is on:
+
+```bash
+sed "s#__ROOT__#$PWD#g; s#__NODE__#$(which node)#g" scripts/app.freza.settle.plist \
+  > ~/Library/LaunchAgents/app.freza.settle.plist
+launchctl load ~/Library/LaunchAgents/app.freza.settle.plist   # logs: data/settle.log
+```
+
+On Linux, the same thing from cron: `*/10 * * * * cd /path/to/freza && node keeper/settle-auto.cjs --once >> data/settle.log 2>&1`.
+
+More sources make the median harder to bend. Read the fare off other booking sites in the window:
+
+```bash
+npm run attest -- --asset fare-del-dxb-eco --manual --site skyscanner --price <fare> --screenshot ./sky.png
+npm run attest -- --asset fare-del-dxb-eco --manual --site kayak      --price <fare> --screenshot ./kayak.png
+```
+
+### Keep the keeper key safe
+
+Only `keeper/keeper-keypair.json` can settle Freza's markets. pm-AMM binary markets have no
+permissionless timeout, so **if this key is lost, no hold can ever settle or be refunded.** Keep an
+offline copy (a password manager or an encrypted USB stick), never in the repo: it is git-ignored on
+purpose. Refunds are paid from this wallet, so keep some mUSDC in it too.
+
+### Deploying
+
+The keeper writes `data/products.json`, `data/resolution-log.json` and `data/attestations/`, and the
+app reads them. The simplest deployment that keeps them in step is one machine running both
+`npm run build && npm start` and the settlement job. A serverless host (Vercel) can serve the app
+only if those files move to a small database or object store that the keeper also writes to.
 
 ## Repo map
 
