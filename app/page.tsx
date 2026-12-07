@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Clock, Plane, ShieldCheck } from "lucide-react";
 import { BuiltWith } from "@/components/BuiltWith";
+import Heatwave from "@/components/Heatwave/Heatwave";
 import { Logo } from "@/components/Logo";
 import { BRAND } from "@/config/brand";
 import { buildLadder } from "@/lib/pricing";
@@ -39,15 +40,27 @@ const STEPS = [
 export default function Home() {
   return (
     <>
-      <section className="flex min-h-[88svh] items-center pt-28">
-        <div className="shell">
+      <section className="relative flex min-h-[92svh] items-center overflow-hidden pt-28">
+        {/* Heat rising from the bottom of the screen — the thing a fare hold protects against. */}
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <Heatwave
+            colors={["#0a2a3d", "#145a7f", "#2a8fc0", "#4cc9f0", "#bfeefb"]}
+            source="bottom"
+            heat={1.1}
+            fade={0.35}
+            opacity={0.85}
+            grain={0.2}
+          />
+        </div>
+
+        <div className="shell relative z-10 flex flex-col items-center text-center">
           <Logo className="h-7 w-7 text-freza" />
           <h1 className="mt-6 max-w-[20ch] font-display text-hero font-bold leading-[0.95]">
             Freeze the fare.
           </h1>
           <p className="mt-5 max-w-[46ch] text-lg text-dim">{BRAND.tagline}</p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-3">
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Link href="/lock" className="btn-primary">
               Freeze a fare
               <ArrowRight className="h-4 w-4" />
@@ -57,7 +70,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <BuiltWith className="mt-12" />
+          <BuiltWith className="mt-12 justify-center" />
         </div>
       </section>
 
