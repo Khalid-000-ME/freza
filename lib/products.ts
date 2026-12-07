@@ -47,6 +47,9 @@ export const LockProductSchema = z.object({
   rungCount: z.number().int().positive(),
   rungs: z.array(RungSchema),
   status: z.enum(["open", "expired", "resolved"]),
+  /** No longer sold (e.g. priced on an outdated model). Existing holds still settle. */
+  retired: z.boolean().optional(),
+  retiredReason: z.string().optional(),
   settlement: ObservationSchema.optional(),
   resolutionLog: z
     .array(
@@ -88,6 +91,11 @@ export async function getProduct(id: string): Promise<LockProduct | undefined> {
 export function productStatusNow(p: LockProduct, nowSecs = Math.floor(Date.now() / 1000)) {
   if (p.status === "resolved") return "resolved" as const;
   return p.expiryTs <= nowSecs ? ("expired" as const) : ("open" as const);
+}
+
+/** Open AND still on sale. A retired product keeps settling but sells no new holds. */
+export function onSale(p: LockProduct, nowSecs = Math.floor(Date.now() / 1000)) {
+  return !p.retired && productStatusNow(p, nowSecs) === "open";
 }
 
 /** "fare-del-dxb-eco-14d-2026-12-08" */

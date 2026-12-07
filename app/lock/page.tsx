@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Plane } from "lucide-react";
 import { ENABLED_ASSETS } from "@/config/assets";
-import { loadProducts, productStatusNow } from "@/lib/products";
+import { loadProducts, onSale } from "@/lib/products";
 import { pct, usd } from "@/lib/format";
 import { buildLadder } from "@/lib/pricing";
 
@@ -15,7 +15,7 @@ export default async function LockIndex() {
 
   const rows = ENABLED_ASSETS.map((asset) => {
     const open = products
-      .filter((p) => p.assetId === asset.id && productStatusNow(p, now) === "open")
+      .filter((p) => p.assetId === asset.id && onSale(p, now))
       .sort((a, b) => a.expiryTs - b.expiryTs);
     const target = open[0];
 

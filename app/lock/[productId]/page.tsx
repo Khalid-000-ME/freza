@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { requireAsset } from "@/config/assets";
 import { Hash } from "@/components/Hash";
 import { LockFlow, type FlowTerm } from "@/components/LockFlow";
-import { loadProducts, productStatusNow } from "@/lib/products";
+import { loadProducts, onSale } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +33,7 @@ export default async function LockPage({
   const now = Math.floor(Date.now() / 1000);
 
   const terms: FlowTerm[] = products
-    .filter((p) => p.assetId === product.assetId && productStatusNow(p, now) === "open")
+    .filter((p) => p.assetId === product.assetId && onSale(p, now))
     .sort((a, b) => a.tenorDays - b.tenorDays)
     .map((p) => ({ id: p.id, tenorDays: p.tenorDays, expiryTs: p.expiryTs }));
 
