@@ -164,7 +164,7 @@ export default function HowItWorks() {
         <p className="mt-2 text-dim">
           No oracle publishes the price of one route on one date. So Freza reads it: the operator
           runs a fixed, published query — origin, destination, date, cabin, one passenger,
-          cheapest fare — archives the raw result, publishes its fingerprint (sha256), and signs
+          cheapest fare — archives the raw result, publishes its fingerprint, and signs
           the fare. Anyone can repeat the query and check it.
         </p>
         <p className="mt-2 text-warn">

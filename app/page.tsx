@@ -48,7 +48,7 @@ const GUARDRAILS = [
   },
   {
     mark: "#",
-    meta: "ed25519 · sha256",
+    meta: "signed · published",
     title: "Signed fare readings",
     body: "Every fare Freza settles on is fingerprinted, signed and published with the raw search behind it. Anyone can re-check it.",
     link: { label: "settlement log", href: "/api/resolution-log" },

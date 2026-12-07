@@ -39,7 +39,7 @@ export async function GET(
     return NextResponse.json({
       ...json,
       verification: v.ok
-        ? { ok: true, note: "sha256(raw) matches the evidence hash in this record." }
+        ? { ok: true, note: "The raw result matches the fingerprint in this record." }
         : { ok: false, reason: v.reason },
       disclosure:
         "Trusted-operator observation. We sign fare prints ourselves because no public " +
