@@ -96,8 +96,8 @@ No oracle publishes the price of one route on one date, so Freza reads it:
 
 1. The operator runs a fixed, published query — origin, destination, date, cabin, one passenger,
    cheapest fare.
-2. The raw result is archived and its sha256 published.
-3. The fare, time, query and hash are signed with the keeper's ed25519 key.
+2. The raw result is archived and its fingerprint published.
+3. The fare, time, query and fingerprint are signed with the keeper's key.
 
 Anyone can repeat the query and check the hash. This is a **trusted operator, not a trustless
 oracle**; the step to trustless is a median of several independent fare sources with a dispute
