@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { PublicKey } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { PageHeader } from "@/components/PageHeader";
 import { usd } from "@/lib/format";
-import { BoardingPass } from "@/components/BookFlight";
 import { useTickets } from "@/lib/tickets";
 import { PositionCard, type HeldPosition } from "@/components/PositionCard";
 import { useBurnerWallet } from "@/lib/useBurnerWallet";
+import { settlementSide } from "@/lib/pricing";
 
 type PositionsData = {
   prices: Record<string, { price: number | null; error?: string }>;
@@ -19,6 +20,7 @@ type PositionsData = {
 export default function PositionsPage() {
   const burner = useBurnerWallet({ storageKey: "freza-burner" });
   const tickets = useTickets(burner.publicKey?.toBase58() ?? null);
+  const router = useRouter();
 
   const data = useQuery<PositionsData>({
     queryKey: ["positions-data"],
@@ -61,32 +63,54 @@ export default function PositionsPage() {
     },
   });
 
+  const totalNow = (held.data ?? []).reduce((sum, p) => {
+    const fare = p.product.settlementPrice ?? p.livePrice;
+    if (fare === null || fare === undefined) return sum;
+    return sum + p.product.rungs.reduce((s2, r, i) => (settlementSide(fare, r.strike, p.product.direction) === "yes" ? s2 + (p.balances[i] ?? 0) : s2), 0);
+  }, 0);
+
   return (
-    <main className="shell space-y-5 pb-28 pt-28">
+    <main className="shell space-y-6 pb-28 pt-28">
       <PageHeader
         eyebrow="Your holds"
         title="My holds"
         lead="Read straight from the tokens in your wallet. We keep no record of you."
       />
 
-      <Link href="/wallet" className="card flex flex-wrap items-center gap-x-6 gap-y-2 py-4 transition-colors hover:border-edge-strong">
-        <span className="label">Wallet</span>
-        <span className="font-code text-sm">{burner.publicKey ? `${burner.publicKey.toBase58().slice(0, 6)}…${burner.publicKey.toBase58().slice(-4)}` : "…"}</span>
-        <span className="text-sm text-dim">{usd(burner.balances?.usdc ?? 0)} mUSDC</span>
-        {burner.backedUp ? null : <span className="text-sm text-warn">Not backed up</span>}
-        <span className="mono-link ml-auto">manage wallet ↗</span>
-      </Link>
-
-      {tickets.tickets.length > 0 ? (
-        <section className="space-y-3">
-          <h2 className="eyebrow">Your tickets</h2>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {tickets.tickets.map((t) => (
-              <BoardingPass key={t.id} t={t} />
-            ))}
-          </div>
-        </section>
-      ) : null}
+      {/* At a glance: how many holds, what they would pay, what you have booked. */}
+      <section className="grid gap-px overflow-hidden rounded-[28px] border border-edge bg-edge sm:grid-cols-4">
+        {[
+          ["Active holds", String(held.data?.length ?? 0), null],
+          ["Would pay now", usd(totalNow), null],
+          ["Tickets booked", String(tickets.tickets.length), tickets.tickets.length ? "/tickets" : null],
+          [
+            "Wallet",
+            burner.publicKey ? `${burner.publicKey.toBase58().slice(0, 4)}…${burner.publicKey.toBase58().slice(-4)}` : "…",
+            "/wallet",
+          ],
+        ].map(([k, v, href]) => {
+          const body = (
+            <>
+              <p className="label">{k}</p>
+              <p className="mt-3 text-2xl tabular-nums">{v}</p>
+              {k === "Wallet" ? (
+                <p className={`mt-1 text-xs ${burner.backedUp ? "text-faint" : "text-warn"}`}>
+                  {usd(burner.balances?.usdc ?? 0)} mUSDC{burner.backedUp ? "" : " · not backed up"}
+                </p>
+              ) : null}
+            </>
+          );
+          return href ? (
+            <Link key={k} href={href} className="bg-surface px-6 py-6 transition-colors hover:bg-surface-2">
+              {body}
+            </Link>
+          ) : (
+            <div key={k} className="bg-surface px-6 py-6">
+              {body}
+            </div>
+          );
+        })}
+      </section>
 
       {held.isLoading ? <p className="text-sm text-dim">Reading your wallet…</p> : null}
 
@@ -112,7 +136,10 @@ export default function PositionsPage() {
           key={p.product.id}
           position={p}
           burner={burner}
-          onBooked={tickets.add}
+          onBooked={(t) => {
+            tickets.add(t);
+            router.push(`/tickets/${t.id}`);
+          }}
           onChanged={() => {
             held.refetch();
             data.refetch();
