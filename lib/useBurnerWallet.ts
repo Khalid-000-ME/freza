@@ -73,6 +73,17 @@ export function useBurnerWallet(opts: { storageKey?: string; rpc?: string } = {}
   // render (an endless RPC loop). Memoize it on the keypair.
   const publicKey = useMemo(() => keypair?.publicKey ?? null, [keypair]);
 
+  /* Whether this exact wallet has been backed up. Per public key, so a new or
+     restored wallet asks again. */
+  const backupKey = publicKey ? `freza-backed-up:${publicKey.toBase58()}` : null;
+  const [backedUp, setBackedUp] = useState(false);
+  useEffect(() => setBackedUp(backupKey ? localStorage.getItem(backupKey) === "1" : false), [backupKey]);
+  const markBackedUp = useCallback(() => {
+    if (!backupKey) return;
+    localStorage.setItem(backupKey, "1");
+    setBackedUp(true);
+  }, [backupKey]);
+
   return {
     publicKey,
     client,
@@ -81,6 +92,8 @@ export function useBurnerWallet(opts: { storageKey?: string; rpc?: string } = {}
     status,
     error,
     refresh,
+    backedUp,
+    markBackedUp,
     /** Base58 secret, e.g. for a "copy my wallet" button. */
     exportKey: () => exportBurner(storageKey),
     /** Switch to an exported wallet (e.g. the same user on another device). */
