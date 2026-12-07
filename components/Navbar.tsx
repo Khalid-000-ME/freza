@@ -39,26 +39,28 @@ export function Navbar() {
           merged ? "w-[calc(100%-3.5rem)] sm:w-[calc(100%-6rem)]" : "w-[min(1400px,calc(100%-2rem))]"
         }`}
       >
-        <Link href="/" aria-label="Freza home">
+        <Link href="/" aria-label="Freza home" className={merged ? "rounded-full bg-black/40 px-4 py-2 text-white backdrop-blur-md" : ""}>
           <Wordmark />
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">
+          <div className={`flex items-center gap-8 transition-colors ${merged ? "rounded-full border border-white/10 bg-black/40 px-6 py-2.5 backdrop-blur-md" : ""}`}>
           {LINKS.map((l) =>
             l.external ? (
-              <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="text-[0.95rem] text-dim transition-colors hover:text-text">
+              <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className={`text-[0.95rem] transition-colors ${merged ? "text-white/80 hover:text-white" : "text-dim hover:text-text"}`}>
                 {l.label}
               </a>
             ) : (
               <Link
                 key={l.href}
                 href={l.href}
-                className={`text-[0.95rem] transition-colors ${pathname.startsWith(l.href) ? "text-text" : "text-dim hover:text-text"}`}
+                className={`text-[0.95rem] transition-colors ${merged ? "text-white/80 hover:text-white" : pathname.startsWith(l.href) ? "text-text" : "text-dim hover:text-text"}`}
               >
                 {l.label}
               </Link>
             ),
           )}
+          </div>
           <Link href="/lock" className="btn-primary px-5 py-2.5 text-[0.95rem]">
             Freeze a fare
           </Link>
