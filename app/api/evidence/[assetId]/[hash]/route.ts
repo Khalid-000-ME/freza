@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { getAsset } from "@/config/assets";
+import { feedOf, getAsset } from "@/config/assets";
 import { validateAttestation } from "@/lib/sources/attested";
 
 export const dynamic = "force-dynamic";
@@ -16,14 +16,15 @@ export async function GET(
   { params }: { params: Promise<{ assetId: string; hash: string }> },
 ) {
   const { assetId, hash } = await params;
-  if (!getAsset(assetId)) {
+  const asset = getAsset(assetId);
+  if (!asset) {
     return NextResponse.json({ error: `Unknown asset: ${assetId}` }, { status: 404 });
   }
   if (!/^[0-9a-f]{64}$/.test(hash)) {
     return NextResponse.json({ error: "hash must be 64 hex characters" }, { status: 400 });
   }
 
-  const dir = path.join(process.cwd(), "data", "attestations", assetId);
+  const dir = path.join(process.cwd(), "data", "attestations", feedOf(asset));
   let files: string[];
   try {
     files = (await fs.readdir(dir)).filter((f) => f.endsWith(".json"));

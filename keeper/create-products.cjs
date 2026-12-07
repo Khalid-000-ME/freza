@@ -21,7 +21,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { PublicKey } = require("@solana/web3.js");
-const { requireAsset, ENABLED_ASSETS, fareExpiryTs, FARE_EXPIRY_UTC_HOUR } = require("../config/assets.cjs");
+const { feedOf, requireAsset, ENABLED_ASSETS, fareExpiryTs, FARE_EXPIRY_UTC_HOUR } = require("../config/assets.cjs");
 const pricing = require("../lib/pricing-core.cjs");
 const { CONFIG } = require("../config/runtime.cjs");
 const {
@@ -59,7 +59,7 @@ function truncateNameBytes(name, maxBytes = 64) {
 
 /** Latest archived attestation for a route, hash- and signature-checked. */
 function latestAttestation(assetId) {
-  const dir = path.join(ATTESTATION_DIR, assetId);
+  const dir = path.join(ATTESTATION_DIR, feedOf(requireAsset(assetId)));
   if (!fs.existsSync(dir)) return null;
   const files = fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort();
   const last = files[files.length - 1];
@@ -164,7 +164,7 @@ async function createLadder(ctx, asset, tenorDays) {
     totalSeed += depositUsdc;
 
     log(
-      `  rung ${i}: fare above ${K.toFixed(2)} pays · fair ${(fair * 100).toFixed(2)}% · ` +
+      `  rung ${i}: fare ${asset.direction === "up" ? "above" : "below"} ${K.toFixed(2)} pays · fair ${(fair * 100).toFixed(2)}% · ` +
         `seed ${seedBps}bps · deposit ${depositUsdc} mUSDC` +
         (seedBps === 100 || seedBps === 9900 ? "  (clamped)" : ""),
     );

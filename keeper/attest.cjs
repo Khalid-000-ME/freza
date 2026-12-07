@@ -15,7 +15,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const nacl = require("tweetnacl");
-const { requireAsset, ENABLED_ASSETS } = require("../config/assets.cjs");
+const { feedOf, requireAsset, ENABLED_ASSETS } = require("../config/assets.cjs");
 const {
   sha256Hex,
   rawPayloadBytes,
@@ -60,7 +60,8 @@ async function attestOne(asset, opts) {
   const check = verifyAttestationSignature(attestation);
   if (!check.ok) throw new Error(`refusing to archive: ${check.reason}`);
 
-  const file = path.join(ATTESTATION_DIR, asset.id, `${fare.publishTime}.json`);
+  /* One reading per route, shared by its rise and drop sides. */
+  const file = path.join(ATTESTATION_DIR, feedOf(asset), `${fare.publishTime}.json`);
   writeJson(file, attestation);
   log(`attested ${asset.id} = ${fare.price} ${fare.currency}`);
   log(`  evidence sha256 ${evidence}`);
@@ -87,7 +88,7 @@ async function main() {
 
   const assets = assetId
     ? [requireAsset(String(assetId))]
-    : ENABLED_ASSETS.filter((a) => a.class === "fare");
+    : ENABLED_ASSETS.filter((a) => a.class === "fare" && a.protects === "rise");
 
   if (assets.length === 0) throw new Error("No fare assets to attest.");
   for (const a of assets) {

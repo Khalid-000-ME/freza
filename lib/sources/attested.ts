@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { requireAsset } from "@/config/assets";
+import { feedOf, requireAsset } from "@/config/assets";
 import {
   rawPayloadBytes as _rawBytes,
   sha256Hex as _sha256,
@@ -81,7 +81,7 @@ export function toObservation(a: Attestation): Observation {
 }
 
 async function listAttestations(assetId: string): Promise<string[]> {
-  const dir = path.join(ATTESTATION_DIR, assetId);
+  const dir = path.join(ATTESTATION_DIR, feedOf(requireAsset(assetId)));
   try {
     const files = await fs.readdir(dir);
     return files.filter((f) => f.endsWith(".json")).sort();
@@ -91,7 +91,7 @@ async function listAttestations(assetId: string): Promise<string[]> {
 }
 
 async function readAttestation(assetId: string, file: string): Promise<Attestation> {
-  const full = path.join(ATTESTATION_DIR, assetId, file);
+  const full = path.join(ATTESTATION_DIR, feedOf(requireAsset(assetId)), file);
   const json = JSON.parse(await fs.readFile(full, "utf8"));
   const v = validateAttestation(json);
   if (!v.ok) throw new Error(`Bad attestation ${full}: ${v.reason}`);

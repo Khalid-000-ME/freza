@@ -18,7 +18,7 @@
 const path = require("node:path");
 const fs = require("node:fs");
 const { PublicKey } = require("@solana/web3.js");
-const { requireAsset } = require("../config/assets.cjs");
+const { feedOf, requireAsset } = require("../config/assets.cjs");
 const pricing = require("../lib/pricing-core.cjs");
 const {
   makeClient,
@@ -33,7 +33,7 @@ const {
 } = require("./common.cjs");
 
 function attestationNearest(assetId, atTs) {
-  const dir = path.join(ATTESTATION_DIR, assetId);
+  const dir = path.join(ATTESTATION_DIR, feedOf(requireAsset(assetId)));
   if (!fs.existsSync(dir)) return null;
   const { sha256Hex, rawPayloadBytes, verifyAttestationSignature } = require("../lib/canonical.cjs");
   let best = null;
