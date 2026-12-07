@@ -417,9 +417,9 @@ export function FlightSearch({ variant = "form" }: { variant?: "form" | "results
                       >
                         {o.logo ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={o.logo} alt="" className="h-9 w-9 rounded-full bg-surface-2 object-contain p-1" />
+                          <img src={o.logo} alt="" className="h-10 w-10 rounded-[10px] bg-white object-contain p-1.5" />
                         ) : (
-                          <Plane className="h-9 w-9 rounded-full bg-surface-2 p-2 text-faint" />
+                          <Plane className="h-10 w-10 rounded-[10px] bg-surface-2 p-2.5 text-faint" />
                         )}
                         <div className="min-w-[10rem] flex-1">
                           <p className="text-lg font-medium tabular-nums">
@@ -466,7 +466,7 @@ export function FlightSearch({ variant = "form" }: { variant?: "form" | "results
               ) : null}
             </div>
 
-            <div ref={panel} data-lenis-prevent className="scroll-mt-24 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-[28px] lg:pb-4 [scrollbar-width:thin]">
+            <div ref={panel} data-lenis-prevent className="scroll-mt-24 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-[28px] lg:pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <HoldPanel
                 from={query.from.iata}
                 to={query.to.iata}
