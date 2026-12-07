@@ -1,0 +1,108 @@
+"use client";
+
+import { Hash } from "./Hash";
+import { Logo } from "./Logo";
+import { RouteMap } from "./RouteMap";
+import { airport } from "@/lib/flights/airports";
+import { usd } from "@/lib/format";
+
+export type FareTicketProps = {
+  from: string;
+  to: string;
+  /** Departure date, YYYY-MM-DD. */
+  date: string;
+  cabin?: string;
+  /** Held fare per person, USD. */
+  fare: number;
+  travellers: number;
+  /** Fee for all travellers, USD. */
+  fee: number;
+  days: number;
+  expiryTs?: number;
+  /** First market of an open ladder. Absent for an estimate. */
+  market?: string;
+};
+
+function Row({ label, value, align = "left" }: { label: string; value: React.ReactNode; align?: "left" | "right" }) {
+  return (
+    <div className={align === "right" ? "text-right" : ""}>
+      <p className="font-display text-lg font-semibold leading-tight">{value}</p>
+      <p className="text-xs text-[#5b6578]">{label}</p>
+    </div>
+  );
+}
+
+function Tear() {
+  return (
+    <div className="relative my-4 border-t-2 border-dotted border-[#101f40]/60">
+      <span className="absolute -left-7 -top-[9px] h-4 w-4 rounded-full bg-[#101f40]" />
+      <span className="absolute -right-7 -top-[9px] h-4 w-4 rounded-full bg-[#101f40]" />
+    </div>
+  );
+}
+
+/**
+ * The tentative ticket: what a fare hold would look like. Deliberately NOT a
+ * boarding pass — no seat, gate, passenger or barcode, because nothing is
+ * booked. It holds a price.
+ */
+export function FareTicket(p: FareTicketProps) {
+  const from = airport(p.from);
+  const to = airport(p.to);
+
+  return (
+    <article className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[2rem] bg-[#101f40] p-3 text-white shadow-xl">
+      <header className="flex items-center justify-center gap-2 rounded-2xl bg-white py-4 text-[#101f40]">
+        <Logo className="h-5 w-5" />
+        <span className="font-display text-xl font-bold tracking-tight">Freza</span>
+      </header>
+
+      <div className="flex items-center justify-between px-4 pt-4 text-sm">
+        <span>Fare hold</span>
+        <span className="font-display font-semibold text-[#8fd0f5]">
+          {p.market ? "Ready to freeze" : "Estimate only"}
+        </span>
+      </div>
+
+      {from && to ? <RouteMap from={from} to={to} /> : null}
+
+      <div className="rounded-2xl bg-white px-4 py-4 text-[#101f40]">
+        <div className="flex items-center gap-3">
+          <Row label={from?.city ?? ""} value={p.from} />
+          <div className="flex flex-1 items-center gap-2 text-xs text-[#3b8fc4]">
+            <span className="h-px flex-1 bg-[#8fd0f5]" />
+            {(p.cabin ?? "ECONOMY").replace("_", " ").toLowerCase()}
+            <span className="h-px flex-1 bg-[#8fd0f5]" />
+          </div>
+          <Row label={to?.city ?? ""} value={p.to} align="right" />
+        </div>
+
+        <div className="mt-4 flex justify-between gap-3">
+          <Row label="Flight date" value={p.date} />
+          <Row
+            label={p.expiryTs ? "Price held until" : "Price held for"}
+            value={p.expiryTs ? new Date(p.expiryTs * 1000).toISOString().slice(0, 10) : `${p.days} days`}
+            align="right"
+          />
+        </div>
+
+        <div className="mt-4 flex justify-between gap-3">
+          <Row label={`Fare held × ${p.travellers}`} value={usd(p.fare * p.travellers)} />
+          <Row label="Fee to freeze" value={usd(p.fee)} align="right" />
+        </div>
+
+        <Tear />
+
+        <p className="text-center text-xs font-semibold uppercase tracking-widest">Not a ticket</p>
+        <p className="mt-1 text-center text-xs text-[#5b6578]">
+          Holds the cheapest fare on this route and date, not one particular flight. No seat is booked.
+        </p>
+        {p.market ? (
+          <p className="mt-2 text-center">
+            <Hash value={p.market} label="Market" />
+          </p>
+        ) : null}
+      </div>
+    </article>
+  );
+}
