@@ -1,5 +1,5 @@
 {
-  "updatedTs": 1796648651,
+  "updatedTs": 1796652071,
   "products": [
     {
       "id": "fare-del-dxb-eco-14d-2026-12-21",
@@ -89,6 +89,100 @@
           "seededPriceBps": 100,
           "fairDigitalAtCreation": 0.0013518977875989768,
           "createTx": "35FFjm3dR2V56fF3K1e2TZeVSfR34w8j3XTtjrGoyF5sppfYB3tY8iMDRWJ59LcVd5Shtaedfuu9usAawRhp1T7S"
+        }
+      ],
+      "status": "open",
+      "retired": true,
+      "retiredReason": "priced at a 35% volatility guess; real fares swing about twice that"
+    },
+    {
+      "id": "fare-del-dxb-eco-14d-2026-12-21-v2",
+      "assetId": "fare-del-dxb-eco",
+      "class": "fare",
+      "direction": "up",
+      "label": "Delhi → Dubai, economy",
+      "sourceKind": "attested",
+      "priceCurrency": "USD",
+      "tenorDays": 13.915902777777777,
+      "createdTs": 1796652066,
+      "expiryTs": 1797854400,
+      "spotAtCreation": 230,
+      "spotObservation": {
+        "price": 230,
+        "conf": 0.46,
+        "publishTime": 1796646971,
+        "sourceKind": "attested",
+        "query": {
+          "origin": "DEL",
+          "destination": "DXB",
+          "departureDate": "2027-01-14",
+          "cabin": "ECONOMY",
+          "pax": 1,
+          "currency": "USD",
+          "selection": "cheapest"
+        },
+        "evidence": "82d9cdf5a7978cd8d6dfec676e2872daa998849c3f62f087ddebd55732dc0226",
+        "signature": "66o2J6mpioYvzB5L8xX3536ubYyf7AVaNUaVUKduhU6EihyGDK3DBebRHmeyArLShxezhR8QSJcojThB6apMVGKS",
+        "label": "attested · fare-v1/serpapi-snapshot"
+      },
+      "sigma": 0.75,
+      "cap": 0.25,
+      "rungCount": 5,
+      "rungs": [
+        {
+          "index": 0,
+          "strike": 235.74999999999997,
+          "market": "8Q9pZBs9G1ygVpvzutLP4r3kPU5D5He7ZXKMxHFLQzVX",
+          "marketId": 196309681680247,
+          "yesMint": "84mrWQ2WTMoaUEpk8Rvw6HCMPevLaKUCtuqyLKUKH41e",
+          "noMint": "AuQsWaSFFJfYYakTgSVQNfaJy9XqQ7AJhwZGVYRiDqBx",
+          "seededPriceBps": 5056,
+          "fairDigitalAtCreation": 0.40445330736556184,
+          "createTx": "4eieRuNMhFfVokHFGxfMVLjduknp5JJ33CQoQkLUPjfMHTvbe5fBgTsop35c4LmtfTfsrH4PFpKT8vnG7K7WVZEi"
+        },
+        {
+          "index": 1,
+          "strike": 247.25,
+          "market": "FW9gpRDCGfUhRvNAH2Uzse56kWuoVLF9EWDBPZTSJosE",
+          "marketId": 234493244118631,
+          "yesMint": "7XMiCnN4Qyf27GiZKNgxhZK8DWGnwkvXShfBYgzrb5vV",
+          "noMint": "2xyFztdXR72T9qMWqa4idmvkpjfuH3yaLDuQwg51vF6v",
+          "seededPriceBps": 3567,
+          "fairDigitalAtCreation": 0.2853338914165289,
+          "createTx": "3vhHGuVRRMpQ9q8ruRVMbzmadeCtp5doHZ1xhh9531aHNmE5amVg5VBtziw6kbAvz8jrxQKmftU2izhArdJeZu2G"
+        },
+        {
+          "index": 2,
+          "strike": 258.75,
+          "market": "G4fbKv2dJQE2Cc1grDRqhKvFhKSqrKnTiyVAAJKaAhT9",
+          "marketId": 82643930962225,
+          "yesMint": "5tWFmYDF7b7FR65kezUXRjz95x7GS1gLcFN4TYPgDiC3",
+          "noMint": "APQwGVN55o4mwqKLrmxU66krDfGT5dkCodbUoXmj5wQu",
+          "seededPriceBps": 2376,
+          "fairDigitalAtCreation": 0.1901045391322005,
+          "createTx": "3TDruoJrC3rwdaVbJb9XivaT18fBKJKAu66vVNNW6WKdWLYiy8mKpJpWUVpF1GjNdcCZSbHtNxDDS523z2ksPpAp"
+        },
+        {
+          "index": 3,
+          "strike": 270.25,
+          "market": "FZKg1qpXpmyx6RjMAvDD9XtS7gxqKPguo7Y8JVFGAVEa",
+          "marketId": 129057567868972,
+          "yesMint": "A4nGHbUp6ieERqQUwNf3WDnQ1BuFqEGJM7voRyu9xR9U",
+          "noMint": "GjJ7rQEoTEAyCsBHHQDrBQ6Np8VWj4jaBou2FNzUqfU8",
+          "seededPriceBps": 1501,
+          "fairDigitalAtCreation": 0.1201070906405266,
+          "createTx": "26b4pV75afnvbWic21tXuHaj9E4NuB5KXpgFKaaKkWSsDX97vRdpTdLKg7pvdwo2rFeR6RK9eYL5dTWcZbyj3Hdj"
+        },
+        {
+          "index": 4,
+          "strike": 281.75,
+          "market": "Ap1DBBiE4SgquxqB7M8iCdPBm4M2hwCgASQRERMw66MW",
+          "marketId": 12505293752865,
+          "yesMint": "C8zc8vYMbxQ4VRkXUWtogTzPxuiPimLKiinRqodstsVg",
+          "noMint": "8wAhFaSLcJqU6RLaCzDjhtuXkPZgFwQwX8rZG44myH1o",
+          "seededPriceBps": 904,
+          "fairDigitalAtCreation": 0.07228030267303343,
+          "createTx": "5uv2iSCNZFV6H1a82Z2Gv8SspN4feJX3BpGA6RbSPQGt1V68PUKZWMre7D3FCjQsPqPJscnEj4mXFHEa2MVEJA2Q"
         }
       ],
       "status": "open"
