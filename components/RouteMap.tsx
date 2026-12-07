@@ -3,11 +3,12 @@
 import { geoInterpolate, geoMercator, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
-import world from "world-atlas/countries-50m.json";
+import world from "world-atlas/land-50m.json";
 import type { Airport } from "@/lib/flights/airports";
 
-const topo = world as unknown as Topology<{ countries: GeometryCollection }>;
-const land = feature(topo, topo.objects.countries);
+/* Coastlines only, no national borders: no disputed boundary is drawn. */
+const topo = world as unknown as Topology<{ land: GeometryCollection }>;
+const land = feature(topo, topo.objects.land);
 
 const W = 320;
 const H = 250;

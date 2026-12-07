@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
-import world from "world-atlas/countries-110m.json";
+import world from "world-atlas/land-110m.json";
 
 /* The three saved routes, drawn as arcs that turn with the globe. */
 const ROUTES: Array<[[number, number], [number, number]]> = [
@@ -30,7 +30,8 @@ HUBS.forEach((a, i) => {
   }
 });
 
-const land = feature(world as unknown as Topology, (world as unknown as Topology).objects.countries as GeometryCollection);
+/* Coastlines only, no national borders: no disputed boundary is drawn. */
+const land = feature(world as unknown as Topology, (world as unknown as Topology).objects.land as GeometryCollection);
 const graticule = geoGraticule10();
 
 /**
