@@ -32,11 +32,12 @@ const {
   log,
 } = require("./common.cjs");
 
-function attestationNearest(assetId, atTs) {
+/** Every signed fare reading for a route's feed that passes its hash and signature checks. */
+function verifiedReadings(assetId) {
   const dir = path.join(ATTESTATION_DIR, feedOf(requireAsset(assetId)));
-  if (!fs.existsSync(dir)) return null;
+  if (!fs.existsSync(dir)) return [];
   const { sha256Hex, rawPayloadBytes, verifyAttestationSignature } = require("../lib/canonical.cjs");
-  let best = null;
+  const out = [];
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) {
     const a = readJson(path.join(dir, f), null);
     if (!a) continue;
@@ -49,9 +50,12 @@ function attestationNearest(assetId, atTs) {
       log(`  ! ${assetId}/${f}: ${sig.reason}, ignoring this attestation`);
       continue;
     }
-    if (!best || Math.abs(a.publishTime - atTs) < Math.abs(best.publishTime - atTs)) best = a;
+    out.push(toObservation(a));
   }
-  if (!best) return null;
+  return out;
+}
+
+function toObservation(best) {
   return {
     price: best.price,
     conf: best.conf,
@@ -62,6 +66,14 @@ function attestationNearest(assetId, atTs) {
     signature: best.signature,
     label: `attested · ${best.adapter}`,
   };
+}
+
+function attestationNearest(assetId, atTs) {
+  let best = null;
+  for (const a of verifiedReadings(assetId) || []) {
+    if (!best || Math.abs(a.publishTime - atTs) < Math.abs(best.publishTime - atTs)) best = a;
+  }
+  return best;
 }
 
 async function getSettlement(asset, atTs) {
@@ -136,7 +148,7 @@ async function main() {
 
   const products = loadProducts();
   const due = products.filter(
-    (p) => p.status !== "resolved" && p.expiryTs <= now && (!only || p.id === only),
+    (p) => !["resolved", "refunding", "refunded"].includes(p.status) && p.expiryTs <= now && (!only || p.id === only),
   );
 
   if (due.length === 0) {
@@ -153,7 +165,11 @@ async function main() {
   log("done. data/resolution-log.json is the public audit trail.");
 }
 
-main().catch((e) => {
-  console.error(`resolve failed: ${e.message}`);
-  process.exit(1);
-});
+module.exports = { verifiedReadings, resolveProduct };
+
+if (require.main === module) {
+  main().catch((e) => {
+    console.error(`resolve failed: ${e.message}`);
+    process.exit(1);
+  });
+}

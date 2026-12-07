@@ -97,7 +97,11 @@ async function main() {
   }
 }
 
-main().catch((e) => {
-  console.error(`attest failed: ${e.message}`);
-  process.exit(1);
-});
+module.exports = { attestOne };
+
+if (require.main === module) {
+  main().catch((e) => {
+    console.error(`attest failed: ${e.message}`);
+    process.exit(1);
+  });
+}
