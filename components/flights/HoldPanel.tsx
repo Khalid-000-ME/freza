@@ -116,6 +116,33 @@ export function HoldPanel(p: {
                 </div>
               ))}
             </dl>
+            <div className="mt-4 rounded-2xl bg-surface-2 p-4">
+              <p className="text-sm font-medium">What the trip really costs you{n > 1 ? `, for ${n}` : ""}</p>
+              <table className="num mt-2 w-full text-left text-sm [&_td]:py-1">
+                <thead className="label">
+                  <tr>
+                    <th>Fare ends</th>
+                    <th className="text-right">Without</th>
+                    <th className="text-right">With {protects === "rise" ? "freeze" : "protection"}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {e.totalCost.map((r) => {
+                    const better = r.total < r.without;
+                    return (
+                      <tr key={r.move} className="border-t border-edge">
+                        <td>
+                          {usd(r.end, 0)}{" "}
+                          <span className="text-xs text-faint">{r.move === 0 ? "flat" : `${r.move > 0 ? "+" : ""}${Math.round(r.move * 100)}%`}</span>
+                        </td>
+                        <td className="text-right text-dim">{usd(r.without * n, 0)}</td>
+                        <td className={`text-right font-medium ${better ? "text-up" : ""}`}>{usd(r.total * n, 0)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
             <p className="mt-3 text-xs text-faint">
               {c.flat}{" "}
               {e.sigmaSource === "measured"
