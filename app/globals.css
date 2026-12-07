@@ -169,6 +169,25 @@
   }
 }
 
+/* A white surface inside the dark theme: re-point the tokens, and every
+   component inside picks them up. */
+.theme-light {
+  --ink: #ffffff;
+  --surface-2: #eef3f8;
+  --edge: #dde5ee;
+  --edge-strong: #c3d0de;
+  --text: #0b1220;
+  --text-dim: #3d4a5c;
+  --text-faint: #5e6b7c;
+  --freza: #0a6c96;
+  --freza-ink: #ffffff;
+  color: var(--text);
+}
+
+.theme-light .btn-primary:hover:not(:disabled) {
+  background: #085a7d;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

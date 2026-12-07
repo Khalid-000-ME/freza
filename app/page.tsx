@@ -40,16 +40,17 @@ const STEPS = [
 export default function Home() {
   return (
     <>
-      <section className="relative flex min-h-[92svh] items-center overflow-hidden pt-28">
+      <section className="theme-light relative flex min-h-[92svh] items-center overflow-hidden bg-ink pt-28">
         {/* Heat rising from the bottom of the screen — the thing a fare hold protects against. */}
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <Heatwave
-            colors={["#0a2a3d", "#145a7f", "#2a8fc0", "#4cc9f0", "#bfeefb"]}
+            colors={["#eaf8fe", "#cdeffb", "#a3e2f8", "#6fd0f2", "#3fb6e3"]}
+            backgroundColor="#ffffff"
             source="bottom"
             heat={1.1}
             fade={0.35}
-            opacity={0.85}
-            grain={0.2}
+            opacity={1}
+            grain={0.08}
           />
         </div>
 
