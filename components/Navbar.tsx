@@ -7,73 +7,44 @@ import { Menu, X } from "lucide-react";
 import { Wordmark } from "./Logo";
 
 const LINKS = [
-  { href: "/lock", label: "Freeze a fare" },
-  { href: "/positions", label: "My holds" },
   { href: "/how-it-works", label: "How it works" },
+  { href: "/positions", label: "My holds" },
   { href: "/stats", label: "Traction" },
+  { href: "https://github.com/Khalid-000-ME/freza", label: "GitHub", external: true },
 ];
 
-/**
- * Over the hero: no bar at all, links legible on top of it.
- * Once scrolled past: a detached, inset, blurred bar that fades in.
- *
- * Pages without a hero get the bar from the start, since there is nothing for
- * the links to sit on.
- */
+/** A plain white bar across the top, hairline below, one black call to action. */
 export function Navbar() {
   const pathname = usePathname();
-  const hasHero = pathname === "/";
-  const [scrolled, setScrolled] = useState(!hasHero);
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!hasHero) {
-      setScrolled(true);
-      return;
-    }
-    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.6);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [hasHero]);
-
   useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <header
-      className={[
-        "fixed inset-x-0 top-0 z-50 flex justify-center",
-        "transition-all duration-300 ease-out",
-        scrolled ? "pt-3" : "pt-6",
-      ].join(" ")}
-    >
-      <nav
-        className={[
-          "flex w-[min(1100px,calc(100%-1.5rem))] items-center justify-between",
-          "px-4 py-2.5 transition-all duration-300 ease-out",
-          "rounded-lg border",
-          scrolled
-            ? "border-edge bg-surface/80 shadow-[0_1px_0_0_rgba(255,255,255,0.03)] backdrop-blur-xl"
-            : "border-transparent bg-transparent",
-        ].join(" ")}
-      >
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-edge bg-surface/85 backdrop-blur-xl">
+      <nav className="mx-auto flex h-16 w-[min(1400px,calc(100%-2rem))] items-center justify-between">
         <Link href="/" aria-label="Freza home">
           <Wordmark />
         </Link>
 
-        <div className="hidden items-center gap-1 rounded-full bg-surface p-1 shadow-sm md:flex">
-          {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={[
-                "rounded-full px-3 py-1.5 text-xs transition-colors",
-                pathname.startsWith(l.href) ? "bg-text text-surface" : "text-dim hover:bg-surface-2 hover:text-text",
-              ].join(" ")}
-            >
-              {l.label}
-            </Link>
-          ))}
+        <div className="hidden items-center gap-8 md:flex">
+          {LINKS.map((l) =>
+            l.external ? (
+              <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="text-[0.95rem] text-dim transition-colors hover:text-text">
+                {l.label}
+              </a>
+            ) : (
+              <Link
+                key={l.href}
+                href={l.href}
+                className={`text-[0.95rem] transition-colors ${pathname.startsWith(l.href) ? "text-text" : "text-dim hover:text-text"}`}
+              >
+                {l.label}
+              </Link>
+            ),
+          )}
+          <Link href="/lock" className="btn-primary px-5 py-2.5 text-[0.95rem]">
+            Freeze a fare
+          </Link>
         </div>
 
         <button
@@ -88,15 +59,11 @@ export function Navbar() {
       </nav>
 
       {open ? (
-        <div className="fixed inset-x-3 top-[4.5rem] z-50 rounded-lg border border-edge bg-surface p-2 md:hidden">
-          {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="block rounded px-3 py-3 text-base text-dim hover:bg-surface-2 hover:text-text"
-            >
+        <div className="border-t border-edge bg-surface p-2 md:hidden">
+          {[...LINKS, { href: "/lock", label: "Freeze a fare", external: false }].map((l) => (
+            <a key={l.href} href={l.href} className="block rounded-xl px-3 py-3 text-base text-dim hover:bg-surface-2 hover:text-text">
               {l.label}
-            </Link>
+            </a>
           ))}
         </div>
       ) : null}
