@@ -466,7 +466,7 @@ export function FlightSearch({ variant = "form" }: { variant?: "form" | "results
               ) : null}
             </div>
 
-            <div ref={panel} className="scroll-mt-24 lg:sticky lg:top-24">
+            <div ref={panel} data-lenis-prevent className="scroll-mt-24 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-[28px] lg:pb-4 [scrollbar-width:thin]">
               <HoldPanel
                 from={query.from.iata}
                 to={query.to.iata}
