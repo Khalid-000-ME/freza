@@ -115,19 +115,31 @@ export async function GET(req: Request) {
       .catch(() => {});
   }
 
-  /* A hold can only be bought where a ladder is actually open for this exact query. */
-  const asset = ASSETS.find(
-    (a) =>
-      a.enabled &&
-      a.fareQuery.origin === q.from &&
-      a.fareQuery.destination === q.to &&
-      a.fareQuery.departureDate === q.date &&
-      a.fareQuery.cabin === q.cabin,
-  );
+  /* A hold can only be bought where a ladder is actually open for this exact query:
+     one for rise protection, one for drop protection. */
   const now = Math.floor(Date.now() / 1000);
-  const open = asset
-    ? (await loadProducts()).find((p) => p.assetId === asset.id && onSale(p, now))
-    : undefined;
+  const products = await loadProducts();
+  const openFor = (protects: "rise" | "drop") => {
+    const asset = ASSETS.find(
+      (a) =>
+        a.enabled &&
+        a.protects === protects &&
+        a.fareQuery.origin === q.from &&
+        a.fareQuery.destination === q.to &&
+        a.fareQuery.departureDate === q.date &&
+        a.fareQuery.cabin === q.cabin,
+    );
+    const open = asset ? products.find((p) => p.assetId === asset.id && onSale(p, now)) : undefined;
+    return {
+      asset,
+      hold: open
+        ? { productId: open.id, fare: open.spotAtCreation, expiryTs: open.expiryTs, market: open.rungs[0]?.market }
+        : null,
+    };
+  };
+  const rise = openFor("rise");
+  const drop = openFor("drop");
+  const asset = rise.asset;
 
   const { raw: _raw, ...body } = results;
   return NextResponse.json({
@@ -136,13 +148,7 @@ export async function GET(req: Request) {
     query: q,
     /** Volatility floor; the browser raises it to the route's measured value. */
     sigma: asset?.sigma ?? 0.75,
-    hold: open
-      ? {
-          productId: open.id,
-          fare: open.spotAtCreation,
-          expiryTs: open.expiryTs,
-          market: open.rungs[0]?.market,
-        }
-      : null,
+    hold: rise.hold,
+    dropHold: drop.hold,
   });
 }

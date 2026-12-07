@@ -16,7 +16,10 @@ export function holdEstimate(
   sigmaFloor: number,
   history: number[] = [],
   nowSecs = Date.now() / 1000,
+  /** "rise": pays as the fare climbs. "drop": pays as it falls, for someone who has booked. */
+  protects: "rise" | "drop" = "rise",
 ) {
+  const direction = protects === "rise" ? "up" : "down";
   const departs = Date.parse(`${departDate}T00:00:00Z`) / 1000;
   const daysOut = Math.floor((departs - nowSecs) / 86400);
   /* A hold runs 14 days and must end before the flight leaves. */
@@ -28,7 +31,7 @@ export function holdEstimate(
   const drift = bookingCurveDrift(daysOut, daysOut - days);
 
   const cap = 0.25;
-  const l = buildLadder({ spot: fare, sigma, days, notional: fare, cap, rungCount: 5, direction: "up", drift });
+  const l = buildLadder({ spot: fare, sigma, days, notional: fare, cap, rungCount: 5, direction, drift });
   const needed = Math.min(l.rungs.length, Math.max(1, Math.ceil(l.quotedPremium / l.rungNotional)));
   const strike = l.rungs[needed - 1].strike;
   return {
@@ -36,10 +39,12 @@ export function holdEstimate(
     daysOut,
     fee: l.quotedPremium,
     feePct: l.pctOfNotional,
-    capFare: fare * (1 + cap),
+    protects,
+    /** Fare at which the payout stops growing: +25% for rise, -25% for drop. */
+    capFare: fare * (protects === "rise" ? 1 + cap : 1 - cap),
     maxPayout: fare * cap,
     breakEvenFare: strike,
-    breakEvenChance: digital(fare, strike, sigma, days / 365, "up", drift),
+    breakEvenChance: digital(fare, strike, sigma, days / 365, direction, drift),
     sigma,
     sigmaSource: measured !== null && measured >= sigmaFloor ? ("measured" as const) : ("floor" as const),
     measuredSigma: measured,

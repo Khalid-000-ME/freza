@@ -18,6 +18,7 @@ type Results = {
   fetchedAt: number;
   sigma: number;
   hold: OpenHold;
+  dropHold: OpenHold;
   error?: string;
 };
 
@@ -428,6 +429,7 @@ export function FlightSearch() {
                 sigma={data.sigma}
                 history={(data.insights?.history ?? []).map((h) => h.price)}
                 hold={data.hold}
+                dropHold={data.dropHold}
               />
             </div>
           </div>

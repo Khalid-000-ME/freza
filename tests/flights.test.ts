@@ -67,3 +67,22 @@ describe("hold estimate inputs", () => {
     expect(near.tooSteep).toBe(true);
   });
 });
+
+describe("drop protection", () => {
+  const now = Date.parse("2026-12-07T00:00:00Z") / 1000;
+
+  it("pays as the fare falls, from the same engine", () => {
+    const e = holdEstimate(230, "2027-01-14", 0.75, [], now, "drop")!;
+    expect(e.protects).toBe("drop");
+    expect(e.capFare).toBeCloseTo(172.5, 6);
+    expect(e.breakEvenFare).toBeLessThan(230);
+    expect(e.maxPayout).toBeCloseTo(57.5, 6);
+  });
+
+  it("is cheaper than rise protection once fares are expected to climb", () => {
+    const rise = holdEstimate(230, "2027-01-06", 0.75, [], now, "rise")!;
+    const drop = holdEstimate(230, "2027-01-06", 0.75, [], now, "drop")!;
+    expect(rise.expectedRise).toBeGreaterThan(0);
+    expect(drop.fee).toBeLessThan(rise.fee);
+  });
+});
