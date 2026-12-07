@@ -10,6 +10,15 @@
  * the same config. `config/assets.ts` is a typed facade over this file.
  */
 
+/**
+ * Volatility floor for every route. Measured on real Google Flights histories
+ * (14-day moves, scripts/backtest-holds.cjs): 73% New York-Los Angeles, 99%
+ * Chennai-Singapore. The original 30-40% guesses would have paid out 1.5-1.8x
+ * the fees collected. Where a route has its own history, the higher of the two
+ * is used.
+ */
+const FARE_SIGMA_FLOOR = 0.75;
+
 const ASSETS = [
   {
     id: "fare-del-dxb-eco",
@@ -19,7 +28,7 @@ const ASSETS = [
     /* A fare lock protects against the price going UP. */
     direction: "up",
     source: { kind: "attested", adapter: "fare-v1" },
-    sigma: 0.35,
+    sigma: FARE_SIGMA_FLOOR,
     cap: 0.25,
     rungCount: 5,
     tenorsDays: [14],
@@ -45,7 +54,7 @@ const ASSETS = [
     class: "fare",
     direction: "up",
     source: { kind: "attested", adapter: "fare-v1" },
-    sigma: 0.40,
+    sigma: FARE_SIGMA_FLOOR,
     cap: 0.25,
     rungCount: 5,
     tenorsDays: [14],
@@ -70,7 +79,7 @@ const ASSETS = [
     class: "fare",
     direction: "up",
     source: { kind: "attested", adapter: "fare-v1" },
-    sigma: 0.30,
+    sigma: FARE_SIGMA_FLOOR,
     cap: 0.25,
     rungCount: 5,
     tenorsDays: [14],
