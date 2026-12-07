@@ -14,10 +14,6 @@ const ANCHORS: Record<string, number> = {
   "fare-del-dxb-eco": 96,
   "fare-del-bom-eco": 42,
   "fare-bom-lhr-eco": 510,
-  usdtry: 42.8,
-  usdinr: 88.0,
-  sol: 150,
-  spy: 620,
 };
 
 export class SimulatedSource implements PriceSource {

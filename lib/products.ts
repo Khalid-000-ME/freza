@@ -10,7 +10,7 @@ const ObservationSchema = z.object({
   price: z.number(),
   conf: z.number(),
   publishTime: z.number(),
-  sourceKind: z.enum(["pyth", "attested", "api", "simulated"]),
+  sourceKind: z.enum(["attested", "simulated"]),
   query: z.record(z.union([z.string(), z.number()])).optional(),
   evidence: z.string().optional(),
   signature: z.string().optional(),
@@ -32,12 +32,11 @@ export const RungSchema = z.object({
 export const LockProductSchema = z.object({
   id: z.string().min(1),
   assetId: z.string().min(1),
-  class: z.enum(["fare", "fx", "crypto", "equity"]),
+  class: z.enum(["fare"]),
   direction: z.enum(["up", "down"]),
   label: z.string().min(1),
-  sourceKind: z.enum(["pyth", "attested", "api", "simulated"]),
+  sourceKind: z.enum(["attested", "simulated"]),
   priceCurrency: z.string(),
-  deliveredCurrency: z.string().optional(),
   tenorDays: z.number().positive(),
   createdTs: z.number().int(),
   expiryTs: z.number().int(),
@@ -59,7 +58,6 @@ export const LockProductSchema = z.object({
       }),
     )
     .optional(),
-  note: z.string().optional(),
 });
 
 export type LockProduct = z.infer<typeof LockProductSchema>;
