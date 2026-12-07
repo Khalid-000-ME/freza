@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { parseInsights, parseOffers, scrub } from "@/lib/flights/serpapi.cjs";
+import { holdEstimate } from "@/lib/flights/decide";
+
+/* Field names as documented at serpapi.com/google-flights-api. */
+const seg = (from: string, to: string, n: string) => ({
+  departure_airport: { id: from, time: "2027-01-14 09:00" },
+  arrival_airport: { id: to, time: "2027-01-14 12:00" },
+  airline: "Test Air",
+  flight_number: n,
+});
+const body = {
+  search_metadata: { raw_html_file: "https://example.test/?api_key=SECRET" },
+  best_flights: [{ flights: [seg("DEL", "BOM", "TA 1"), seg("BOM", "DXB", "TA 2")], layovers: [{ id: "BOM" }], price: 140, total_duration: 360 }],
+  other_flights: [{ flights: [seg("DEL", "DXB", "TA 3")], price: 99, total_duration: 220 }, { flights: [], price: 10 }],
+  price_insights: { price_level: "low", typical_price_range: [90, 150], price_history: [[1, 100], [2, 99], [3]] },
+};
+
+describe("fare parsing", () => {
+  it("merges both lists, drops unusable rows and sorts by price", () => {
+    const offers = parseOffers(body);
+    expect(offers.map((o) => o.price)).toEqual([99, 140]);
+    expect(offers[1]).toMatchObject({ stops: 1, via: ["BOM"] });
+  });
+
+  it("keeps only well-formed history points", () => {
+    expect(parseInsights(body)?.history).toEqual([{ t: 1, price: 100 }, { t: 2, price: 99 }]);
+    expect(parseInsights({})).toBeNull();
+  });
+
+  it("never lets the API key into stored evidence", () => {
+    expect(scrub({ ...body, note: "key SECRET" }, "SECRET")).not.toContain("SECRET");
+  });
+});
+
+describe("hold estimate", () => {
+  const now = Date.parse("2026-12-07T00:00:00Z") / 1000;
+
+  it("matches the published 14-day figure", () => {
+    const e = holdEstimate(96, "2027-01-14", 0.35, now)!;
+    expect(e.days).toBe(14);
+    expect(e.feePct).toBeCloseTo(0.0341, 4);
+    expect(e.breakEvenFare).toBeCloseTo(98.4, 6);
+  });
+
+  it("shortens for a near departure and refuses an imminent one", () => {
+    expect(holdEstimate(96, "2026-12-12", 0.35, now)!.days).toBe(4);
+    expect(holdEstimate(96, "2026-12-08", 0.35, now)).toBeNull();
+  });
+});
