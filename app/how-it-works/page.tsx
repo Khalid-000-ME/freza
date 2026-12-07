@@ -168,8 +168,10 @@ export default function HowItWorks() {
           the fare. Anyone can repeat the query and check it.
         </p>
         <p className="mt-2 text-warn">
-          That is a trusted operator, not a trustless oracle. Making it trustless means taking the
-          median of several independent fare sources and allowing disputes — the next step.
+          That is a trusted operator, not a trustless oracle. To narrow that, a fare can be read
+          from several sources — Google Flights plus other booking sites, each signed and hashed —
+          and the hold settles on the <strong>median</strong> across them, so no single source decides it.
+          Open disputes are the next step.
         </p>
         <p className="mt-2 text-dim">
           Every hold ends at <strong>12:00 UTC</strong> on its last day. The fare is read within an
