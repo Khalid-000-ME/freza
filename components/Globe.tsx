@@ -13,6 +13,23 @@ const ROUTES: Array<[[number, number], [number, number]]> = [
   [[80.17, 12.99], [103.99, 1.36]], // Chennai → Singapore
 ];
 
+/* Major airports, joined into a dense web of flight paths behind the three live routes. */
+const HUBS: Array<[number, number]> = [
+  [-0.45, 51.47], [2.55, 49.01], [8.56, 50.04], [4.76, 52.31], [28.81, 40.98], [55.36, 25.25],
+  [51.61, 25.27], [77.1, 28.56], [72.87, 19.09], [80.17, 12.99], [103.99, 1.36], [100.75, 13.69],
+  [113.91, 22.31], [121.81, 31.14], [116.6, 40.08], [139.78, 35.55], [126.45, 37.46], [151.18, -33.95],
+  [144.84, -37.67], [174.79, -37.01], [-73.78, 40.64], [-118.41, 33.94], [-87.9, 41.98], [-84.43, 33.64],
+  [-79.63, 43.68], [-122.38, 37.62], [-99.07, 19.44], [-46.47, -23.43], [-58.54, -34.82], [28.24, -26.13],
+  [31.4, 30.12], [36.93, -1.32], [3.32, 6.58], [37.41, 55.97], [-3.57, 40.47], [12.25, 41.8],
+];
+const WEB: Array<[[number, number], [number, number]]> = [];
+HUBS.forEach((a, i) => {
+  for (const step of [1, 4, 9, 15]) {
+    const b = HUBS[(i + step) % HUBS.length];
+    if (geoDistance(a, b) < 2.6) WEB.push([a, b]);
+  }
+});
+
 const land = feature(world as unknown as Topology, (world as unknown as Topology).objects.countries as GeometryCollection);
 const graticule = geoGraticule10();
 
@@ -74,6 +91,24 @@ export function Globe({ className = "" }: { className?: string }) {
       ctx.stroke();
 
       /* Routes: an arc lifted off the surface, with a dot travelling along it. */
+      ctx.beginPath();
+      for (const [a, b] of WEB) {
+        const interp = geoInterpolate(a, b);
+        path({ type: "LineString", coordinates: Array.from({ length: 25 }, (_, i) => interp(i / 24)) });
+      }
+      ctx.strokeStyle = "rgba(56,189,248,0.45)";
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      WEB.forEach(([a, b], k) => {
+        const at = geoInterpolate(a, b)((((t + k * 397) / 4200) % 1 + 1) % 1);
+        const [rl, rp] = projection.rotate();
+        const h = projection(at);
+        if (h && geoDistance(at, [-rl, -rp]) < Math.PI / 2) {
+          ctx.fillStyle = "rgba(125,211,252,0.9)";
+          ctx.fillRect(h[0] - 1, h[1] - 1, 2, 2);
+        }
+      });
+
       for (const [a, b] of ROUTES) {
         const interp = geoInterpolate(a, b);
         ctx.beginPath();
