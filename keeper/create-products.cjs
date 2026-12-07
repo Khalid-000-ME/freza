@@ -1,46 +1,50 @@
 #!/usr/bin/env node
 /**
- * keeper/create-products.cjs — build one shared ladder per (asset, tenor).
+ * keeper/create-products.cjs — build one shared fare-lock ladder per route.
  *
- *   node keeper/create-products.cjs                        # every enabled asset
- *   node keeper/create-products.cjs --asset sol --tenor 7
- *   node keeper/create-products.cjs --asset sol --secs 600  # short demo product
- *   node keeper/create-products.cjs --dry-run
+ *   node keeper/create-products.cjs --asset fare-del-dxb-eco
+ *   node keeper/create-products.cjs --asset fare-del-dxb-eco --dry-run
+ *   node keeper/create-products.cjs --all        # every route (≈0.2 SOL each)
  *
- * Ladders are SHARED, never per-user: one (asset, tenor, creation spot) product
- * serves everyone who wants that lock. A 5-rung ladder costs ~0.25 SOL, so
- * per-user ladders would be unaffordable.
+ * Before this runs, the route needs a current attested fare:
+ *
+ *   node keeper/attest.cjs --asset fare-del-dxb-eco --manual \
+ *        --price <fare in USD> --screenshot <file>
+ *
+ * Ladders are SHARED, never per-user: one ladder serves everyone who wants to
+ * hold that route's fare. A five-rung ladder costs about 0.2 SOL to create, so
+ * the script asks for one route at a time unless told --all.
+ *
+ * Every fare lock expires at 12:00 UTC on its last day, so the operator knows
+ * exactly when to attest the settlement fare (see keeper/resolve.cjs).
  */
+const fs = require("node:fs");
 const path = require("node:path");
-const { requireAsset, ENABLED_ASSETS } = require("../config/assets.cjs");
+const { PublicKey } = require("@solana/web3.js");
+const { requireAsset, ENABLED_ASSETS, fareExpiryTs, FARE_EXPIRY_UTC_HOUR } = require("../config/assets.cjs");
 const pricing = require("../lib/pricing-core.cjs");
 const { CONFIG } = require("../config/runtime.cjs");
 const {
   makeClient,
   loadProducts,
   saveProducts,
-  spotFor,
   checkObservation,
   ATTESTATION_DIR,
   readJson,
   arg,
   log,
 } = require("./common.cjs");
-const fs = require("node:fs");
 
 /**
  * How much collateral to seed into a rung.
  *
- * A rung must be able to SELL `coverPerRung` YES tokens without the price
- * impact eating the cover. Measured on devnet: a 20 mUSDC pool filled only a
- * third of a 10-token order. Depth in USDC scales with tokens x price, so:
+ * A rung must be able to SELL `coverPerRung` YES tokens without price impact
+ * eating the cover. Measured on devnet: a 20 mUSDC pool filled only a third of
+ * a 10-token order. Depth in USDC scales with tokens x price, so:
  *
  *   seed ~= 3 x coverPerRung x digital
  *
- * capped, because a ladder for the largest allowed lock would otherwise need
- * more collateral than the keeper holds. Locks bigger than `depthNotional`
- * will see a liquidity warning on the quote screen rather than silently
- * receiving less cover than they paid for.
+ * capped so one ladder never needs more collateral than the keeper holds.
  */
 function seedForRung(fairDigital, coverPerRung) {
   const seed = 3 * coverPerRung * Math.max(fairDigital, 0.02);
@@ -53,7 +57,7 @@ function truncateNameBytes(name, maxBytes = 64) {
   return buf.slice(0, maxBytes).toString("utf8").replace(/�+$/, "");
 }
 
-/** Latest archived attestation for a fare asset, schema+hash checked. */
+/** Latest archived attestation for a route, hash- and signature-checked. */
 function latestAttestation(assetId) {
   const dir = path.join(ATTESTATION_DIR, assetId);
   if (!fs.existsSync(dir)) return null;
@@ -81,49 +85,57 @@ function latestAttestation(assetId) {
   };
 }
 
-async function getSpot(asset) {
-  if (asset.source.kind !== "attested") return spotFor(asset);
+async function createLadder(ctx, asset, tenorDays) {
+  const { client, dryRun } = ctx;
+
   const obs = latestAttestation(asset.id);
   if (!obs) {
     throw new Error(
-      `No attestation archived for ${asset.id}. Run:\n` +
+      `No fare attested for ${asset.id}. Run:\n` +
         `  node keeper/attest.cjs --asset ${asset.id} --manual --price <fare> --screenshot <file>`,
     );
   }
-  return obs;
-}
-
-async function createLadder(ctx, asset, tenorSecs, tenorDays) {
-  const { client, dryRun } = ctx;
-  const obs = await getSpot(asset);
   const guard = checkObservation(obs);
   if (!guard.ok) throw new Error(`Refusing to create ${asset.id}: ${guard.reason}`);
 
-  const S = obs.price;
-  const T = tenorDays / 365;
-  const step = asset.cap / asset.rungCount;
-  const createdTs = Math.floor(Date.now() / 1000);
-
-  log(
-    `${asset.id} ${tenorDays}d (${tenorSecs}s): spot ${S} ${asset.priceCurrency}, ` +
-      `direction ${asset.direction}, ${asset.rungCount} rungs, cap ${(asset.cap * 100).toFixed(1)}%`,
-  );
-
-  const plaus = pricing.capPlausibility(asset.cap, asset.sigma, tenorDays);
-  if (plaus.verdict !== "sane") {
-    log(
-      `  ! cap ${(asset.cap * 100).toFixed(2)}% is ${plaus.sigmas.toFixed(1)} sigma out ` +
-        `(1 sigma = ${(plaus.sigmaMovePct * 100).toFixed(2)}% over ${tenorDays}d): ` +
-        (plaus.verdict === "unreachable"
-          ? `this lock would almost never pay. Suggested cap ` +
-            `${(pricing.suggestCap(asset.sigma, tenorDays) * 100).toFixed(2)}%.`
-          : `this lock would pay in full almost every time, leaving nothing to sell.`),
+  /* A fare that was attested long ago is not today's fare. */
+  const ageHours = (Date.now() / 1000 - obs.publishTime) / 3600;
+  if (ageHours > 24) {
+    throw new Error(
+      `The latest attested fare for ${asset.id} is ${ageHours.toFixed(1)}h old. ` +
+        `Attest today's fare before creating a lock on it.`,
     );
   }
 
-  /* The cover one rung must be able to sell, for a lock of `depthNotional`. */
-  const depthNotional = Math.min(asset.maxNotional, Number(arg("depth", 500)));
-  const coverPerRung = depthNotional * step;
+  const S = obs.price;
+  const createdTs = Math.floor(Date.now() / 1000);
+  const expiryTs = fareExpiryTs(createdTs, tenorDays);
+  /* Price to the actual expiry, not the nominal tenor: 12:00 UTC snapping can
+     move it by up to a day. */
+  const days = (expiryTs - createdTs) / 86400;
+  const T = days / 365;
+  const step = asset.cap / asset.rungCount;
+
+  log(
+    `${asset.id}: fare ${S} ${asset.priceCurrency}, expires ` +
+      `${new Date(expiryTs * 1000).toISOString()} (${days.toFixed(2)}d), ` +
+      `${asset.rungCount} rungs, cap ${(asset.cap * 100).toFixed(1)}%`,
+  );
+
+  const plaus = pricing.capPlausibility(asset.cap, asset.sigma, days);
+  if (plaus.verdict !== "sane") {
+    log(
+      `  ! cap ${(asset.cap * 100).toFixed(2)}% is ${plaus.sigmas.toFixed(1)} sigma out over ` +
+        `${days.toFixed(1)}d: ` +
+        (plaus.verdict === "unreachable"
+          ? `this lock would almost never pay. Suggested cap ` +
+            `${(pricing.suggestCap(asset.sigma, days) * 100).toFixed(2)}%.`
+          : `this lock would pay in full almost every time.`),
+    );
+  }
+
+  /* Deep enough to sell the largest lock the route allows. */
+  const coverPerRung = S * asset.maxSeats * step;
 
   const rungs = [];
   let totalSeed = 0;
@@ -133,11 +145,11 @@ async function createLadder(ctx, asset, tenorSecs, tenorDays) {
     const seedBps = pricing.seedPriceBps(fair, CONFIG.loadBps);
     const depositUsdc = seedForRung(fair, coverPerRung);
     totalSeed += depositUsdc;
-    const name = truncateNameBytes(`${asset.id} ${tenorDays}d K=${K.toFixed(4)}`);
 
     log(
-      `  rung ${i}: K=${K.toFixed(4)} fair=${fair.toFixed(6)} seed=${seedBps}bps ` +
-        `deposit=${depositUsdc} USDC${seedBps === 100 || seedBps === 9900 ? "  (clamped)" : ""}`,
+      `  rung ${i}: fare above ${K.toFixed(2)} pays · fair ${(fair * 100).toFixed(2)}% · ` +
+        `seed ${seedBps}bps · deposit ${depositUsdc} mUSDC` +
+        (seedBps === 100 || seedBps === 9900 ? "  (clamped)" : ""),
     );
 
     if (dryRun) {
@@ -145,7 +157,7 @@ async function createLadder(ctx, asset, tenorSecs, tenorDays) {
         index: i,
         strike: K,
         market: "DRYRUN".padEnd(44, "1"),
-        marketId: -1,
+        marketId: 0,
         yesMint: "DRYRUN".padEnd(44, "1"),
         noMint: "DRYRUN".padEnd(44, "1"),
         seededPriceBps: seedBps,
@@ -154,40 +166,44 @@ async function createLadder(ctx, asset, tenorSecs, tenorDays) {
       continue;
     }
 
+    /* Every rung ends at the same 12:00 UTC, whenever its transaction lands. */
+    const durationSecs = expiryTs - Math.floor(Date.now() / 1000);
+    if (durationSecs < CONFIG.recommendedMinDurationSecs) {
+      throw new Error(`expiry ${expiryTs} is too close to create a market`);
+    }
+
     const created = await client.send.createMarket({
-      name,
-      durationSecs: tenorSecs,
+      name: truncateNameBytes(`${asset.id} ${tenorDays}d K=${K.toFixed(2)}`),
+      durationSecs,
       initialPriceBps: seedBps,
       depositUsdc,
     });
-    const marketPda = new (require("@solana/web3.js").PublicKey)(created.marketPda);
+    const pda = new PublicKey(created.marketPda);
     rungs.push({
       index: i,
       strike: K,
       market: created.marketPda,
       marketId: created.marketId,
-      yesMint: client.yesMint(marketPda).toBase58(),
-      noMint: client.noMint(marketPda).toBase58(),
+      yesMint: client.yesMint(pda).toBase58(),
+      noMint: client.noMint(pda).toBase58(),
       seededPriceBps: seedBps,
       fairDigitalAtCreation: fair,
       createTx: created.signature,
     });
-    log(`    market ${created.marketPda} (id ${created.marketId})`);
+    log(`    market ${created.marketPda}`);
   }
 
-  const tenorLabel = tenorSecs < 86400 ? `${Math.round(tenorSecs / 60)}m` : `${tenorDays}d`;
   const product = {
-    id: `${asset.id}-${tenorLabel}-${new Date(createdTs * 1000).toISOString().slice(0, 10)}`,
+    id: `${asset.id}-${tenorDays}d-${new Date(expiryTs * 1000).toISOString().slice(0, 10)}`,
     assetId: asset.id,
     class: asset.class,
     direction: asset.direction,
     label: asset.label,
     sourceKind: obs.sourceKind,
     priceCurrency: asset.priceCurrency,
-    deliveredCurrency: asset.deliveredCurrency,
-    tenorDays,
+    tenorDays: days,
     createdTs,
-    expiryTs: createdTs + tenorSecs,
+    expiryTs,
     spotAtCreation: S,
     spotObservation: obs,
     sigma: asset.sigma,
@@ -195,21 +211,30 @@ async function createLadder(ctx, asset, tenorSecs, tenorDays) {
     rungCount: asset.rungCount,
     rungs,
     status: "open",
-    note: asset.note,
   };
 
   log(
-    `  -> product ${product.id}, seeded ${totalSeed.toFixed(2)} mUSDC across ${rungs.length} rungs ` +
-      `(deep enough for locks up to ~${depthNotional} mUSDC)`,
+    `  -> ${product.id}: seeded ${totalSeed.toFixed(2)} mUSDC, ` +
+      `deep enough for ${asset.maxSeats} seat(s)`,
+  );
+  log(
+    `  Attest the settlement fare between ${FARE_EXPIRY_UTC_HOUR - 1}:00 and ` +
+      `${FARE_EXPIRY_UTC_HOUR + 1}:00 UTC on ${new Date(expiryTs * 1000).toISOString().slice(0, 10)}.`,
   );
   return product;
 }
 
 async function main() {
   const dryRun = arg("dry-run", false) !== false;
+  const all = arg("all", false) !== false;
   const only = arg("asset");
-  const tenorArg = arg("tenor");
-  const secsArg = arg("secs");
+
+  if (!only && !all) {
+    throw new Error(
+      "Name a route with --asset <id>, or pass --all. Each ladder costs about 0.2 SOL.\n" +
+        `Routes: ${ENABLED_ASSETS.map((a) => a.id).join(", ")}`,
+    );
+  }
 
   const ctx = dryRun ? { client: null, dryRun: true } : { ...makeClient(), dryRun: false };
   if (dryRun) log("DRY RUN — pricing only, no markets created");
@@ -219,26 +244,14 @@ async function main() {
   const products = loadProducts();
 
   for (const asset of assets) {
-    if (secsArg) {
-      const secs = Number(secsArg);
-      if (secs < CONFIG.minMarketDurationSecs) {
-        throw new Error(
-          `durationSecs must be > 300 (on-chain floor is strictly greater; use ` +
-            `>= ${CONFIG.recommendedMinDurationSecs} to allow for signing latency)`,
-        );
-      }
-      products.push(await createLadder(ctx, asset, secs, secs / 86400));
-      continue;
-    }
-    const tenors = tenorArg ? [Number(tenorArg)] : asset.tenorsDays;
-    for (const days of tenors) {
-      products.push(await createLadder(ctx, asset, Math.round(days * 86400), days));
+    for (const tenorDays of asset.tenorsDays) {
+      products.push(await createLadder(ctx, asset, tenorDays));
     }
   }
 
   if (!dryRun) {
     saveProducts(products);
-    log(`wrote ${products.length} products to data/products.json`);
+    log(`wrote ${products.length} product(s) to data/products.json`);
   }
 }
 
