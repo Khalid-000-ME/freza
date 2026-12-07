@@ -31,11 +31,11 @@ export function ScrollHero({
   return (
     <section ref={ref} className="relative bg-ink px-3 py-3 sm:p-6">
       <motion.div
-        className="relative flex min-h-[calc(100svh-6rem)] items-center overflow-hidden rounded-[28px] sm:rounded-[40px]"
+        className="relative flex min-h-[calc(100svh-1.5rem)] sm:min-h-[calc(100svh-3rem)] items-center overflow-hidden rounded-[28px] sm:rounded-[40px]"
         style={reduce ? undefined : { marginInline: inset, borderRadius: radius }}
       >
         <div className="absolute inset-0">{background}</div>
-        <motion.div className="pointer-events-none relative z-10 w-full pb-[min(32vh,300px)] [&_a]:pointer-events-auto" style={reduce ? undefined : { y: textY, opacity: textOpacity }}>
+        <motion.div className="pointer-events-none relative z-10 w-full px-6 pb-[min(30vh,280px)] pt-[min(16vh,150px)] sm:px-16 [&_a]:pointer-events-auto" style={reduce ? undefined : { y: textY, opacity: textOpacity }}>
           {children}
         </motion.div>
         {below ? (
