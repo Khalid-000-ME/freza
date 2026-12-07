@@ -26,7 +26,7 @@ import { PmAmmClient } from "@pm-amm/sdk";
 import bs58 from "bs58";
 
 export const DEVNET = {
-  rpc: "https://api.devnet.solana.com",
+  rpc: process.env.NEXT_PUBLIC_RPC_URL ?? "https://api.devnet.solana.com",
   programId: new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"),
   usdcMint: new PublicKey("3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ"), // mUSDC, 6 dp
   faucetUrl: "https://pm-amm-devnet.vercel.app/api/faucet",
@@ -125,8 +125,29 @@ export const LOW = { sol: 0.003, usdc: 10 };
 export async function ensureFunded(connection: Connection, owner: PublicKey) {
   const before = await getBalances(connection, owner);
   if (before.sol >= LOW.sol && before.usdc >= LOW.usdc) return { balances: before, fund: null };
-  const fund = await fundBurner(connection, owner);
+  let fund = await fundBurner(connection, owner);
+  /* Freza: the shared faucet hits a daily cap; fall back to the app's own
+     devnet top-up, funded by the keeper wallet. */
+  if (!fund.funded) fund = await topUpFromApp(connection, owner, fund.reason);
   return { balances: fund.funded ? await getBalances(connection, owner) : before, fund };
+}
+
+async function topUpFromApp(connection: Connection, owner: PublicKey, faucetReason: string): Promise<FundResult> {
+  try {
+    const res = await fetch("/api/fund", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ wallet: owner.toBase58() }),
+    });
+    const body = await res.json();
+    if (!res.ok || !body.funded) {
+      return { funded: false, reason: body.error ?? body.reason ?? faucetReason };
+    }
+    await connection.confirmTransaction(body.signature, "confirmed");
+    return { funded: true, signature: body.signature, usdc: body.usdc, sol: body.sol };
+  } catch {
+    return { funded: false, reason: faucetReason };
+  }
 }
 
 // ---- signing client -------------------------------------------------------
