@@ -45,6 +45,8 @@ export async function GET() {
         status: productStatusNow(p, now),
         sourceKind: p.sourceKind,
         settlementPrice: p.settlement?.price,
+        refundReason: p.refundReason,
+        refunds: (p.refunds ?? []).map((r) => ({ holder: r.holder, amount: r.amount })),
         rungs: p.rungs.map((r) => ({
           index: r.index,
           strike: r.strike,

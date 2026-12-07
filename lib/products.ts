@@ -46,7 +46,12 @@ export const LockProductSchema = z.object({
   cap: z.number().positive(),
   rungCount: z.number().int().positive(),
   rungs: z.array(RungSchema),
-  status: z.enum(["open", "expired", "resolved"]),
+  status: z.enum(["open", "expired", "resolved", "refunding", "refunded"]),
+  /** Why holders were refunded instead of settled (no valid fare reading). */
+  refundReason: z.string().optional(),
+  refunds: z
+    .array(z.object({ key: z.string(), rung: z.number().int(), holder: z.string(), amount: z.number(), tx: z.string().nullable() }))
+    .optional(),
   /** No longer sold (e.g. priced on an outdated model). Existing holds still settle. */
   retired: z.boolean().optional(),
   retiredReason: z.string().optional(),
@@ -55,8 +60,9 @@ export const LockProductSchema = z.object({
     .array(
       z.object({
         rung: z.number().int(),
-        obs: ObservationSchema,
+        obs: ObservationSchema.optional(),
         side: z.enum(["yes", "no"]),
+        refunded: z.boolean().optional(),
         tx: z.string(),
       }),
     )
@@ -90,6 +96,7 @@ export async function getProduct(id: string): Promise<LockProduct | undefined> {
 
 export function productStatusNow(p: LockProduct, nowSecs = Math.floor(Date.now() / 1000)) {
   if (p.status === "resolved") return "resolved" as const;
+  if (p.status === "refunding" || p.status === "refunded") return p.status;
   return p.expiryTs <= nowSecs ? ("expired" as const) : ("open" as const);
 }
 

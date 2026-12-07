@@ -67,6 +67,10 @@ export function PayoutDisclosure({
       <p className="mt-3 text-xs text-faint">
         The premium is the most you can lose. There is no leverage and no margin call.
       </p>
+      <p className="mt-2 text-xs text-faint">
+        It settles on the fare recorded between 11:00 and 13:00 UTC on the last day. If no reading is recorded by the
+        next day, nobody guesses: every holder gets their fee back.
+      </p>
     </div>
   );
 }

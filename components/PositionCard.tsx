@@ -20,7 +20,9 @@ export type HeldPosition = {
     spotAtCreation: number;
     cap: number;
     rungCount: number;
-    status: "open" | "expired" | "resolved";
+    status: "open" | "expired" | "resolved" | "refunding" | "refunded";
+    refundReason?: string;
+    refunds?: Array<{ holder: string; amount: number }>;
     sourceKind: "attested" | "simulated";
     settlementPrice?: number;
     rungs: Array<{ index: number; strike: number; market: string; yesMint: string }>;
@@ -129,6 +131,25 @@ export function PositionCard({
   }
 
   const resolved = product.status === "resolved";
+  const refunded = product.status === "refunded" || product.status === "refunding";
+  const me = burner.publicKey?.toBase58();
+  const myRefund = (product.refunds ?? []).filter((r) => r.holder === me).reduce((s, r) => s + r.amount, 0);
+
+  if (refunded) {
+    return (
+      <div className="card space-y-2">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="font-semibold">{product.label}</h3>
+          <span className="chip">{product.status === "refunded" ? "Refunded" : "Refunding"}</span>
+        </div>
+        <p className="text-sm text-dim">
+          No fare reading was recorded at settlement, so nobody can say which way the fare went. Instead of guessing, every
+          holder gets their fee back.
+        </p>
+        <p className="stat text-2xl text-freza">{myRefund > 0 ? `${usd(myRefund)} returned` : "Refund on its way"}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="card space-y-3">
