@@ -1,5 +1,5 @@
 {
-  "updatedTs": 1796652071,
+  "updatedTs": 1796658959,
   "products": [
     {
       "id": "fare-del-dxb-eco-14d-2026-12-21",
@@ -183,6 +183,98 @@
           "seededPriceBps": 904,
           "fairDigitalAtCreation": 0.07228030267303343,
           "createTx": "5uv2iSCNZFV6H1a82Z2Gv8SspN4feJX3BpGA6RbSPQGt1V68PUKZWMre7D3FCjQsPqPJscnEj4mXFHEa2MVEJA2Q"
+        }
+      ],
+      "status": "open"
+    },
+    {
+      "id": "fare-del-dxb-eco-drop-14d-2026-12-21",
+      "assetId": "fare-del-dxb-eco-drop",
+      "class": "fare",
+      "direction": "down",
+      "label": "Delhi → Dubai, economy",
+      "sourceKind": "attested",
+      "priceCurrency": "USD",
+      "tenorDays": 13.836180555555556,
+      "createdTs": 1796658954,
+      "expiryTs": 1797854400,
+      "spotAtCreation": 230,
+      "spotObservation": {
+        "price": 230,
+        "conf": 0.46,
+        "publishTime": 1796646971,
+        "sourceKind": "attested",
+        "query": {
+          "origin": "DEL",
+          "destination": "DXB",
+          "departureDate": "2027-01-14",
+          "cabin": "ECONOMY",
+          "pax": 1,
+          "currency": "USD",
+          "selection": "cheapest"
+        },
+        "evidence": "82d9cdf5a7978cd8d6dfec676e2872daa998849c3f62f087ddebd55732dc0226",
+        "signature": "66o2J6mpioYvzB5L8xX3536ubYyf7AVaNUaVUKduhU6EihyGDK3DBebRHmeyArLShxezhR8QSJcojThB6apMVGKS",
+        "label": "attested · fare-v1/serpapi-snapshot"
+      },
+      "sigma": 0.75,
+      "cap": 0.25,
+      "rungCount": 5,
+      "rungs": [
+        {
+          "index": 0,
+          "strike": 224.25,
+          "market": "EnzJmVi31qaWQizuxwCQsAFLSaqE5uMpmZQqrksMooJ6",
+          "marketId": 90349572661459,
+          "yesMint": "DCR7KAzNnskvyrPW7nHJvdSFc1Nh4EL69bXbeM63RqCv",
+          "noMint": "Eq9NbNFgEtFmTkdE71AknZkm6G1Tvu66uxFvAoPDbTxL",
+          "seededPriceBps": 5750,
+          "fairDigitalAtCreation": 0.4600252838035936,
+          "createTx": "4K2JEtKA22JPAiCc8bhHbsTPuzaEXwFM13u97dpkqz5itxoce54YumTQiasQgeQpFm5CzqjbCB9YGYBvuj6o9yQy"
+        },
+        {
+          "index": 1,
+          "strike": 212.75,
+          "market": "H2t98RCKpLru2jwiroKnwEx7aYqvmA9vuvr66W5ukMrG",
+          "marketId": 167400090902462,
+          "yesMint": "H5fuVpzpxpiVxHUtMWaALGpbeho6UA1QfTXYbBc4xCzh",
+          "noMint": "312WiEUEGmjXw923G9udx14UzeYNYB1W2c39RXJFaWBt",
+          "seededPriceBps": 4031,
+          "fairDigitalAtCreation": 0.32244050034113175,
+          "createTx": "4UjpfFw8pcwNj8veG5on5HMSuyWpPJzL9pg4cQvtedrRTeqcKUHfJ5LM4VciWwNBgz47bt1o5HDxiFmDQ5zBJ6ua"
+        },
+        {
+          "index": 2,
+          "strike": 201.25,
+          "market": "5DJUsvT7U2hjvFXWKLaH57zm8sbhfBtaJFknbBK5mm1R",
+          "marketId": 112032133936123,
+          "yesMint": "8ZHVFhxxr2hTdqGdt3L6FCP8GSZceBmgDaTtjAnhj3Ec",
+          "noMint": "FgfE8kPS4WqUiFCYb1jD5EoruYy7e3jvupVdsqBUa7Qs",
+          "seededPriceBps": 2501,
+          "fairDigitalAtCreation": 0.20005091341713016,
+          "createTx": "2VpSvwBZ4hMyGngCvmFHdmxviwsqPXoSpAjsgB42bYssxJJz763zzYKP1LdfvZaxjwxW11v3YC6urJuaBLSRKhju"
+        },
+        {
+          "index": 3,
+          "strike": 189.75,
+          "market": "696BPzRkYqdcLrgSRfeRZGrrEbbRhLSDbKS7nmDXxah",
+          "marketId": 153033801226508,
+          "yesMint": "5FjTdJN68TVd94WtxbGVSd2WA1BPgxah4vgn6AFQBV8K",
+          "noMint": "Gwb35NpBLJeRhoSTeHdAD2fJ1Sh3kcr8F4zMSiPPQJza",
+          "seededPriceBps": 1333,
+          "fairDigitalAtCreation": 0.10667785926741996,
+          "createTx": "2R5FahT14qP99BsSoKYcapeEDL46UKNjFKHw4zTkCmkfQig3kroyLb7TzLB6UcEai3ZzcJU4SdL7ETb7ZUZpjE5G"
+        },
+        {
+          "index": 4,
+          "strike": 178.25,
+          "market": "CrKKwQ6nWakMUYndLjTr3rGthiqhDiVpdpHu1s6oon6y",
+          "marketId": 244307366859514,
+          "yesMint": "8WR1jFLaZLKX6eNzLPQMamuhSnLvvgXEEYaBoBQrMSAc",
+          "noMint": "2kiA6uqTuGCwQ2bCF7eewCeBuDorxBDRL5hnuQJyLLjf",
+          "seededPriceBps": 590,
+          "fairDigitalAtCreation": 0.04720854467757707,
+          "createTx": "hvkYp9SnBXzdKqiGs17QqyxdaTbJJ3fmrSG9EVtQfDi23XhmqTy2inGBGyApFc8pYoZbGabmqYozeKhPdHjtvTT"
         }
       ],
       "status": "open"
