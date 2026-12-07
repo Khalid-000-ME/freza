@@ -26,7 +26,7 @@
 
   /* The search band and its action button. */
   --navy: #0b2142;
-  --action: #1a62e8;
+  --action: #f2f2f2;
 
   --radius-sm: 8px;
   --radius: 12px;
@@ -212,8 +212,12 @@
   }
 
   /* Sentence-case, small and quiet, as in the reference. */
+  /* Small monospace capitals, the same voice as the landing page's eyebrows. */
   .label {
-    font-size: 0.75rem;
+    font-family: var(--font-code), ui-monospace, monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     color: var(--text-faint);
   }
 
@@ -225,13 +229,13 @@
     border-radius: 999px;
     padding: 0.7rem 1.25rem;
     font-weight: 500;
-    background: var(--action);
-    color: #fff;
+    background: var(--text);
+    color: var(--ink);
     transition: background-color 180ms ease;
   }
 
   .btn-accent:hover {
-    background: #1553c7;
+    opacity: 0.85;
   }
 
   /* The small round buttons in card corners. */
