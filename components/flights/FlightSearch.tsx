@@ -141,23 +141,26 @@ export function FlightSearch() {
 
   return (
     <section id="flights" aria-label="Search flights">
-      <div className="bg-navy py-14">
-        <div className="shell">
-          <h2 className="font-display text-2xl font-medium text-white">Track a fare. Freeze it when you like.</h2>
+      <div className="mx-auto w-[min(1400px,calc(100%-2rem))] pt-20">
+        <div className="rounded-[40px] border border-edge bg-surface-2 px-5 py-12 sm:px-12 sm:py-16">
+          <div className="text-center">
+            <p className="eyebrow">Search</p>
+            <h2 className="mt-4 text-[clamp(2rem,4.5vw,3.5rem)] font-normal leading-tight">Track a fare. Freeze it when you like.</h2>
+          </div>
 
           <form
-            className="mt-6 flex flex-col gap-1 lg:flex-row"
+            className="mt-10 flex flex-col gap-1 lg:flex-row"
             onSubmit={(e) => {
               e.preventDefault();
               if (ready) run({ from, to, date, cabin });
             }}
           >
-            <div className="theme-light grid flex-1 gap-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_auto_1.2fr_1fr_1.3fr]">
-              <AirportField label="From" value={from} onChange={setFrom} className="rounded-lg lg:rounded-r-none" />
+            <div className="grid flex-1 gap-2 sm:grid-cols-2 lg:grid-cols-[1.2fr_auto_1.2fr_1fr_1.3fr]">
+              <AirportField label="From" value={from} onChange={setFrom} className="rounded-2xl border border-edge" />
               <button
                 type="button"
                 aria-label="Swap airports"
-                className="hidden items-center justify-center bg-surface px-2 lg:flex"
+                className="hidden items-center justify-center rounded-2xl border border-edge bg-surface px-3 lg:flex"
                 onClick={() => {
                   setFrom(to);
                   setTo(from);
@@ -165,8 +168,8 @@ export function FlightSearch() {
               >
                 <ArrowLeftRight className="h-4 w-4" />
               </button>
-              <AirportField label="To" value={to} onChange={setTo} className="rounded-lg lg:rounded-none" />
-              <label className="block rounded-lg bg-surface px-4 py-3 lg:rounded-none">
+              <AirportField label="To" value={to} onChange={setTo} className="rounded-2xl border border-edge" />
+              <label className="block rounded-2xl border border-edge bg-surface px-4 py-3">
                 <span className="block text-xs font-semibold text-faint">Depart</span>
                 <input
                   type="date"
@@ -176,7 +179,7 @@ export function FlightSearch() {
                   className="w-full bg-transparent text-base text-text outline-none"
                 />
               </label>
-              <div className="rounded-lg bg-surface px-4 py-3 lg:rounded-l-none">
+              <div className="rounded-2xl border border-edge bg-surface px-4 py-3">
                 <span className="block text-xs font-semibold text-faint">Travellers and cabin</span>
                 <div className="flex gap-2">
                   <select
@@ -209,27 +212,27 @@ export function FlightSearch() {
             <button
               type="submit"
               disabled={!ready}
-              className="flex items-center justify-center gap-2 rounded-lg bg-action px-7 py-4 font-semibold text-white disabled:opacity-50 lg:ml-2"
+              className="btn-primary mt-2 px-8 py-4 text-base lg:ml-3 lg:mt-0"
             >
               <Search className="h-4 w-4" />
               Search
             </button>
           </form>
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
             {chips.map(([a, b, d]) => (
               <button
                 key={`${a.iata}${b.iata}`}
                 type="button"
                 onClick={() => run({ from: a, to: b, date: d, cabin: "ECONOMY" })}
-                className="rounded-full border border-white/30 px-4 py-1.5 text-sm text-white transition-colors hover:bg-white/10"
+                className="rounded-full border border-edge-strong bg-surface px-4 py-2 text-sm text-text transition-colors hover:border-text"
               >
                 {a.city} to {b.city}
               </button>
             ))}
           </div>
           {saved.data?.mode === "saved" ? (
-            <p className="mt-3 text-xs text-white/70">
+            <p className="mt-4 text-center font-code text-xs text-faint">
               Showing saved real results from Google Flights while the app is being built. Live search is off.
             </p>
           ) : null}
