@@ -8,30 +8,44 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
  * than the page and zooms in slightly, the words lift and fade, and the frame
  * tightens and rounds — the page slides over it.
  */
-export function ScrollHero({ background, children }: { background: ReactNode; children: ReactNode }) {
+export function ScrollHero({
+  background,
+  children,
+  below,
+}: {
+  background: ReactNode;
+  children: ReactNode;
+  /** Sits on the hero's bottom edge, half inside (the globe). */
+  below?: ReactNode;
+}) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
 
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "28%"]);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.18]);
-  const textY = useTransform(scrollYProgress, [0, 1], [0, -140]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.55], [1, 0]);
-  const inset = useTransform(scrollYProgress, [0, 1], [0, 28]);
-  const radius = useTransform(scrollYProgress, [0, 0.3, 1], [0, 28, 44]);
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -160]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const inset = useTransform(scrollYProgress, [0, 1], [0, 40]);
+  const radius = useTransform(scrollYProgress, [0, 1], [40, 72]);
+  const belowY = useTransform(scrollYProgress, [0, 1], ["70%", "45%"]);
 
   return (
-    <section ref={ref} className="relative bg-ink">
+    <section ref={ref} className="relative bg-ink px-3 pb-3 pt-[4.75rem] sm:px-6 sm:pb-6">
       <motion.div
-        className="theme-light relative flex min-h-[92svh] items-center overflow-hidden pt-28"
-        style={reduce ? undefined : { marginInline: inset, borderBottomLeftRadius: radius, borderBottomRightRadius: radius }}
+        className="relative flex min-h-[calc(100svh-6rem)] items-center overflow-hidden rounded-[28px] sm:rounded-[40px]"
+        style={reduce ? undefined : { marginInline: inset, borderRadius: radius }}
       >
-        <motion.div className="pointer-events-none absolute inset-0" aria-hidden="true" style={reduce ? undefined : { y: bgY, scale: bgScale }}>
-          {background}
-        </motion.div>
-        <motion.div className="relative z-10 w-full" style={reduce ? undefined : { y: textY, opacity: textOpacity }}>
+        <div className="absolute inset-0">{background}</div>
+        <motion.div className="pointer-events-none relative z-10 w-full pb-[min(32vh,300px)] [&_a]:pointer-events-auto" style={reduce ? undefined : { y: textY, opacity: textOpacity }}>
           {children}
         </motion.div>
+        {below ? (
+          <motion.div
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] mx-auto w-[min(1000px,130vw)]"
+            style={{ y: reduce ? "70%" : belowY }}
+          >
+            {below}
+          </motion.div>
+        ) : null}
       </motion.div>
     </section>
   );
