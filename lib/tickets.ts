@@ -22,8 +22,12 @@ export type DemoTicket = {
   seats: number;
   /** USD per seat, from the saved fare search. */
   pricePerSeat: number;
-  /** What the hold would have paid at the moment of booking. */
+  /** What the hold pays at the fare on the day of booking. */
   holdValueAtBooking: number;
+  /** The fare when it was frozen, per seat. */
+  heldFare?: number;
+  /** The cheapest fare on the day of booking, per seat (prototype sample). */
+  fareAtBooking?: number;
   signature: string;
   bookedAt: number;
   /** Six-character booking reference, for the boarding pass. */

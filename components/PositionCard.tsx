@@ -208,7 +208,9 @@ export function PositionCard({
           route={product.route}
           productId={product.id}
           seats={seats}
-          holdValue={payoutNow ?? 0}
+          heldFare={product.spotAtCreation}
+          strikes={strikes}
+          balances={balances}
           direction={product.direction}
           burner={burner}
           onClose={() => setBooking(false)}
