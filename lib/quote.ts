@@ -1,7 +1,7 @@
 import { PublicKey } from "@solana/web3.js";
 import { CONFIG } from "@/config";
 import { requireAsset } from "@/config/assets";
-import { digital, payoutTableForTokens, type PayoutRow } from "@/lib/pricing";
+import { bookingCurveDrift, digital, payoutTableForTokens, type PayoutRow } from "@/lib/pricing";
 import {
   IMPACT_ALLOWANCE,
   SWAP_FEE_RATE,
@@ -78,6 +78,9 @@ export async function buildQuote(
   if (!Number.isInteger(seats) || seats < 1 || seats > asset.maxSeats) {
     throw new QuoteRejected(`Seats must be a whole number from 1 to ${asset.maxSeats} (got ${seats}).`);
   }
+  if (product.retired) {
+    throw new QuoteRejected(`This hold is no longer sold: ${product.retiredReason ?? "replaced"}.`);
+  }
   if (product.expiryTs <= now) {
     throw new QuoteRejected(`Product ${product.id} expired at ${product.expiryTs}.`);
   }
@@ -106,6 +109,9 @@ export async function buildQuote(
   const step = product.cap / product.rungCount;
   const rungNotional = notional * step;
   const remainingYears = Math.max(product.expiryTs - now, 0) / 86400 / 365;
+  /* Fares climb in the last weeks before departure; price that part of the hold. */
+  const departs = Date.parse(`${asset.fareQuery.departureDate}T00:00:00Z`) / 1000;
+  const drift = bookingCurveDrift((departs - now) / 86400, (departs - product.expiryTs) / 86400);
 
   const rungs: QuoteRung[] = [];
   let paid = 0;
@@ -113,7 +119,7 @@ export async function buildQuote(
   const client = opts.skipChain ? null : readOnlyClient();
 
   for (const r of product.rungs) {
-    const fairDigital = digital(obs.price, r.strike, product.sigma, remainingYears, product.direction);
+    const fairDigital = digital(obs.price, r.strike, product.sigma, remainingYears, product.direction, drift);
     fairPremium += rungNotional * fairDigital;
     const tokensToBuy = rungNotional;
     let curvePrice = fairDigital * (1 + CONFIG.loadBps / 10_000);

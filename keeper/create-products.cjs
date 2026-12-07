@@ -116,20 +116,37 @@ async function createLadder(ctx, asset, tenorDays) {
   const T = days / 365;
   const step = asset.cap / asset.rungCount;
 
+  /* Volatility: the route's own measured 14-day swings when a saved search has
+     a price history, never below the configured floor. */
+  const q = asset.fareQuery;
+  const snapFile = path.join(__dirname, "..", "data", "fare-snapshots", `${q.origin}-${q.destination}-${q.departureDate}-${q.cabin}.json`);
+  const history = fs.existsSync(snapFile)
+    ? ((JSON.parse(fs.readFileSync(snapFile, "utf8")).insights || {}).history || []).map((h) => h.price)
+    : [];
+  const measured = pricing.horizonSigma(history, 14);
+  const sigma = Math.max(asset.sigma, measured || 0);
+  /* Expected rise for any part of the hold inside the last three weeks. */
+  const departs = Date.parse(`${q.departureDate}T00:00:00Z`) / 1000;
+  const drift = pricing.bookingCurveDrift((departs - createdTs) / 86400, (departs - expiryTs) / 86400);
+  log(
+    `  volatility ${(sigma * 100).toFixed(0)}% (${measured ? `measured ${(measured * 100).toFixed(0)}%` : "no history, floor"}), ` +
+      `expected rise over the hold ${(Math.expm1(drift) * 100).toFixed(1)}%`,
+  );
+
   log(
     `${asset.id}: fare ${S} ${asset.priceCurrency}, expires ` +
       `${new Date(expiryTs * 1000).toISOString()} (${days.toFixed(2)}d), ` +
       `${asset.rungCount} rungs, cap ${(asset.cap * 100).toFixed(1)}%`,
   );
 
-  const plaus = pricing.capPlausibility(asset.cap, asset.sigma, days);
+  const plaus = pricing.capPlausibility(asset.cap, sigma, days);
   if (plaus.verdict !== "sane") {
     log(
       `  ! cap ${(asset.cap * 100).toFixed(2)}% is ${plaus.sigmas.toFixed(1)} sigma out over ` +
         `${days.toFixed(1)}d: ` +
         (plaus.verdict === "unreachable"
           ? `this lock would almost never pay. Suggested cap ` +
-            `${(pricing.suggestCap(asset.sigma, days) * 100).toFixed(2)}%.`
+            `${(pricing.suggestCap(sigma, days) * 100).toFixed(2)}%.`
           : `this lock would pay in full almost every time.`),
     );
   }
@@ -141,7 +158,7 @@ async function createLadder(ctx, asset, tenorDays) {
   let totalSeed = 0;
   for (let i = 0; i < asset.rungCount; i++) {
     const K = pricing.strikeFor(S, step, i, asset.direction);
-    const fair = pricing.digital(S, K, asset.sigma, T, asset.direction);
+    const fair = pricing.digital(S, K, sigma, T, asset.direction, drift);
     const seedBps = pricing.seedPriceBps(fair, CONFIG.loadBps);
     const depositUsdc = seedForRung(fair, coverPerRung);
     totalSeed += depositUsdc;
@@ -206,7 +223,7 @@ async function createLadder(ctx, asset, tenorDays) {
     expiryTs,
     spotAtCreation: S,
     spotObservation: obs,
-    sigma: asset.sigma,
+    sigma,
     cap: asset.cap,
     rungCount: asset.rungCount,
     rungs,
@@ -245,7 +262,12 @@ async function main() {
 
   for (const asset of assets) {
     for (const tenorDays of asset.tenorsDays) {
-      products.push(await createLadder(ctx, asset, tenorDays));
+      const product = await createLadder(ctx, asset, tenorDays);
+      /* Same route and expiry as an earlier hold: keep ids unique. */
+      let id = product.id;
+      for (let n = 2; products.some((p) => p.id === id); n++) id = `${product.id}-v${n}`;
+      product.id = id;
+      products.push(product);
     }
   }
 
