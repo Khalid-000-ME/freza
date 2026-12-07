@@ -74,7 +74,7 @@ export function LockFlow({ product, terms }: { product: FlowProduct; terms: Flow
               <span
                 className={[
                   "flex h-4 w-4 items-center justify-center rounded-sm border text-[0.625rem]",
-                  i === step ? "border-freza text-freza" : i < step ? "border-edge-strong" : "border-edge",
+                  i === step ? "border-freza text-text" : i < step ? "border-edge-strong" : "border-edge",
                 ].join(" ")}
               >
                 {i < step ? <Check className="h-2.5 w-2.5" /> : i + 1}
@@ -89,7 +89,7 @@ export function LockFlow({ product, terms }: { product: FlowProduct; terms: Flow
       {step === 0 ? (
         <div className="card">
           <p className="label">Today&apos;s fare</p>
-          <p className="mt-1 font-mono text-3xl text-freza">{usd(product.fare)}</p>
+          <p className="mt-1 font-mono text-3xl text-text">{usd(product.fare)}</p>
           <p className="mt-1 text-xs text-dim">per seat, {product.label}</p>
 
           <p className="label mt-6">Seats</p>
@@ -126,7 +126,7 @@ export function LockFlow({ product, terms }: { product: FlowProduct; terms: Flow
                     onClick={() => setTermId(t.id)}
                     className={[
                       "rounded border px-3 py-2 text-sm transition-colors",
-                      termId === t.id ? "border-freza text-freza" : "border-edge text-dim hover:text-text",
+                      termId === t.id ? "border-freza text-text" : "border-edge text-dim hover:text-text",
                     ].join(" ")}
                   >
                     {Math.round(t.tenorDays)} days

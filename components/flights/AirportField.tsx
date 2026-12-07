@@ -48,7 +48,7 @@ export function AirportField({
 
   return (
     <div className={`relative bg-surface px-4 py-3 ${className}`}>
-      <label htmlFor={id} className="block text-xs font-semibold text-faint">
+      <label htmlFor={id} className="block text-xs font-medium text-faint">
         {label}
       </label>
       <input

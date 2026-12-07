@@ -9,7 +9,7 @@ export function QuoteBreakdown({ quote }: { quote: Quote }) {
 
   return (
     <div className="card">
-      <h3 className="font-semibold">The ladder you are buying</h3>
+      <h3 className="font-medium">The ladder you are buying</h3>
       <p className="mt-1 text-xs text-dim">
         One pm-AMM binary market per step. You pay what the pool quotes right now, not the
         model&apos;s fair value — the difference is our margin plus the pool&apos;s 2% fee.
@@ -37,11 +37,11 @@ export function QuoteBreakdown({ quote }: { quote: Quote }) {
             ))}
           </tbody>
           <tfoot>
-            <tr className="border-t border-edge font-semibold">
+            <tr className="border-t border-edge font-medium">
               <td colSpan={2}>Premium</td>
               <td className="text-dim">{usd(quote.fairPremium, 2)}</td>
               <td />
-              <td className="text-freza">{usd(quote.quotedPremium, 2)}</td>
+              <td className="text-text">{usd(quote.quotedPremium, 2)}</td>
             </tr>
           </tfoot>
         </table>

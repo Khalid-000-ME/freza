@@ -24,7 +24,7 @@ export function PayoutDisclosure({
 
   return (
     <div className="card">
-      <h3 className="font-semibold">What this pays, exactly</h3>
+      <h3 className="font-medium">What this pays, exactly</h3>
       <p className="mt-1 text-xs text-dim">
         Cover comes in steps of {Math.abs(stepPct * 100).toFixed(0)}% of the fare. You are paid one
         step at a time as the {moveWord}, and nothing beyond {Math.abs(capPct * 100).toFixed(0)}% is
@@ -54,7 +54,7 @@ export function PayoutDisclosure({
                   ) : null}
                 </td>
                 <td>{r.rungsPaid}</td>
-                <td className="text-freza">{usd(r.payout)}</td>
+                <td className="text-text">{usd(r.payout)}</td>
                 <td>{usd(r.trueLoss)}</td>
                 <td className={r.gap < -1e-9 ? "text-warn" : "text-dim"}>
                   {usd(r.gap)}

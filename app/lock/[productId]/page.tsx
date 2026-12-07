@@ -84,7 +84,7 @@ export default async function LockPage({
 
       {/* The markets behind this lock, each verifiable on the explorer. */}
       <section className="card mt-10 p-6 sm:p-8">
-        <h2 className="font-display text-lg font-semibold">The markets behind this hold</h2>
+        <h2 className="font-display text-lg font-medium">The markets behind this hold</h2>
         <p className="mt-1 text-sm text-dim">Five pm-AMM markets, each one checkable on the explorer.</p>
         <div className="mt-4 overflow-x-auto">
           <table className="num w-full text-left text-sm [&_td]:py-2.5 [&_th]:pb-2">

@@ -38,7 +38,7 @@ export function Hash({
         href={href}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center gap-1 font-code text-xs text-dim transition-colors hover:text-freza"
+        className="inline-flex items-center gap-1 font-code text-xs text-dim transition-colors hover:text-text"
       >
         {truncate(value, kind === "tx" ? 6 : 4, 4)}
         <ExternalLink className="h-3 w-3" />

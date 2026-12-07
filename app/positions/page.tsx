@@ -63,8 +63,8 @@ export default function PositionsPage() {
   return (
     <main className="shell space-y-5 pt-28">
       <div className="pb-2">
-        <p className="label text-freza">Your wallet</p>
-        <h1 className="mt-2 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-tight">My holds</h1>
+        <p className="label text-text">Your wallet</p>
+        <h1 className="mt-2 font-display text-[clamp(2rem,4vw,3rem)] font-medium leading-tight">My holds</h1>
         <p className="mt-2 max-w-[60ch] text-dim">
           Read straight from the tokens in your wallet. We keep no record of you, so back up your key.
         </p>
@@ -92,7 +92,7 @@ export default function PositionsPage() {
               <span key={i} className="w-4 rounded-t-md bg-freza" style={{ height: `${i * 20}%`, opacity: 0.25 + i * 0.12 }} />
             ))}
           </div>
-          <p className="mt-6 font-display text-xl font-semibold">Nothing frozen yet</p>
+          <p className="mt-6 font-display text-xl font-medium">Nothing frozen yet</p>
           <p className="mt-1 max-w-[40ch] text-sm text-dim">
             Find a flight, freeze its fare for two weeks, and it shows up here with what it would pay right now.
           </p>

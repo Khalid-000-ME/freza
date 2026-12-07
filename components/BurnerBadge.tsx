@@ -34,11 +34,11 @@ export function BurnerBadge({ burner }: { burner: ReturnType<typeof useBurnerWal
         </div>
         <div>
           <p className="label">mUSDC</p>
-          <p className="text-sm font-semibold tabular-nums">{balances ? balances.usdc.toFixed(2) : "—"}</p>
+          <p className="text-sm font-medium tabular-nums">{balances ? balances.usdc.toFixed(2) : "—"}</p>
         </div>
         <div>
           <p className="label">SOL</p>
-          <p className="text-sm font-semibold tabular-nums">{balances ? balances.sol.toFixed(4) : "—"}</p>
+          <p className="text-sm font-medium tabular-nums">{balances ? balances.sol.toFixed(4) : "—"}</p>
         </div>
         <span className={`chip ${backedUp ? "text-up" : "text-warn"}`}>
           {backedUp ? <ShieldCheck className="h-3.5 w-3.5" /> : <ShieldAlert className="h-3.5 w-3.5" />}

@@ -54,11 +54,11 @@ export default async function LockIndex() {
           return (
             <section key={side.protects} className="rounded-[28px] bg-surface-2 p-3 sm:p-4">
               <div className="flex items-center gap-3 px-3 pb-4 pt-2">
-                <span className="icon-btn bg-surface text-freza">
+                <span className="icon-btn bg-surface text-text">
                   <Icon className="h-4 w-4" />
                 </span>
                 <div>
-                  <h2 className="font-display text-lg font-semibold">{side.title}</h2>
+                  <h2 className="font-display text-lg font-medium">{side.title}</h2>
                   <p className="text-sm text-dim">{side.lead}</p>
                 </div>
               </div>
@@ -68,7 +68,7 @@ export default async function LockIndex() {
                   const body = (
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                       <div className="min-w-0 flex-1 basis-48">
-                        <p className="flex items-center gap-2 font-display text-lg font-semibold">
+                        <p className="flex items-center gap-2 font-display text-lg font-medium">
                           {parts[0]} <span className="text-faint">→</span> {parts[1]}
                         </p>
                         <p className="text-xs text-dim">
@@ -85,7 +85,7 @@ export default async function LockIndex() {
                       ) : (
                         <span className="chip text-faint">Opening soon</span>
                       )}
-                      {target ? <ArrowUpRight className="ml-auto h-5 w-5 shrink-0 text-faint transition-colors group-hover:text-freza" /> : null}
+                      {target ? <ArrowUpRight className="ml-auto h-5 w-5 shrink-0 text-faint transition-colors group-hover:text-text" /> : null}
                     </div>
                   );
                   return (

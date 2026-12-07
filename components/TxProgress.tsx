@@ -23,7 +23,7 @@ export function TxProgress({ steps }: { steps: TxStep[] }) {
             ) : s.status === "failed" ? (
               <X className="h-3.5 w-3.5 text-down" />
             ) : s.status === "sending" ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-freza" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-text" />
             ) : (
               <Circle className="h-3.5 w-3.5 text-faint" />
             )}

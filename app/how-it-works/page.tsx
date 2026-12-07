@@ -34,7 +34,7 @@ function Ladder() {
         ))}
       </tbody>
       <tfoot>
-        <tr className="border-t border-edge font-semibold">
+        <tr className="border-t border-edge font-medium">
           <td colSpan={3}>Fair price of the hold</td>
           <td className="font-mono">${l.fairPremium.toFixed(4)}</td>
         </tr>
@@ -84,8 +84,8 @@ export default function HowItWorks() {
       </section>
 
       <section className="card scroll-mt-28 p-7 sm:p-9" id="two-sides">
-        <p className="label text-freza">01</p>
-        <h2 className="mt-1 font-display text-2xl font-semibold">Two sides of every route</h2>
+        <p className="label text-text">01</p>
+        <h2 className="mt-1 text-[clamp(1.6rem,2.6vw,2.1rem)] font-medium">Two sides of every route</h2>
         <p className="mt-2 text-dim">
           Someone who hasn&apos;t booked fears the fare rising; someone who has booked fears it falling
           after they paid. Freza sells both: a fare freeze pays as the fare climbs, drop protection
@@ -96,8 +96,8 @@ export default function HowItWorks() {
       </section>
 
       <section className="card scroll-mt-28 p-7 sm:p-9" id="chain">
-        <p className="label text-freza">02</p>
-        <h2 className="mt-1 font-display text-2xl font-semibold">Why this needs a curve</h2>
+        <p className="label text-text">02</p>
+        <h2 className="mt-1 text-[clamp(1.6rem,2.6vw,2.1rem)] font-medium">Why this needs a curve</h2>
         <p className="mt-2 text-dim">
           An options market can only sell protection on something people already trade. Nobody
           trades the Delhi–Dubai economy fare for 14 January, and nobody ever will. A pm-AMM curve
@@ -107,8 +107,8 @@ export default function HowItWorks() {
       </section>
 
       <section className="card scroll-mt-28 p-7 sm:p-9" id="ladder">
-        <p className="label text-freza">03</p>
-        <h2 className="mt-1 font-display text-2xl font-semibold">The ladder</h2>
+        <p className="label text-text">03</p>
+        <h2 className="mt-1 text-[clamp(1.6rem,2.6vw,2.1rem)] font-medium">The ladder</h2>
         <p className="mt-2 text-dim">
           The protection covers a rise of up to 25%, split into five steps of 5%. Each step is its
           own market that pays if the fare finishes above that step&apos;s level. The levels sit at
@@ -125,8 +125,8 @@ export default function HowItWorks() {
       </section>
 
       <section className="card scroll-mt-28 p-7 sm:p-9" id="moves">
-        <p className="label text-freza">04</p>
-        <h2 className="mt-1 font-display text-2xl font-semibold">How fares actually move</h2>
+        <p className="label text-text">04</p>
+        <h2 className="mt-1 text-[clamp(1.6rem,2.6vw,2.1rem)] font-medium">How fares actually move</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-dim">
           <li>
             From about three months to three weeks before departure, fares jump both ways — often
@@ -145,8 +145,8 @@ export default function HowItWorks() {
       </section>
 
       <section className="card scroll-mt-28 p-7 sm:p-9" id="pays">
-        <p className="label text-freza">05</p>
-        <h2 className="mt-1 font-display text-2xl font-semibold">What a hold pays, exactly</h2>
+        <p className="label text-text">05</p>
+        <h2 className="mt-1 text-[clamp(1.6rem,2.6vw,2.1rem)] font-medium">What a hold pays, exactly</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-dim">
           <li>It pays in steps of 5%, so between steps it can under-pay by up to one step.</li>
           <li>It stops at 25%. A rise beyond that is not covered.</li>
@@ -159,8 +159,8 @@ export default function HowItWorks() {
       </section>
 
       <section className="card scroll-mt-28 p-7 sm:p-9" id="settlement">
-        <p className="label text-freza">06</p>
-        <h2 className="mt-1 font-display text-2xl font-semibold">Where the fare comes from</h2>
+        <p className="label text-text">06</p>
+        <h2 className="mt-1 text-[clamp(1.6rem,2.6vw,2.1rem)] font-medium">Where the fare comes from</h2>
         <p className="mt-2 text-dim">
           No oracle publishes the price of one route on one date. So Freza reads it: the operator
           runs a fixed, published query — origin, destination, date, cabin, one passenger,
@@ -185,7 +185,7 @@ export default function HowItWorks() {
         </p>
         <p className="mt-2 text-xs">
           <a
-            className="text-freza underline"
+            className="text-text underline"
             href="/api/resolution-log"
             target="_blank"
             rel="noreferrer"
@@ -196,8 +196,8 @@ export default function HowItWorks() {
       </section>
 
       <section className="card scroll-mt-28 p-7 sm:p-9" id="others">
-        <p className="label text-freza">07</p>
-        <h2 className="mt-1 font-display text-2xl font-semibold">Who else does this</h2>
+        <p className="label text-text">07</p>
+        <h2 className="mt-1 text-[clamp(1.6rem,2.6vw,2.1rem)] font-medium">Who else does this</h2>
         <ul className="mt-2 space-y-2 text-dim">
           <li>
             <strong>Hopper Price Freeze</strong> holds a fare for a deposit and covers a rise. It

@@ -43,7 +43,7 @@ export function PriceTicker({ assetId }: { assetId: string }) {
 
   return (
     <span className="flex flex-wrap items-center gap-2 text-sm">
-      <span className="font-semibold">{price(data.price ?? 0, data.currency)}</span>
+      <span className="font-medium">{price(data.price ?? 0, data.currency)}</span>
       {data.sourceKind ? <SourceBadge kind={data.sourceKind} /> : null}
       {data.usable === false ? (
         <span className="text-warn text-xs">unusable: {data.rejectedReason}</span>

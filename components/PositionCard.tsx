@@ -145,14 +145,14 @@ export function PositionCard({
     return (
       <div className="card space-y-2">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-semibold">{product.label}</h3>
+          <h3 className="font-medium">{product.label}</h3>
           <span className="chip">{product.status === "refunded" ? "Refunded" : "Refunding"}</span>
         </div>
         <p className="text-sm text-dim">
           No fare reading was recorded at settlement, so nobody can say which way the fare went. Instead of guessing, every
           holder gets their fee back.
         </p>
-        <p className="stat text-2xl text-freza">{myRefund > 0 ? `${usd(myRefund)} returned` : "Refund on its way"}</p>
+        <p className="stat text-2xl text-text">{myRefund > 0 ? `${usd(myRefund)} returned` : "Refund on its way"}</p>
       </div>
     );
   }
@@ -161,7 +161,7 @@ export function PositionCard({
     <div className="card space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="font-semibold">{product.label}</h3>
+          <h3 className="font-medium">{product.label}</h3>
           <p className="text-xs text-dim">
             {product.direction === "down" ? "Drop protection on" : "Fare held at"} {usd(product.spotAtCreation)} ×{" "}
             {seats} seat{seats > 1 ? "s" : ""}
@@ -191,7 +191,7 @@ export function PositionCard({
         </div>
         <div className="rounded-2xl bg-surface-2 p-3">
           <p className="label">{resolved ? "Payout" : "If it settled now"}</p>
-          <p className="stat mt-1 text-2xl text-freza">
+          <p className="stat mt-1 text-2xl text-text">
             {payoutNow !== null && payoutNow !== undefined ? usd(payoutNow) : "—"}
           </p>
         </div>

@@ -30,7 +30,7 @@ function Tile({ label, value, hint, big = false }: { label: string; value: strin
   return (
     <div className={big ? "card p-7" : "rounded-[20px] bg-surface-2 p-5"}>
       <p className="label">{label}</p>
-      <p className={`stat mt-2 ${big ? "text-5xl text-freza" : "text-3xl"}`}>{value}</p>
+      <p className={`stat mt-2 ${big ? "text-5xl text-text" : "text-3xl"}`}>{value}</p>
       {hint ? <p className="mt-2 text-xs text-dim">{hint}</p> : null}
     </div>
   );
@@ -76,7 +76,7 @@ export default function StatsPage() {
           ) : null}
 
           <section className="card text-sm">
-            <h2 className="font-display text-lg font-semibold">Who holds cover right now</h2>
+            <h2 className="font-display text-lg font-medium">Who holds cover right now</h2>
             {outsideHolders.length === 0 && teamHolders.length === 0 ? (
               <p className="mt-2 text-dim">Nobody yet.</p>
             ) : (
