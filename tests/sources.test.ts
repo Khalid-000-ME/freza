@@ -231,3 +231,17 @@ describe("market names (1..64 BYTES on chain)", () => {
     expect(utf8Length(marketName("fare-del-dxb-eco", 14, 9800.123456))).toBeLessThanOrEqual(64);
   });
 });
+
+describe("both sides of a route", () => {
+  it("gives every rise route a drop twin that reads the same fare readings", async () => {
+    const { ASSETS, feedOf } = await import("@/config/assets");
+    const rises = ASSETS.filter((a) => a.protects === "rise");
+    expect(rises.length).toBeGreaterThan(0);
+    for (const r of rises) {
+      const d = ASSETS.find((a) => a.id === `${r.id}-drop`)!;
+      expect(d.direction).toBe("down");
+      expect(feedOf(d)).toBe(feedOf(r));
+      expect(d.fareQuery).toEqual(r.fareQuery);
+    }
+  });
+});

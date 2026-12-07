@@ -4,6 +4,7 @@ export {
   ENABLED_ASSETS,
   getAsset,
   requireAsset,
+  feedOf,
   FARE_EXPIRY_UTC_HOUR,
   fareExpiryTs,
 } from "./assets.cjs";

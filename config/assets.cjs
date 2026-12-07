@@ -99,6 +99,39 @@ const ASSETS = [
   },
 ];
 
+/**
+ * Drop protection: the other side of every route.
+ *
+ * Someone who has NOT booked fears the fare rising, and buys rise protection.
+ * Someone who HAS booked fears it falling after they paid, and buys drop
+ * protection, which pays as the fare falls below the fare they locked. Selling
+ * both on one route means travellers mostly pay each other: whichever way the
+ * fare moves, the other side's fees help fund the winners, and Freza is no
+ * longer a one-way bet against rising fares.
+ *
+ * Built from the rise row so the two can never disagree about the route. Both
+ * read the same signed fare readings (`feed`), so they settle on one number.
+ */
+for (const rise of ASSETS.slice()) {
+  if (rise.class !== "fare" || rise.direction !== "up") continue;
+  rise.feed = rise.id;
+  rise.protects = "rise";
+  ASSETS.push({
+    ...rise,
+    id: `${rise.id}-drop`,
+    label: rise.label,
+    blurb: "Already booked? Get paid if the fare drops.",
+    direction: "down",
+    protects: "drop",
+    feed: rise.id,
+  });
+}
+
+/** The folder of signed fare readings this asset settles from. */
+function feedOf(asset) {
+  return asset.feed || asset.id;
+}
+
 const ENABLED_ASSETS = ASSETS.filter((a) => a.enabled);
 
 function getAsset(id) {
@@ -125,6 +158,7 @@ function fareExpiryTs(fromTs, tenorDays) {
 }
 
 module.exports = {
+  feedOf,
   ASSETS,
   ENABLED_ASSETS,
   getAsset,

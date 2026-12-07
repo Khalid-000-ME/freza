@@ -33,11 +33,16 @@ export type AssetConfig = {
   };
   enabled: boolean;
   note?: string;
+  /** "rise": for travellers who have not booked. "drop": for those who have. */
+  protects: "rise" | "drop";
+  /** Folder of signed fare readings it settles from; shared by both sides of a route. */
+  feed: string;
 };
 
 export const ASSETS: AssetConfig[];
 export const ENABLED_ASSETS: AssetConfig[];
 export function getAsset(id: string): AssetConfig | undefined;
 export function requireAsset(id: string): AssetConfig;
+export function feedOf(asset: AssetConfig): string;
 export const FARE_EXPIRY_UTC_HOUR: number;
 export function fareExpiryTs(fromTs: number, tenorDays: number): number;
