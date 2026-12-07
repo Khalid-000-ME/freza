@@ -37,14 +37,33 @@ describe("hold estimate", () => {
   const now = Date.parse("2026-12-07T00:00:00Z") / 1000;
 
   it("matches the published 14-day figure", () => {
-    const e = holdEstimate(96, "2027-01-14", 0.35, now)!;
+    const e = holdEstimate(96, "2027-01-14", 0.35, [], now)!;
     expect(e.days).toBe(14);
     expect(e.feePct).toBeCloseTo(0.0341, 4);
     expect(e.breakEvenFare).toBeCloseTo(98.4, 6);
   });
 
   it("shortens for a near departure and refuses an imminent one", () => {
-    expect(holdEstimate(96, "2026-12-12", 0.35, now)!.days).toBe(4);
-    expect(holdEstimate(96, "2026-12-08", 0.35, now)).toBeNull();
+    expect(holdEstimate(96, "2026-12-12", 0.35, [], now)!.days).toBe(4);
+    expect(holdEstimate(96, "2026-12-08", 0.35, [], now)).toBeNull();
+  });
+});
+
+describe("hold estimate inputs", () => {
+  const now = Date.parse("2026-12-07T00:00:00Z") / 1000;
+
+  it("uses the route's measured swings when they exceed the floor", () => {
+    const wild = Array.from({ length: 60 }, (_, i) => 100 * Math.exp(0.25 * Math.sin(i / 3)));
+    const e = holdEstimate(96, "2027-01-14", 0.35, wild, now)!;
+    expect(e.sigmaSource).toBe("measured");
+    expect(e.sigma).toBeGreaterThan(0.35);
+  });
+
+  it("prices in the late climb and refuses holds too close to departure", () => {
+    const far = holdEstimate(96, "2027-01-14", 0.75, [], now)!;
+    const near = holdEstimate(96, "2026-12-16", 0.75, [], now)!;
+    expect(far.expectedRise).toBe(0);
+    expect(near.expectedRise).toBeGreaterThan(0.3);
+    expect(near.tooSteep).toBe(true);
   });
 });

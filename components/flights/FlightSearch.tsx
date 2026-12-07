@@ -426,6 +426,7 @@ export function FlightSearch() {
                 cheapest={cheapest}
                 selected={selected}
                 sigma={data.sigma}
+                history={(data.insights?.history ?? []).map((h) => h.price)}
                 hold={data.hold}
               />
             </div>

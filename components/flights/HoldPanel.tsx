@@ -24,10 +24,11 @@ export function HoldPanel(p: {
   cheapest: number;
   selected: FlightOffer | null;
   sigma: number;
+  history: number[];
   hold: OpenHold;
 }) {
   const fare = p.hold?.fare ?? p.cheapest;
-  const e = holdEstimate(fare, p.date, p.sigma);
+  const e = holdEstimate(fare, p.date, p.sigma, p.history);
   if (!e) {
     return <div className="card text-sm text-dim">This flight leaves too soon to freeze the fare.</div>;
   }
@@ -71,11 +72,22 @@ export function HoldPanel(p: {
           ))}
         </dl>
         <p className="mt-3 text-xs text-faint">
-          If the fare stays flat or falls, you lose the fee and nothing else. The chance is an
-          estimate from an assumed {pct(p.sigma, 0)} yearly fare volatility, not a forecast.
+          If the fare stays flat or falls, you lose the fee and nothing else.{" "}
+          {e.sigmaSource === "measured"
+            ? `Priced on this route's own swings: ${pct(e.sigma, 0)} a year, measured from its recent fares.`
+            : `Priced on a ${pct(e.sigma, 0)} yearly swing, the floor measured across real routes.`}{" "}
+          {e.expectedRise > 0.001
+            ? `This hold runs into the last three weeks before departure, when fares usually climb, so it prices in an expected ${pct(e.expectedRise, 0)} rise.`
+            : "It ends more than three weeks before departure, while fares are usually flat."}{" "}
+          The chance is an estimate, not a forecast.
         </p>
 
-        {p.hold ? (
+        {e.tooSteep ? (
+          <p className="mt-4 rounded-xl bg-surface-2 p-3 text-sm text-dim">
+            Too close to departure to freeze: fares climb fast in the last weeks, and the fee would
+            be {pct(e.feePct, 0)} of the fare.
+          </p>
+        ) : p.hold ? (
           <Link href={`/lock/${p.hold.productId}`} className="btn-accent mt-4 w-full">
             Freeze {usd(fare, 0)} for {e.days} days
             <ArrowRight className="h-4 w-4" />

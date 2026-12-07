@@ -6,7 +6,7 @@ import { z } from "zod";
 import { ASSETS } from "@/config/assets";
 import { airport } from "@/lib/flights/airports";
 import { FlightSearchError, searchFlights, type FlightResults } from "@/lib/flights/serpapi.cjs";
-import { loadProducts, productStatusNow } from "@/lib/products";
+import { loadProducts, onSale } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 
@@ -126,7 +126,7 @@ export async function GET(req: Request) {
   );
   const now = Math.floor(Date.now() / 1000);
   const open = asset
-    ? (await loadProducts()).find((p) => p.assetId === asset.id && productStatusNow(p, now) === "open")
+    ? (await loadProducts()).find((p) => p.assetId === asset.id && onSale(p, now))
     : undefined;
 
   const { raw: _raw, ...body } = results;
@@ -134,8 +134,8 @@ export async function GET(req: Request) {
     ...body,
     mode: MODE,
     query: q,
-    /** Volatility used for the indicative fee. An assumption, not a measurement. */
-    sigma: asset?.sigma ?? 0.35,
+    /** Volatility floor; the browser raises it to the route's measured value. */
+    sigma: asset?.sigma ?? 0.75,
     hold: open
       ? {
           productId: open.id,

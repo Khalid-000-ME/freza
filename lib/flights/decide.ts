@@ -1,24 +1,51 @@
-import { buildLadder, digital } from "@/lib/pricing";
+import { CONFIG } from "@/config/public-pricing";
+import { bookingCurveDrift, buildLadder, digital, horizonSigma } from "@/lib/pricing";
 
-/** The terms a fare hold would have for this fare. Pure: the real pricing engine. */
-export function holdEstimate(fare: number, departDate: string, sigma: number, nowSecs = Date.now() / 1000) {
+/**
+ * The terms a fare hold would have for this fare. Pure: the real pricing engine.
+ *
+ * Two inputs come from evidence rather than guesswork:
+ *  - volatility, measured from this route's own 14-day fare moves when a price
+ *    history exists, never below the configured floor;
+ *  - expected rise, from the booking curve, for any part of the hold that falls
+ *    in the last three weeks before departure.
+ */
+export function holdEstimate(
+  fare: number,
+  departDate: string,
+  sigmaFloor: number,
+  history: number[] = [],
+  nowSecs = Date.now() / 1000,
+) {
   const departs = Date.parse(`${departDate}T00:00:00Z`) / 1000;
-  /* A hold runs 14 days, and must end before the flight leaves. */
-  const days = Math.min(14, Math.floor((departs - nowSecs) / 86400) - 1);
+  const daysOut = Math.floor((departs - nowSecs) / 86400);
+  /* A hold runs 14 days and must end before the flight leaves. */
+  const days = Math.min(14, daysOut - 1);
   if (!(days >= 1) || !(fare > 0)) return null;
 
+  const measured = horizonSigma(history, 14);
+  const sigma = Math.max(sigmaFloor, measured ?? 0);
+  const drift = bookingCurveDrift(daysOut, daysOut - days);
+
   const cap = 0.25;
-  const l = buildLadder({ spot: fare, sigma, days, notional: fare, cap, rungCount: 5, direction: "up" });
-  /* The first step at which the payout covers the fee. */
+  const l = buildLadder({ spot: fare, sigma, days, notional: fare, cap, rungCount: 5, direction: "up", drift });
   const needed = Math.min(l.rungs.length, Math.max(1, Math.ceil(l.quotedPremium / l.rungNotional)));
   const strike = l.rungs[needed - 1].strike;
   return {
     days,
+    daysOut,
     fee: l.quotedPremium,
     feePct: l.pctOfNotional,
     capFare: fare * (1 + cap),
     maxPayout: fare * cap,
     breakEvenFare: strike,
-    breakEvenChance: digital(fare, strike, sigma, days / 365, "up"),
+    breakEvenChance: digital(fare, strike, sigma, days / 365, "up", drift),
+    sigma,
+    sigmaSource: measured !== null && measured >= sigmaFloor ? ("measured" as const) : ("floor" as const),
+    measuredSigma: measured,
+    /** Expected rise over the hold from the booking curve, as a fraction. */
+    expectedRise: Math.expm1(drift),
+    /** Too expensive to sell: past the premium cap the app refuses holds. */
+    tooSteep: l.pctOfNotional > CONFIG.maxPremiumPct,
   };
 }
