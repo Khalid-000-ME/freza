@@ -27,3 +27,4 @@ docs/DEMO.md
 # probe artefacts and unrelated local files
 data/.cu-probe-markets.json
 *.pdf
+data/settle.log
