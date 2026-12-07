@@ -9,6 +9,7 @@ import type { Quote } from "@/lib/quote";
 import { useBurnerWallet } from "@/lib/useBurnerWallet";
 import { BurnerBadge } from "./BurnerBadge";
 import { TxProgress, type TxStep } from "./TxProgress";
+import { WalletBackup } from "./WalletBackup";
 
 /**
  * Buy: one swap per rung. A pm-AMM swap costs 567k-733k compute units, so one
@@ -112,15 +113,18 @@ export function BuyPanel({ quote, onDone }: { quote: Quote; onDone?: () => void 
 
   return (
     <div className="mt-3 space-y-3">
+      {!burner.backedUp && burner.publicKey ? <WalletBackup burner={burner} /> : null}
       <button
         type="button"
         className="btn-primary w-full text-lg"
-        disabled={busy || burner.status !== "ready" || insufficient}
+        disabled={busy || burner.status !== "ready" || insufficient || !burner.backedUp}
         onClick={buy}
       >
         {busy
           ? quote.direction === "down" ? "Protecting…" : "Freezing…"
-          : insufficient
+          : !burner.backedUp
+            ? "Save your wallet key to continue"
+            : insufficient
             ? `Need ${usd(quote.quotedPremium)} mUSDC`
             : `${quote.direction === "down" ? "Protect" : "Freeze"} for ${usd(quote.quotedPremium)}`}
       </button>
