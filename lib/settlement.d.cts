@@ -16,4 +16,10 @@ export declare function settlementAction(
   nowSecs: number,
   opts?: { windowSecs?: number; refundAfterSecs?: number },
 ): Action;
+export declare function sourceOf(reading: Reading): string;
+export declare function settlementReading(
+  product: { expiryTs: number },
+  readings: Reading[],
+  windowSecs?: number,
+): (Reading & { sources: Array<{ source: string; price: number; publishTime: number }>; spread: number }) | null;
 export declare function netPaid(deltas: number[]): number;

@@ -55,3 +55,39 @@ describe("netPaid", () => {
     expect(netPaid([-1, 4])).toBe(0);
   });
 });
+
+import { settlementReading, sourceOf } from "@/lib/settlement.cjs";
+
+const manual = (site: string, price: number, dt = 0) => ({
+  publishTime: T + dt,
+  price,
+  raw: JSON.stringify({ mode: "manual-operator-attestation", site, price }),
+});
+const google = (price: number, dt = 0) => ({ publishTime: T + dt, price, raw: JSON.stringify({ search_metadata: {}, price }) });
+
+describe("settlementReading", () => {
+  it("names a source from the signed evidence, not a label", () => {
+    expect(sourceOf({ ...google(1), source: "made-up" } as never)).toBe("google-flights");
+    expect(sourceOf(manual("Skyscanner", 1))).toBe("manual:skyscanner");
+  });
+  it("with one source, is that source's reading closest to 12:00", () => {
+    const r = settlementReading(p(), [google(240, -1800), google(250, 60)])!;
+    expect(r.price).toBe(250);
+    expect(r.sources).toHaveLength(1);
+  });
+  it("takes the median across sources, so one wild source cannot move it", () => {
+    const r = settlementReading(p(), [google(230), manual("skyscanner", 236), manual("kayak", 999)])!;
+    expect(r.price).toBe(236);
+    expect(r.sources.map((s) => s.source).sort()).toEqual(["google-flights", "manual:kayak", "manual:skyscanner"]);
+  });
+  it("averages the middle two when sources are even", () => {
+    expect(settlementReading(p(), [google(230), manual("kayak", 240)])!.price).toBe(235);
+  });
+  it("counts two readings from one source once", () => {
+    const r = settlementReading(p(), [google(230, -60), google(500, 3000), manual("kayak", 240)])!;
+    expect(r.price).toBe(235);
+  });
+  it("reports how far sources disagree", () => {
+    expect(settlementReading(p(), [google(200), manual("kayak", 220)])!.spread).toBeCloseTo(20 / 210, 6);
+  });
+});
