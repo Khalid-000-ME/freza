@@ -15,6 +15,7 @@ export type FlowTerm = { id: string; tenorDays: number; expiryTs: number };
 
 export type FlowProduct = {
   id: string;
+  direction: "up" | "down";
   assetId: string;
   label: string;
   priceCurrency: string;
@@ -153,7 +154,7 @@ export function LockFlow({ product, terms }: { product: FlowProduct; terms: Flow
           <div className="card">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="label">Hold</p>
+                <p className="label">{product.direction === "down" ? "Drop protection" : "Hold"}</p>
                 <p className="mt-1 font-display text-lg font-medium">
                   {usd(q?.fare ?? product.fare)} × {seats} seat{seats > 1 ? "s" : ""}
                 </p>
@@ -173,8 +174,11 @@ export function LockFlow({ product, terms }: { product: FlowProduct; terms: Flow
               ) : q ? (
                 <>
                   <p className="text-sm text-dim">
-                    If the fare rises, you are paid the difference, in steps, up to{" "}
-                    {pct(q.capPct, 0)} above today&apos;s fare. Fee {pct(q.pctOfNotional)}.
+                    {product.direction === "down"
+                      ? "If the fare falls after you booked, you are paid the drop, in steps, down to "
+                      : "If the fare rises, you are paid the difference, in steps, up to "}
+                    {pct(q.capPct, 0)} {product.direction === "down" ? "below" : "above"} the fare
+                    you lock. Fee {pct(q.pctOfNotional)}.
                   </p>
                   <BuyPanel quote={q} onDone={() => router.push("/positions")} />
                 </>
@@ -211,8 +215,9 @@ export function LockFlow({ product, terms }: { product: FlowProduct; terms: Flow
       ) : null}
 
       <p className="text-xs text-faint">
-        Freza pays cash if the fare rises. It does not book or hold a seat — you still buy the
-        ticket yourself.
+        {product.direction === "down"
+          ? "Freza pays cash if the fare falls. It doesn't touch your booking."
+          : "Freza pays cash if the fare rises. It does not book or hold a seat — you still buy the ticket yourself."}
       </p>
     </div>
   );

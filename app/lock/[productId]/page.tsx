@@ -47,7 +47,10 @@ export default async function LockPage({
         All routes
       </Link>
 
-      <h1 className="mt-4 font-display text-2xl font-medium">{product.label}</h1>
+      <h1 className="mt-4 font-display text-2xl font-medium">
+        {product.label}
+        {product.direction === "down" ? <span className="text-dim"> · drop protection</span> : null}
+      </h1>
 
       <div className="mt-8">
         <LockFlow
@@ -55,6 +58,7 @@ export default async function LockPage({
             id: product.id,
             assetId: product.assetId,
             label: product.label,
+            direction: product.direction,
             priceCurrency: product.priceCurrency,
             sourceKind: product.sourceKind,
             maxSeats: asset.maxSeats,
@@ -78,7 +82,7 @@ export default async function LockPage({
             <thead className="text-faint">
               <tr>
                 <th>Step</th>
-                <th>Pays if the fare is above</th>
+                <th>Pays if the fare is {product.direction === "down" ? "below" : "above"}</th>
                 <th>Seeded</th>
                 <th>Market</th>
               </tr>

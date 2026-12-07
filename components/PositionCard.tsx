@@ -136,7 +136,8 @@ export function PositionCard({
         <div>
           <h3 className="font-semibold">{product.label}</h3>
           <p className="text-xs text-dim">
-            Fare held at {usd(product.spotAtCreation)} × {seats} seat{seats > 1 ? "s" : ""}
+            {product.direction === "down" ? "Drop protection on" : "Fare held at"} {usd(product.spotAtCreation)} ×{" "}
+            {seats} seat{seats > 1 ? "s" : ""}
           </p>
         </div>
         <SourceBadge kind={product.sourceKind} />
@@ -144,7 +145,7 @@ export function PositionCard({
 
       <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
         <div className="rounded-2xl bg-surface-2 p-3">
-          <p className="label">Fare held</p>
+          <p className="label">{product.direction === "down" ? "Fare protected" : "Fare held"}</p>
           <p className="stat mt-1 text-2xl">{usd(product.spotAtCreation)}</p>
         </div>
         <div className="rounded-2xl bg-surface-2 p-3">

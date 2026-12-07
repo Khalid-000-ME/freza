@@ -45,7 +45,10 @@ export default async function LockIndex() {
             <div className="flex items-start gap-4">
               <Plane className="mt-0.5 h-5 w-5 shrink-0 text-freza" />
               <div className="min-w-0">
-                <h2 className="font-display text-lg font-medium">{asset.label}</h2>
+                <h2 className="font-display text-lg font-medium">
+                  {asset.label}
+                  {asset.protects === "drop" ? <span className="text-dim"> · drop protection</span> : null}
+                </h2>
                 <p className="mt-1 text-sm text-dim">
                   {asset.blurb} · departs {asset.fareQuery.departureDate}
                 </p>
@@ -55,7 +58,7 @@ export default async function LockIndex() {
                   <>
                     <p className="font-mono text-lg">{usd(target.spotAtCreation)}</p>
                     <p className="label">
-                      hold for {usd(fee.quotedPremium)} · {pct(fee.pctOfNotional)}
+                      {asset.protects === "drop" ? "protect" : "hold"} for {usd(fee.quotedPremium)} · {pct(fee.pctOfNotional)}
                     </p>
                   </>
                 ) : (

@@ -21,6 +21,8 @@ export type FareTicketProps = {
   expiryTs?: number;
   /** First market of an open ladder. Absent for an estimate. */
   market?: string;
+  /** Which way the hold protects. */
+  protects?: "rise" | "drop";
   /** The flight the traveller is looking at, for context. */
   flight?: { airline: string; segments: { flightNumber: string; departs: string; arrives: string }[] };
 };
@@ -60,9 +62,9 @@ export function FareTicket(p: FareTicketProps) {
       </header>
 
       <div className="flex items-center justify-between px-4 pt-4 text-sm">
-        <span>Fare hold</span>
+        <span>{p.protects === "drop" ? "Drop protection" : "Fare hold"}</span>
         <span className="font-display font-medium text-[#8fd0f5]">
-          {p.market ? "Ready to freeze" : "Estimate only"}
+          {p.market ? (p.protects === "drop" ? "Ready to protect" : "Ready to freeze") : "Estimate only"}
         </span>
       </div>
 
@@ -93,22 +95,27 @@ export function FareTicket(p: FareTicketProps) {
         <div className="mt-4 flex justify-between gap-3">
           <Row label="Flight date" value={p.date} />
           <Row
-            label={p.expiryTs ? "Price held until" : "Price held for"}
+            label={p.expiryTs ? (p.protects === "drop" ? "Protected until" : "Price held until") : p.protects === "drop" ? "Protected for" : "Price held for"}
             value={p.expiryTs ? new Date(p.expiryTs * 1000).toISOString().slice(0, 10) : `${p.days} days`}
             align="right"
           />
         </div>
 
         <div className="mt-4 flex justify-between gap-3">
-          <Row label={`Fare held × ${p.travellers}`} value={usd(p.fare * p.travellers)} />
-          <Row label="Fee to freeze" value={usd(p.fee)} align="right" />
+          <Row
+            label={p.protects === "drop" ? `Fare protected × ${p.travellers}` : `Fare held × ${p.travellers}`}
+            value={usd(p.fare * p.travellers)}
+          />
+          <Row label={p.protects === "drop" ? "Fee to protect" : "Fee to freeze"} value={usd(p.fee)} align="right" />
         </div>
 
         <Tear />
 
         <p className="text-center text-xs font-semibold uppercase tracking-widest">Not a ticket</p>
         <p className="mt-1 text-center text-xs text-[#5b6578]">
-          Holds the cheapest fare on this route and date, not one particular flight. No seat is booked.
+          {p.protects === "drop"
+            ? "Pays if the cheapest fare on this route and date falls below this. It doesn't change your booking."
+            : "Holds the cheapest fare on this route and date, not one particular flight. No seat is booked."}
         </p>
         {p.market ? (
           <p className="mt-2 text-center">
