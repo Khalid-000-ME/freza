@@ -14,6 +14,8 @@ export type LadderInput = {
   loadBps?: number;
   /** pm-AMM takes 2% on the USDC leg of a buy. Default 0.02. */
   feeRate?: number;
+  /** Expected log-rise of the price over the period. Default 0 (no trend). */
+  drift?: number;
 };
 
 export type LadderRung = {
@@ -55,10 +57,21 @@ export const USDC_DECIMALS: number;
 
 export function erf(x: number): number;
 export function Phi(z: number): number;
-export function d2(S: number, K: number, sigma: number, T: number): number;
-export function digUp(S: number, K: number, sigma: number, T: number): number;
-export function digDown(S: number, K: number, sigma: number, T: number): number;
-export function digital(S: number, K: number, sigma: number, T: number, direction: Direction): number;
+export function d2(S: number, K: number, sigma: number, T: number, drift?: number): number;
+export function digUp(S: number, K: number, sigma: number, T: number, drift?: number): number;
+export function digDown(S: number, K: number, sigma: number, T: number, drift?: number): number;
+export function digital(
+  S: number,
+  K: number,
+  sigma: number,
+  T: number,
+  direction: Direction,
+  drift?: number,
+): number;
+/** Expected log-rise between two points before departure, from the assumed booking curve. */
+export function bookingCurveDrift(fromDaysOut: number, toDaysOut: number): number;
+/** Annualised volatility of real `horizonDays` moves in a daily price series, or null. */
+export function horizonSigma(prices: number[], horizonDays?: number): number | null;
 export function strikeFor(spot: number, step: number, index: number, direction: Direction): number;
 export function buildLadder(input: LadderInput): Ladder;
 export function settlementSide(settlementPrice: number, strike: number, direction: Direction): "yes" | "no";

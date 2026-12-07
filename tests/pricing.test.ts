@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  bookingCurveDrift,
+  horizonSigma,
   buildLadder,
   clampBps,
   digDown,
@@ -437,5 +439,36 @@ describe("realisedSigma (§5.7)", () => {
   it("falls back to the floor on too few or invalid observations", () => {
     expect(realisedSigma([100, 101], 365, 0.3)).toBe(0.3);
     expect(realisedSigma([100, 0, 101, 102], 365, 0.3)).toBe(0.3);
+  });
+});
+
+describe("booking curve and measured volatility", () => {
+  it("adds no expected rise to a window that ends three weeks or more out", () => {
+    expect(bookingCurveDrift(80, 21)).toBe(0);
+    expect(bookingCurveDrift(40, 26)).toBe(0);
+  });
+
+  it("expects the fare to roughly double over the last 21 days", () => {
+    expect(Math.exp(bookingCurveDrift(21, 0))).toBeCloseTo(2, 1);
+  });
+
+  it("charges more for a hold that runs into the final weeks", () => {
+    const base = { spot: 100, sigma: 0.75, days: 14, notional: 100, cap: 0.25, rungCount: 5, direction: "up" as const };
+    const early = buildLadder({ ...base, drift: bookingCurveDrift(40, 26) });
+    const late = buildLadder({ ...base, drift: bookingCurveDrift(15, 1) });
+    expect(late.quotedPremium).toBeGreaterThan(early.quotedPremium * 1.5);
+  });
+
+  it("leaves the no-trend engine untouched when drift is zero", () => {
+    expect(digital(100, 110, 0.5, 1, "up", 0)).toBe(digUp(100, 110, 0.5, 1));
+  });
+
+  it("measures volatility at the hold's horizon, not day to day", () => {
+    /* A fare that spikes and snaps back the next day moves a lot daily but
+       little over 14 days. */
+    const spiky = Array.from({ length: 60 }, (_, i) => (i % 2 ? 130 : 100));
+    const s = horizonSigma(spiky, 14)!;
+    expect(s).toBeLessThan(0.05);
+    expect(horizonSigma([100, 101, 102], 14)).toBeNull();
   });
 });

@@ -15,6 +15,8 @@ export {
   digUp,
   digDown,
   digital,
+  bookingCurveDrift,
+  horizonSigma,
   strikeFor,
   buildLadder,
   settlementSide,
