@@ -12,7 +12,7 @@ export function HeroBackground() {
     <div className="absolute inset-0 bg-black">
       <GradientASCII />
       {/* A soft shade behind the words so they stay readable. */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_40%,rgba(0,0,0,0.6),rgba(0,0,0,0)_75%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_38%,rgba(0,0,0,0.82),rgba(0,0,0,0.35)_60%,rgba(0,0,0,0)_85%)]" />
     </div>
   );
 }

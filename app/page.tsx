@@ -93,10 +93,10 @@ export default function Home() {
     <>
       <ScrollHero background={<HeroBackground />} below={<HeroGlobe />}>
         <div className="mx-auto flex max-w-[60rem] flex-col items-center px-6 text-center">
-          <h1 className="text-[clamp(2.5rem,6.5vw,5.25rem)] font-medium leading-[0.98] tracking-[-0.045em] text-text">
+          <h1 className="text-[clamp(2.5rem,6.5vw,5.25rem)] font-medium leading-[0.98] tracking-[-0.045em] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.85)]">
             Flight fares, frozen before they rise.
           </h1>
-          <p className="mt-6 max-w-[38rem] text-[clamp(1.05rem,1.8vw,1.4rem)] leading-snug text-dim">
+          <p className="mt-6 max-w-[38rem] text-[clamp(1.05rem,1.8vw,1.4rem)] leading-snug text-white/90 [text-shadow:0_1px_14px_rgba(0,0,0,0.9)]">
             Pay a small fee to hold today&apos;s fare. If it climbs, the rise is paid to you on Solana.
           </p>
           <Link href="#flights" className="btn-primary mt-8 px-8 py-4 text-lg">
