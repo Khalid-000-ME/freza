@@ -20,25 +20,26 @@ export function PayoutDisclosure({
   stepPct: number;
   priceCurrency?: string;
 }) {
-  const moveWord = direction === "up" ? "price rises" : "rate falls";
+  const moveWord = direction === "up" ? "fare rises" : "fare falls";
 
   return (
     <div className="card">
       <h3 className="font-semibold">What this pays, exactly</h3>
       <p className="mt-1 text-xs text-dim">
-        Cover is built from steps of {signedPct(stepPct, 2)}. You are paid one step at a time as
-        the {moveWord}, and nothing beyond {signedPct(capPct, 1)} is covered. Between steps the
-        lock under-pays by up to one step — that gap is real and it is yours.
+        Cover comes in steps of {Math.abs(stepPct * 100).toFixed(0)}% of the fare. You are paid one
+        step at a time as the {moveWord}, and nothing beyond {Math.abs(capPct * 100).toFixed(0)}% is
+        covered. Each step pays once the fare is halfway through it, so a payout can be up to half a
+        step above or below the actual move — even on average, but real either way.
       </p>
       <div className="mt-3 overflow-x-auto">
         <table className="num w-full text-sm">
           <thead className="text-dim">
             <tr>
-              <th>If the {direction === "up" ? "price" : "rate"} moves</th>
+              <th>If the fare moves</th>
               <th>Steps paid</th>
               <th>Lock pays</th>
-              <th>Your loss</th>
-              <th>Gap</th>
+              <th>{direction === "up" ? "Extra the ticket costs" : "What you overpaid"}</th>
+              <th>Payout minus that</th>
             </tr>
           </thead>
           <tbody>
