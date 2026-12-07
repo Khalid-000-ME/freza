@@ -1,0 +1,57 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+/**
+ * Prototype tickets: a record of a demo booking, kept in this browser beside
+ * the wallet that paid for it. The payment itself is a real devnet mUSDC
+ * transfer; the ticket is not an airline booking.
+ */
+export type DemoTicket = {
+  id: string;
+  wallet: string;
+  productId: string;
+  from: string;
+  to: string;
+  date: string;
+  cabin: string;
+  airline: string;
+  flightNumbers: string[];
+  departs: string;
+  arrives: string;
+  seats: number;
+  /** USD per seat, from the saved fare search. */
+  pricePerSeat: number;
+  /** What the hold would have paid at the moment of booking. */
+  holdValueAtBooking: number;
+  signature: string;
+  bookedAt: number;
+  /** Six-character booking reference, for the boarding pass. */
+  reference: string;
+};
+
+const KEY = "freza-tickets";
+
+function readAll(): DemoTicket[] {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) ?? "[]") as DemoTicket[];
+  } catch {
+    return [];
+  }
+}
+
+export function referenceFrom(signature: string): string {
+  return signature.replace(/[^A-HJ-NP-Z2-9]/g, "").slice(0, 6).padEnd(6, "X");
+}
+
+/** Tickets booked by this wallet in this browser. */
+export function useTickets(wallet: string | null) {
+  const [all, setAll] = useState<DemoTicket[]>([]);
+  useEffect(() => setAll(readAll()), []);
+  const add = useCallback((t: DemoTicket) => {
+    const next = [t, ...readAll()];
+    localStorage.setItem(KEY, JSON.stringify(next));
+    setAll(next);
+  }, []);
+  return { tickets: wallet ? all.filter((t) => t.wallet === wallet) : [], add };
+}

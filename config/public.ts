@@ -10,4 +10,9 @@ export const PUBLIC_CONFIG = {
   usdcMint: "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
   faucetUrl: "https://pm-amm-devnet.vercel.app/api/faucet",
   cuLimit: 1_400_000,
+  /**
+   * Prototype "travel desk": where a demo ticket payment goes, in devnet
+   * mUSDC. No airline is involved and no seat is booked.
+   */
+  travelDesk: process.env.NEXT_PUBLIC_TRAVEL_DESK ?? "EFGG7WAY4oAEcHytPkfhQ9kTum5zMbgPWfracvvy42uW",
 } as const;
