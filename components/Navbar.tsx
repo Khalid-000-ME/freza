@@ -7,8 +7,8 @@ import { Menu, X } from "lucide-react";
 import { Wordmark } from "./Logo";
 
 const LINKS = [
-  { href: "/lock", label: "Lock a price" },
-  { href: "/positions", label: "My locks" },
+  { href: "/lock", label: "Freeze a fare" },
+  { href: "/positions", label: "My holds" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/stats", label: "Traction" },
 ];

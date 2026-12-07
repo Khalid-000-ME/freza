@@ -60,7 +60,7 @@ export default function PositionsPage() {
   return (
     <main className="shell space-y-5 pt-28">
       <div>
-        <h1 className="font-display text-2xl font-semibold">My locks</h1>
+        <h1 className="font-display text-2xl font-semibold">My holds</h1>
         <p className="mt-1 text-sm text-dim">
           Read from the tokens in your wallet. We keep no record of you.
         </p>
@@ -74,7 +74,7 @@ export default function PositionsPage() {
         <div className="card text-sm text-dim">
           Nothing frozen yet.{" "}
           <Link className="text-freza hover:underline" href="/lock">
-            Freeze a price
+            Freeze a fare
           </Link>
         </div>
       ) : null}

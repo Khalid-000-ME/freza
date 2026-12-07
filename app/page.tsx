@@ -1,48 +1,55 @@
 import Link from "next/link";
-import { ArrowRight, Plane, Send } from "lucide-react";
+import { ArrowRight, Clock, Plane, ShieldCheck } from "lucide-react";
 import { BuiltWith } from "@/components/BuiltWith";
 import { Logo } from "@/components/Logo";
+import { BRAND } from "@/config/brand";
 import { buildLadder } from "@/lib/pricing";
-import { pct } from "@/lib/format";
+import { pct, usd } from "@/lib/format";
 
 /** Computed by the same engine that prices a real lock, not typed in by hand. */
-const FARE = buildLadder({
-  spot: 96,
+const EXAMPLE_FARE = 96;
+const EXAMPLE = buildLadder({
+  spot: EXAMPLE_FARE,
   sigma: 0.35,
   days: 14,
-  notional: 96,
+  notional: EXAMPLE_FARE,
   cap: 0.25,
   rungCount: 5,
   direction: "up",
 });
 
-const TRY_LOCK = buildLadder({
-  spot: 42.8,
-  sigma: 0.15,
-  days: 14,
-  notional: 500,
-  cap: 0.12,
-  rungCount: 5,
-  direction: "down",
-});
+const STEPS = [
+  {
+    icon: Plane,
+    title: "Pick a route",
+    body: "See today's fare for a flight you haven't booked yet.",
+  },
+  {
+    icon: Clock,
+    title: "Hold it for two weeks",
+    body: `Pay a small fee — about ${pct(EXAMPLE.pctOfNotional)} of the fare.`,
+  },
+  {
+    icon: ShieldCheck,
+    title: "If it rises, we pay",
+    body: "The difference, in steps, up to 25% above the fare you held.",
+  },
+];
 
 export default function Home() {
   return (
     <>
-      {/* Hero owns the top of the screen: the navbar has no bar over it. */}
       <section className="flex min-h-[88svh] items-center pt-28">
         <div className="shell">
           <Logo className="h-7 w-7 text-freza" />
-          <h1 className="mt-6 max-w-[22ch] font-display text-hero font-bold leading-[0.95]">
-            Freeze the price.
+          <h1 className="mt-6 max-w-[20ch] font-display text-hero font-bold leading-[0.95]">
+            Freeze the fare.
           </h1>
-          <p className="mt-5 max-w-[46ch] text-lg text-dim">
-            Freeze flight rates before they go up, buy the whole on your wish.
-          </p>
+          <p className="mt-5 max-w-[46ch] text-lg text-dim">{BRAND.tagline}</p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link href="/lock" className="btn-primary">
-              Freeze a price
+              Freeze a fare
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link href="/how-it-works" className="btn btn-ghost">
@@ -54,50 +61,42 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Proof: the two real products, priced live by the engine. */}
+      {/* Proof: a real fare, priced by the engine. */}
       <section className="shell py-16" id="proof">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Link
-            href="/lock"
-            className="card group transition-colors hover:border-edge-strong"
-          >
-            <Plane className="h-5 w-5 text-freza" />
-            <h2 className="mt-4 font-display text-xl font-semibold">A flight you haven&apos;t booked</h2>
-            <p className="mt-2 text-sm text-dim">
-              Delhi to Dubai, two weeks out. The fare can move 20% while you decide.
-            </p>
-            <p className="mt-5 font-mono text-2xl">{pct(FARE.pctOfNotional)}</p>
-            <p className="label mt-1">of the fare, to hold it</p>
-          </Link>
-
-          <Link
-            href="/lock"
-            className="card group transition-colors hover:border-edge-strong"
-          >
-            <Send className="h-5 w-5 text-freza" />
-            <h2 className="mt-4 font-display text-xl font-semibold">Money you send home</h2>
-            <p className="mt-2 text-sm text-dim">
-              Guarantee what arrives in two weeks. Wise locks a rate for 48 hours at most.
-            </p>
-            <p className="mt-5 font-mono text-2xl">{pct(TRY_LOCK.pctOfNotional)}</p>
-            <p className="label mt-1">on $500 sent to Türkiye</p>
-          </Link>
+        <div className="card">
+          <p className="label">Delhi → Dubai, economy, two weeks out</p>
+          <div className="mt-4 flex flex-wrap items-end gap-x-10 gap-y-4">
+            <div>
+              <p className="font-mono text-3xl">{usd(EXAMPLE_FARE, 0)}</p>
+              <p className="label mt-1">fare today</p>
+            </div>
+            <div>
+              <p className="font-mono text-3xl text-freza">{usd(EXAMPLE.quotedPremium)}</p>
+              <p className="label mt-1">to hold it for 14 days</p>
+            </div>
+          </div>
+          <p className="mt-5 text-sm text-dim">
+            Fares on this route can move 20% while you decide. If it does, the hold pays you the
+            rise in cash, so the ticket costs what it did today.
+          </p>
         </div>
       </section>
 
-      {/* One supporting section. The mechanism lives in docs, not here. */}
       <section className="shell py-16">
-        <h2 className="font-display text-2xl font-semibold">Five markets, one padlock</h2>
-        <p className="mt-3 max-w-[62ch] text-dim">
-          Each lock is a ladder of pm-AMM binary markets, one per step of the move. A curve
-          can quote a market nobody is making — which is why this works on one route on one
-          date, where no options pool will ever exist.
-        </p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {STEPS.map(({ icon: Icon, title, body }) => (
+            <div key={title} className="card">
+              <Icon className="h-5 w-5 text-freza" />
+              <h2 className="mt-4 font-display text-lg font-semibold">{title}</h2>
+              <p className="mt-1 text-sm text-dim">{body}</p>
+            </div>
+          ))}
+        </div>
         <Link
           href="/how-it-works"
-          className="mt-6 inline-flex items-center gap-1.5 text-sm text-freza hover:underline"
+          className="mt-8 inline-flex items-center gap-1.5 text-sm text-freza hover:underline"
         >
-          Read the mechanism
+          Five markets, one padlock — read the mechanism
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </section>

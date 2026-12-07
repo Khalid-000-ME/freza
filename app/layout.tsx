@@ -32,10 +32,10 @@ const mono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Freza — freeze the price", template: "%s · Freza" },
+  title: { default: "Freza — freeze the fare", template: "%s · Freza" },
   description:
-    "Freeze a flight fare or the amount your family receives, for a small fee. " +
-    "Each lock is a ladder of pm-AMM binary markets on Solana, settled from Pyth or a published signed observation.",
+    "Freeze a flight fare before it rises, for a small fee. Each hold is a ladder of pm-AMM " +
+    "binary markets on Solana, settled from a signed, published fare observation.",
   applicationName: "Freza",
   metadataBase: new URL("https://freza.app"),
   icons: {
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     apple: "/apple-icon",
   },
   openGraph: {
-    title: "Freza — freeze the price",
+    title: "Freza — freeze the fare",
     description: BRAND.tagline,
     siteName: "Freza",
     type: "website",

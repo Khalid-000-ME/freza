@@ -36,7 +36,7 @@ export default function OpengraphImage() {
             {BRAND.tagline}
           </div>
           <div style={{ fontSize: 24, color: "#5e6b7c", marginTop: 24 }}>
-            pm-AMM ladders on Solana devnet
+            Fare holds built on pm-AMM · Solana devnet
           </div>
         </div>
       </div>

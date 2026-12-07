@@ -9,9 +9,8 @@
  * pm-AMM publishes no logo asset (its site ships only a 16px favicon), so it
  * is set as a wordmark rather than a redrawn approximation.
  *
- * Pyth's mark is deliberately absent: Freza supports Pyth and prefers it, but
- * our key is not entitled to the feeds, so nothing currently settles from it.
- * A logo for something the app does not actually use would be a false claim.
+ * Only what Freza actually runs on. A fare has no oracle, so there is no
+ * price-feed mark here: fares settle from a signed, published observation.
  */
 const MARKS = [
   {
@@ -19,12 +18,6 @@ const MARKS = [
     src: "/brands/solana.svg",
     href: "/how-it-works#chain",
     className: "h-3.5",
-  },
-  {
-    name: "CoinGecko",
-    src: "/brands/coingecko.png",
-    href: "/how-it-works#settlement",
-    className: "h-4",
   },
 ];
 
