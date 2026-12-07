@@ -48,7 +48,7 @@ export default function StatsPage() {
   return (
     <main className="shell space-y-6 pt-28">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Traction</h1>
+        <h1 className="font-display text-2xl font-medium">Traction</h1>
         <p className="mt-1 text-sm text-dim">
           Our own wallets are listed and subtracted, so every number here is somebody else&apos;s.
         </p>
@@ -78,7 +78,7 @@ export default function StatsPage() {
           ) : null}
 
           <section className="card text-sm">
-            <h2 className="font-display font-semibold">Who holds cover right now</h2>
+            <h2 className="font-display font-medium">Who holds cover right now</h2>
             {outsideHolders.length === 0 && teamHolders.length === 0 ? (
               <p className="mt-2 text-dim">Nobody yet.</p>
             ) : (

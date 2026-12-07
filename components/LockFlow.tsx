@@ -154,7 +154,7 @@ export function LockFlow({ product, terms }: { product: FlowProduct; terms: Flow
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="label">Hold</p>
-                <p className="mt-1 font-display text-lg font-semibold">
+                <p className="mt-1 font-display text-lg font-medium">
                   {usd(q?.fare ?? product.fare)} × {seats} seat{seats > 1 ? "s" : ""}
                 </p>
                 <p className="text-xs text-dim">

@@ -142,28 +142,28 @@ export function PositionCard({
         <SourceBadge kind={product.sourceKind} />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-        <div>
+      <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+        <div className="rounded-2xl bg-surface-2 p-3">
           <p className="label">Fare held</p>
-          <p className="font-semibold">{usd(product.spotAtCreation)}</p>
+          <p className="stat mt-1 text-2xl">{usd(product.spotAtCreation)}</p>
         </div>
-        <div>
+        <div className="rounded-2xl bg-surface-2 p-3">
           <p className="label">{resolved ? "Settled fare" : "Fare now"}</p>
-          <p className="font-semibold">
+          <p className="stat mt-1 text-2xl">
             {referencePrice !== null && referencePrice !== undefined
               ? price(referencePrice, product.priceCurrency)
               : "—"}
           </p>
         </div>
-        <div>
+        <div className="rounded-2xl bg-surface-2 p-3">
           <p className="label">{resolved ? "Steps paid" : "Steps in the money"}</p>
-          <p className="font-semibold">
+          <p className="stat mt-1 text-2xl">
             {paidNow ?? "—"} / {product.rungCount}
           </p>
         </div>
-        <div>
+        <div className="rounded-2xl bg-surface-2 p-3">
           <p className="label">{resolved ? "Payout" : "If it settled now"}</p>
-          <p className="font-semibold text-freza">
+          <p className="stat mt-1 text-2xl text-freza">
             {payoutNow !== null && payoutNow !== undefined ? usd(payoutNow) : "—"}
           </p>
         </div>

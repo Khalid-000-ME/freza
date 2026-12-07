@@ -60,7 +60,7 @@ export default function PositionsPage() {
   return (
     <main className="shell space-y-5 pt-28">
       <div>
-        <h1 className="font-display text-2xl font-semibold">My holds</h1>
+        <h1 className="font-display text-2xl font-medium">My holds</h1>
         <p className="mt-1 text-sm text-dim">
           Read from the tokens in your wallet. We keep no record of you.
         </p>

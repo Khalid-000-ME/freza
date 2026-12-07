@@ -28,10 +28,10 @@ export function SourceBadge({
   return (
     <span className="inline-flex flex-col gap-1">
       <span className={`inline-flex w-fit items-center rounded-full px-2 py-0.5 text-xs font-semibold ${c.cls}`}>
-        {c.text}
+        {evidenceUri && kind === "attested" ? "Attested fare" : c.text}
         {evidenceUri ? (
           <a href={evidenceUri} target="_blank" rel="noreferrer" className="ml-1 underline">
-            evidence
+            see evidence
           </a>
         ) : null}
       </span>

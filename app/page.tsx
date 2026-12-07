@@ -50,7 +50,7 @@ export default function Home() {
 
         <div className="shell relative z-10 flex flex-col items-center text-center">
           <Logo className="h-7 w-7 text-freza" />
-          <h1 className="mt-6 max-w-[20ch] font-display text-hero font-bold leading-[0.95]">
+          <h1 className="mt-6 max-w-[20ch] font-display text-hero font-medium leading-[0.95]">
             Freeze the fare.
           </h1>
           <p className="mt-5 max-w-[46ch] text-lg text-dim">{BRAND.tagline}</p>
@@ -97,7 +97,7 @@ export default function Home() {
           {STEPS.map(({ icon: Icon, title, body }) => (
             <div key={title} className="card">
               <Icon className="h-5 w-5 text-freza" />
-              <h2 className="mt-4 font-display text-lg font-semibold">{title}</h2>
+              <h2 className="mt-4 font-display text-lg font-medium">{title}</h2>
               <p className="mt-1 text-sm text-dim">{body}</p>
             </div>
           ))}

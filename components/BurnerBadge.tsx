@@ -13,7 +13,7 @@ export function BurnerBadge({ burner }: { burner: ReturnType<typeof useBurnerWal
     <div className="card flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
       <div>
         <p className="label">Your devnet wallet</p>
-        <p className="font-mono text-text">
+        <p className="font-code text-text">
           {publicKey ? `${publicKey.toBase58().slice(0, 6)}…${publicKey.toBase58().slice(-4)}` : "…"}
         </p>
       </div>

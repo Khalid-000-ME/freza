@@ -61,7 +61,7 @@ export function Navbar() {
           <Wordmark />
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-1 rounded-full bg-surface p-1 shadow-sm md:flex">
           {LINKS.map((l) => (
             <Link
               key={l.href}

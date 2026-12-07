@@ -6,10 +6,10 @@
 :root {
   color-scheme: light;
 
-  --ink: #f3f4f1;
+  --ink: #f1f1f0;
   --surface: #ffffff;
   --surface-2: #f1f2ee;
-  --edge: #e6e7e2;
+  --edge: #ececea;
   --edge-strong: #d3d5ce;
 
   --text: #121417;
@@ -57,7 +57,12 @@
   h2,
   h3 {
     line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    font-weight: 500;
+  }
+
+  .font-mono {
+    font-variant-numeric: tabular-nums;
   }
 
   /* Tabular figures everywhere a number can change under the reader. */
@@ -74,12 +79,21 @@
 }
 
 @layer components {
+  /* White, borderless, soft — the reference's cards. */
   .card {
-    border: 1px solid var(--edge);
-    border-radius: var(--radius-lg);
+    border-radius: 24px;
     background: var(--surface);
     padding: 1.25rem;
-    box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
+    box-shadow:
+      0 1px 2px rgb(16 24 40 / 0.04),
+      0 1px 1px rgb(16 24 40 / 0.02);
+  }
+
+  .card-dark {
+    border-radius: 24px;
+    background: #121417;
+    color: #fff;
+    padding: 1.25rem;
   }
 
   .btn {
@@ -89,7 +103,7 @@
     gap: 0.5rem;
     border-radius: 999px;
     padding: 0.7rem 1.25rem;
-    font-weight: 600;
+    font-weight: 500;
     transition:
       background-color 180ms ease,
       border-color 180ms ease,
@@ -108,7 +122,7 @@
     gap: 0.5rem;
     border-radius: 999px;
     padding: 0.7rem 1.25rem;
-    font-weight: 600;
+    font-weight: 500;
     transition:
       background-color 180ms ease,
       border-color 180ms ease,
@@ -127,6 +141,14 @@
   }
 
   .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.7rem 1.25rem;
+    font-weight: 500;
+    transition: background-color 180ms ease;
     border: 1px solid var(--edge-strong);
     color: var(--text);
     background: var(--surface);
@@ -136,11 +158,63 @@
     background: var(--surface-2);
   }
 
+  /* Sentence-case, small and quiet, as in the reference. */
   .label {
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
     color: var(--text-faint);
+  }
+
+  .btn-accent {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.7rem 1.25rem;
+    font-weight: 500;
+    background: var(--action);
+    color: #fff;
+    transition: background-color 180ms ease;
+  }
+
+  .btn-accent:hover {
+    background: #1553c7;
+  }
+
+  /* The small round buttons in card corners. */
+  .icon-btn {
+    display: inline-flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-dim);
+    transition: background-color 180ms ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--edge);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    padding: 0.2rem 0.65rem;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+
+  /* Big, light figures. */
+  .stat {
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
   }
 
   .shell {

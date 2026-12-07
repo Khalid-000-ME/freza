@@ -37,7 +37,7 @@ export default async function LockIndex() {
 
   return (
     <main className="shell pt-28">
-      <h1 className="font-display text-2xl font-semibold">Which flight?</h1>
+      <h1 className="font-display text-2xl font-medium">Which flight?</h1>
 
       <div className="mt-8 space-y-3">
         {rows.map(({ asset, target, fee }) => {
@@ -45,7 +45,7 @@ export default async function LockIndex() {
             <div className="flex items-start gap-4">
               <Plane className="mt-0.5 h-5 w-5 shrink-0 text-freza" />
               <div className="min-w-0">
-                <h2 className="font-display text-lg font-semibold">{asset.label}</h2>
+                <h2 className="font-display text-lg font-medium">{asset.label}</h2>
                 <p className="mt-1 text-sm text-dim">
                   {asset.blurb} · departs {asset.fareQuery.departureDate}
                 </p>

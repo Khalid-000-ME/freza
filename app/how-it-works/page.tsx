@@ -52,7 +52,7 @@ export default function HowItWorks() {
   return (
     <main className="shell space-y-8 pt-28 text-sm leading-relaxed">
       <section>
-        <h1 className="font-display text-2xl font-semibold">How a fare is frozen</h1>
+        <h1 className="font-display text-2xl font-medium">How a fare is frozen</h1>
         <p className="mt-2 max-w-[65ch] text-dim">
           Freezing a fare means: if the price of this flight goes up before you buy, you are paid
           the difference. Freza builds that promise out of a <strong>ladder of binary markets</strong>{" "}
@@ -61,7 +61,7 @@ export default function HowItWorks() {
       </section>
 
       <section className="card" id="chain">
-        <h2 className="font-display font-semibold">Why this needs a curve</h2>
+        <h2 className="font-display font-medium">Why this needs a curve</h2>
         <p className="mt-2 text-dim">
           An options market can only sell protection on something people already trade. Nobody
           trades the Delhi–Dubai economy fare for 14 January, and nobody ever will. A pm-AMM curve
@@ -71,7 +71,7 @@ export default function HowItWorks() {
       </section>
 
       <section className="card" id="ladder">
-        <h2 className="font-display font-semibold">The ladder</h2>
+        <h2 className="font-display font-medium">The ladder</h2>
         <p className="mt-2 text-dim">
           The protection covers a rise of up to 25%, split into five steps of 5%. Each step is its
           own market that pays if the fare finishes above that step&apos;s level. The levels sit at
@@ -87,7 +87,7 @@ export default function HowItWorks() {
       </section>
 
       <section className="card">
-        <h2 className="font-display font-semibold">What a hold pays, exactly</h2>
+        <h2 className="font-display font-medium">What a hold pays, exactly</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-dim">
           <li>It pays in steps of 5%, so between steps it can under-pay by up to one step.</li>
           <li>It stops at 25%. A rise beyond that is not covered.</li>
@@ -100,7 +100,7 @@ export default function HowItWorks() {
       </section>
 
       <section className="card" id="settlement">
-        <h2 className="font-display font-semibold">Where the fare comes from</h2>
+        <h2 className="font-display font-medium">Where the fare comes from</h2>
         <p className="mt-2 text-dim">
           No oracle publishes the price of one route on one date. So Freza reads it: the operator
           runs a fixed, published query — origin, destination, date, cabin, one passenger,
@@ -130,7 +130,7 @@ export default function HowItWorks() {
       </section>
 
       <section className="card">
-        <h2 className="font-display font-semibold">Who else does this</h2>
+        <h2 className="font-display font-medium">Who else does this</h2>
         <ul className="mt-2 space-y-2 text-dim">
           <li>
             <strong>Hopper Price Freeze</strong> holds a fare for a deposit and covers a rise. It

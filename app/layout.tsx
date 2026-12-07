@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Geist_Mono, Raleway } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { DevnetBanner } from "@/components/DevnetBanner";
 import { Footer } from "@/components/Footer";
@@ -7,27 +7,19 @@ import { Navbar } from "@/components/Navbar";
 import { BRAND } from "@/config/brand";
 import { Providers } from "./providers";
 
-/* Display face. Geist Pixel is first in the house order, but a pixel face
-   undercuts a page about locking money, so the next one that suits wins. */
-const display = Raleway({
+/* One family, as in the design reference: Inter for headings, text and figures
+   (tabular where numbers update). Geist Mono is kept only for hashes and keys. */
+const sans = Inter({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const sans = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["300", "400", "500", "600"],
   variable: "--font-sans",
   display: "swap",
 });
 
-/* Tabular figures for prices, premiums, hashes. */
-const mono = Geist_Mono({
+const code = Geist_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
+  weight: ["400"],
+  variable: "--font-code",
   display: "swap",
 });
 
@@ -56,7 +48,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${code.variable}`}>
       <body className="font-sans">
         <Providers>
           <DevnetBanner />

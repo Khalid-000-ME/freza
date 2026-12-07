@@ -28,9 +28,12 @@ export default {
         xl: "var(--radius-xl)",
       },
       fontFamily: {
-        display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],
+        /* Display and figures share Inter; "mono" figures are Inter with tabular
+           digits, matching the reference. True monospace is "code", for hashes. */
+        display: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        mono: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        code: ["var(--font-code)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       fontSize: {
         xs: "var(--step-0)",

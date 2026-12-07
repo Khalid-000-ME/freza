@@ -47,7 +47,7 @@ export default async function LockPage({
         All routes
       </Link>
 
-      <h1 className="mt-4 font-display text-2xl font-semibold">{product.label}</h1>
+      <h1 className="mt-4 font-display text-2xl font-medium">{product.label}</h1>
 
       <div className="mt-8">
         <LockFlow
