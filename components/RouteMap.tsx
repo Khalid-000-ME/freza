@@ -35,20 +35,20 @@ export function RouteMap({ from, to }: { from: Airport; to: Airport }) {
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label={`Route from ${from.city} to ${to.city}`}>
-      <path d={path(land) ?? ""} fill="#3a4767" stroke="#101f40" strokeWidth="0.6" />
+      <path d={path(land) ?? ""} fill="#e5e5e5" stroke="#0a0a0a" strokeWidth="0.6" />
       <path
         d={path({ type: "LineString", coordinates: [a, b] }) ?? ""}
         fill="none"
-        stroke="#8fd0f5"
+        stroke="#38bdf8"
         strokeWidth="1.8"
         strokeDasharray="2 4"
         strokeLinecap="round"
       />
       {[pa, pb].map((p, i) => (
-        <circle key={i} cx={p[0]} cy={p[1]} r="4" fill="#8fd0f5" stroke="#101f40" strokeWidth="1.5" />
+        <circle key={i} cx={p[0]} cy={p[1]} r="4" fill="#38bdf8" stroke="#0a0a0a" strokeWidth="1.5" />
       ))}
       <g transform={`translate(${pm[0]},${pm[1]}) rotate(${angle})`}>
-        <path d="M11 0 2 -2 -3 -11 -6 -11 -4 -2 -9 -1.500 -11 -4.500 -13 -4.500 -11.500 0 -13 4.500 -11 4.500 -9 1.500 -4 2 -6 11 -3 11 2 2Z" fill="#8fd0f5" />
+        <path d="M11 0 2 -2 -3 -11 -6 -11 -4 -2 -9 -1.500 -11 -4.500 -13 -4.500 -11.500 0 -13 4.500 -11 4.500 -9 1.500 -4 2 -6 11 -3 11 2 2Z" fill="#38bdf8" />
       </g>
     </svg>
   );

@@ -38,9 +38,9 @@ function Row({ label, value, align = "left" }: { label: string; value: React.Rea
 
 function Tear() {
   return (
-    <div className="relative my-4 border-t-2 border-dotted border-[#101f40]/60">
-      <span className="absolute -left-7 -top-[9px] h-4 w-4 rounded-full bg-[#101f40]" />
-      <span className="absolute -right-7 -top-[9px] h-4 w-4 rounded-full bg-[#101f40]" />
+    <div className="relative my-4 border-t-2 border-dotted border-[#0a0a0a]/30">
+      <span className="absolute -left-7 -top-[9px] h-4 w-4 rounded-full bg-[#0a0a0a]" />
+      <span className="absolute -right-7 -top-[9px] h-4 w-4 rounded-full bg-[#0a0a0a]" />
     </div>
   );
 }
@@ -55,28 +55,28 @@ export function FareTicket(p: FareTicketProps) {
   const to = airport(p.to);
 
   return (
-    <article className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[2rem] bg-[#101f40] p-3 text-white shadow-xl">
-      <header className="flex items-center justify-center gap-2 rounded-2xl bg-white py-4 text-[#101f40]">
+    <article className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[28px] border border-edge bg-[#0a0a0a] p-3 text-white shadow-xl">
+      <header className="flex items-center justify-center gap-2 rounded-2xl bg-[#f2f2f2] py-4 text-[#0a0a0a]">
         <Logo className="h-5 w-5" />
         <span className="font-display text-xl font-medium tracking-tight">Freza</span>
       </header>
 
       <div className="flex items-center justify-between px-4 pt-4 text-sm">
         <span>{p.protects === "drop" ? "Drop protection" : "Fare hold"}</span>
-        <span className="font-display font-medium text-[#8fd0f5]">
+        <span className="font-display font-medium text-white/70">
           {p.market ? (p.protects === "drop" ? "Ready to protect" : "Ready to freeze") : "Estimate only"}
         </span>
       </div>
 
       {from && to ? <RouteMap from={from} to={to} /> : null}
 
-      <div className="rounded-2xl bg-white px-4 py-4 text-[#101f40]">
+      <div className="rounded-2xl bg-[#f2f2f2] px-4 py-4 text-[#0a0a0a]">
         <div className="flex items-center gap-3">
           <Row label={from?.city ?? ""} value={p.from} />
-          <div className="flex flex-1 items-center gap-2 text-xs text-[#3b8fc4]">
-            <span className="h-px flex-1 bg-[#8fd0f5]" />
+          <div className="flex flex-1 items-center gap-2 text-xs text-[#555]">
+            <span className="h-px flex-1 bg-[#0a0a0a]/15" />
             {(p.cabin ?? "ECONOMY").replace("_", " ").toLowerCase()}
-            <span className="h-px flex-1 bg-[#8fd0f5]" />
+            <span className="h-px flex-1 bg-[#0a0a0a]/15" />
           </div>
           <Row label={to?.city ?? ""} value={p.to} align="right" />
         </div>
@@ -111,7 +111,7 @@ export function FareTicket(p: FareTicketProps) {
 
         <Tear />
 
-        <p className="text-center text-xs font-semibold uppercase tracking-widest">Not a ticket</p>
+        <p className="text-center text-xs font-medium uppercase tracking-widest">Not a ticket</p>
         <p className="mt-1 text-center text-xs text-[#5b6578]">
           {p.protects === "drop"
             ? "Pays if the cheapest fare on this route and date falls below this. It doesn't change your booking."
