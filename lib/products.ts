@@ -15,6 +15,9 @@ const ObservationSchema = z.object({
   evidence: z.string().optional(),
   signature: z.string().optional(),
   label: z.string().optional(),
+  /** Each source's reading behind a median settlement. */
+  sources: z.array(z.object({ source: z.string(), price: z.number(), publishTime: z.number() })).optional(),
+  spread: z.number().optional(),
 });
 
 export const RungSchema = z.object({

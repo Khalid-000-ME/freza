@@ -65,6 +65,8 @@ function toObservation(best) {
     evidence: best.evidence,
     signature: best.signature,
     label: `attested · ${best.adapter}`,
+    /* Kept so the settlement can tell sources apart from signed evidence. */
+    raw: best.raw,
   };
 }
 
@@ -77,7 +79,10 @@ function attestationNearest(assetId, atTs) {
 }
 
 async function getSettlement(asset, atTs) {
-  const obs = attestationNearest(asset.id, atTs);
+  /* The median across sources inside the window, else the nearest reading so
+     the stale-reading guard below can explain why it was refused. */
+  const { settlementReading } = require("../lib/settlement.cjs");
+  const obs = settlementReading({ expiryTs: atTs }, verifiedReadings(asset.id)) || attestationNearest(asset.id, atTs);
   if (!obs) {
     throw new Error(
       `No attested fare near ${new Date(atTs * 1000).toISOString()} for ${asset.id}. ` +
@@ -106,7 +111,12 @@ async function resolveProduct(client, product) {
   }
 
   log(`  settlement ${obs.price} ${product.priceCurrency} @ ${obs.publishTime} (${obs.sourceKind})`);
-  product.settlement = obs;
+  if (obs.sources) {
+    log(`  from ${obs.sources.length} source(s): ${obs.sources.map((x) => `${x.source} ${x.price}`).join(", ")}`);
+    if (obs.spread > 0.1) log(`  ! sources disagree by ${(obs.spread * 100).toFixed(1)}%; settling on the median`);
+  }
+  const { raw: _raw, ...kept } = obs;
+  product.settlement = kept;
   product.resolutionLog = product.resolutionLog || [];
 
   for (const rung of product.rungs) {
@@ -122,7 +132,7 @@ async function resolveProduct(client, product) {
       return false;
     }
     log(`  rung ${rung.index} K=${rung.strike.toFixed(4)} -> ${side.toUpperCase()}  ${tx}`);
-    const entry = { rung: rung.index, obs, side, tx };
+    const entry = { rung: rung.index, obs: kept, side, tx };
     product.resolutionLog.push(entry);
     appendResolutionLog({
       productId: product.id,
