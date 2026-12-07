@@ -69,13 +69,13 @@ export default function Home() {
 
           <dl className="mt-12 grid grid-cols-3 divide-x divide-edge-strong/60 rounded-2xl bg-surface/75 px-2 py-4 shadow-sm backdrop-blur">
             {[
-              [usd(RISE.quotedPremium, 0), `freezes a ${usd(FARE, 0)} fare`],
+              [usd(RISE.quotedPremium, 0), `freezes ${usd(FARE, 0)}`],
               ["14 days", "to decide"],
               [usd(maxPay, 0), "most it pays"],
             ].map(([v, k]) => (
-              <div key={k} className="px-5 sm:px-8">
+              <div key={k} className="whitespace-nowrap px-3 sm:px-8">
                 <dt className="sr-only">{k}</dt>
-                <dd className="stat text-2xl sm:text-3xl">{v}</dd>
+                <dd className="stat text-xl sm:text-3xl">{v}</dd>
                 <dd className="mt-0.5 text-xs text-dim">{k}</dd>
               </div>
             ))}
@@ -144,20 +144,20 @@ export default function Home() {
             <h2 className="font-display text-xl font-semibold">Where the fare ends, and what you get</h2>
             <p className="mt-1 text-sm text-dim">One seat on a {usd(FARE, 0)} fare. Freeze fee {usd(RISE.quotedPremium)}.</p>
           </div>
-          <div className="grid divide-y divide-edge sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="grid grid-cols-2 gap-px bg-edge sm:grid-cols-4">
             {OUTCOMES.map((o) => {
               const ticket = o.end - o.rise + RISE.quotedPremium;
               const flat = Math.abs(o.move) < 0.001;
               return (
-                <div key={o.end} className="px-6 py-6 sm:px-8">
+                <div key={o.end} className="bg-surface px-5 py-6 sm:px-8">
                   <p className="label">Fare ends</p>
-                  <p className="stat mt-1 text-3xl">{usd(o.end, 0)}</p>
+                  <p className="stat mt-1 text-2xl sm:text-3xl">{usd(o.end, 0)}</p>
                   <p className={`mt-1 text-xs font-medium ${o.move > 0 ? "text-down" : o.move < 0 ? "text-up" : "text-dim"}`}>
                     {flat ? "flat" : `${o.move > 0 ? "+" : ""}${pct(o.move, 0)}`}
                   </p>
                   <p className="mt-4 text-sm text-dim">Paid to you</p>
                   <p className="stat text-xl text-freza">{usd(o.rise, 2)}</p>
-                  <p className="mt-2 text-sm text-dim">Your ticket really costs</p>
+                  <p className="mt-2 text-sm text-dim">Ticket really costs</p>
                   <p className="stat text-xl">{usd(ticket, 2)}</p>
                 </div>
               );
