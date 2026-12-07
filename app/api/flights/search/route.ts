@@ -19,6 +19,8 @@ const Query = z.object({
 
 /* The free plan is 250 searches a month, so every answer is reused for hours. */
 const TTL_SECS = 6 * 3600;
+/* An empty answer is often a passing upstream failure; do not keep it long. */
+const EMPTY_TTL_SECS = 10 * 60;
 const CACHE_DIR = path.join(os.tmpdir(), "freza-fares");
 const memory = new Map<string, FlightResults>();
 const spent = new Map<string, number[]>();
@@ -41,7 +43,9 @@ async function cached(key: string): Promise<FlightResults | null> {
       .then((t) => JSON.parse(t) as FlightResults)
       .catch(() => null);
   }
-  return hit && now - hit.fetchedAt < TTL_SECS ? hit : null;
+  if (!hit) return null;
+  const ttl = hit.offers.length > 0 ? TTL_SECS : EMPTY_TTL_SECS;
+  return now - hit.fetchedAt < ttl ? hit : null;
 }
 
 export async function GET(req: Request) {
