@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 /**
- * Prototype tickets: a record of a demo booking, kept in this browser beside
+ * Tickets: a record of a booking, kept in this browser beside
  * the wallet that paid for it. The payment itself is a real devnet mUSDC
  * transfer; the ticket is not an airline booking.
  */
@@ -26,7 +26,7 @@ export type DemoTicket = {
   holdValueAtBooking: number;
   /** The fare when it was frozen, per seat. */
   heldFare?: number;
-  /** The cheapest fare on the day of booking, per seat (prototype sample). */
+  /** The cheapest fare on the day of booking, per seat (sampled). */
   fareAtBooking?: number;
   signature: string;
   bookedAt: number;
