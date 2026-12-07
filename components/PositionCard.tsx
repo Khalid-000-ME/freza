@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { PublicKey } from "@solana/web3.js";
-import { payout, rungsPaid, settlementSide, toRaw } from "@/lib/pricing";
+import { rungsPaid, settlementSide, toRaw } from "@/lib/pricing";
 import { countdown, price, usd } from "@/lib/format";
 import { SourceBadge } from "./SourceBadge";
 import { TxProgress, type TxStep } from "./TxProgress";
@@ -49,23 +49,30 @@ export function PositionCard({
   const [busy, setBusy] = useState(false);
 
   const step = product.cap / product.rungCount;
-  const held = Math.max(...balances, 0);
-  const notional = held / step;
-  const rungNotional = notional * step;
   const strikes = product.rungs.map((r) => r.strike);
 
+  /*
+   * Each YES token pays 1 mUSDC if its rung hits, and rungs do not all hold the
+   * same amount — tail rungs land less cover after price impact. So the payout
+   * is the SUM of what each winning rung actually holds, read from the chain,
+   * never a single balance multiplied by a count.
+   */
   const referencePrice = product.settlementPrice ?? livePrice;
-  const paidNow =
-    referencePrice !== null && referencePrice !== undefined
-      ? rungsPaid(referencePrice, strikes, product.direction)
-      : null;
-  const payoutNow =
-    referencePrice !== null && referencePrice !== undefined
-      ? payout(referencePrice, strikes, rungNotional, product.direction)
-      : null;
+  const hasPrice = referencePrice !== null && referencePrice !== undefined;
+  const paidNow = hasPrice ? rungsPaid(referencePrice, strikes, product.direction) : null;
+  const payoutNow = hasPrice
+    ? product.rungs.reduce(
+        (sum, r, i) =>
+          settlementSide(referencePrice, r.strike, product.direction) === "yes"
+            ? sum + (balances[i] ?? 0)
+            : sum,
+        0,
+      )
+    : null;
 
-  /* The lock held the attested fare for some whole number of seats. */
-  const seats = Math.max(1, Math.round(notional / product.spotAtCreation));
+  /* Seats, from the best-filled rung: each seat is fare x step of cover per rung. */
+  const best = Math.max(...balances, 0);
+  const seats = Math.max(1, Math.round(best / (product.spotAtCreation * step)));
 
   async function act(kind: "claim" | "unlock") {
     if (!burner.client || !burner.publicKey) return;
