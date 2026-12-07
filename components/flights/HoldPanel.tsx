@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { holdEstimate } from "@/lib/flights/decide";
 import { pct, usd } from "@/lib/format";
+import type { FlightOffer } from "@/lib/flights/serpapi.cjs";
 
 const FareTicket = dynamic(() => import("@/components/FareTicket").then((m) => m.FareTicket), {
   ssr: false,
@@ -21,6 +22,7 @@ export function HoldPanel(p: {
   cabin: string;
   travellers: number;
   cheapest: number;
+  selected: FlightOffer | null;
   sigma: number;
   hold: OpenHold;
 }) {
@@ -44,10 +46,17 @@ export function HoldPanel(p: {
         days={e.days}
         expiryTs={p.hold?.expiryTs}
         market={p.hold?.market}
+        flight={p.selected ?? undefined}
       />
 
       <div className="card">
-        <h3 className="font-display text-lg font-semibold">Freeze or wait?</h3>
+        <h3 className="font-display text-lg font-medium">Freeze or wait?</h3>
+        {p.selected && p.selected.price > fare ? (
+          <p className="mt-2 rounded-xl bg-surface-2 p-3 text-xs text-dim">
+            You picked a {usd(p.selected.price, 0)} flight. A hold tracks the route&apos;s cheapest fare
+            ({usd(fare, 0)}), so it pays if that fare rises, not this flight&apos;s.
+          </p>
+        ) : null}
         <dl className="mt-3 space-y-2 text-sm">
           {[
             [`Fee now (${pct(e.feePct)})`, usd(e.fee * n)],
@@ -57,7 +66,7 @@ export function HoldPanel(p: {
           ].map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4">
               <dt className="text-dim">{k}</dt>
-              <dd className="font-mono">{v}</dd>
+              <dd className="font-medium tabular-nums">{v}</dd>
             </div>
           ))}
         </dl>
@@ -67,8 +76,8 @@ export function HoldPanel(p: {
         </p>
 
         {p.hold ? (
-          <Link href={`/lock/${p.hold.productId}`} className="btn-primary mt-4 w-full">
-            Freeze this fare
+          <Link href={`/lock/${p.hold.productId}`} className="btn-accent mt-4 w-full">
+            Freeze {usd(fare, 0)} for {e.days} days
             <ArrowRight className="h-4 w-4" />
           </Link>
         ) : (

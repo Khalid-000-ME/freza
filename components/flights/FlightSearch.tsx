@@ -79,8 +79,15 @@ export function FlightSearch() {
   const [query, setQuery] = useState<Query | null>(null);
   const [sort, setSort] = useState<"price" | "duration">("price");
   const [limit, setLimit] = useState(15);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [today, setToday] = useState("");
   const results = useRef<HTMLDivElement>(null);
+  const saved = useQuery<{ mode: "saved" | "live"; routes: { from: Place; to: Place; date: string; cabin: Cabin }[] }>({
+    queryKey: ["saved-routes"],
+    queryFn: async () => (await fetch("/api/flights/saved")).json(),
+  });
+  const chips: [Place, Place, string][] =
+    saved.data?.mode === "saved" ? saved.data.routes.map((r) => [r.from, r.to, r.date]) : ROUTES;
   const panel = useRef<HTMLDivElement>(null);
   const watch = useWatchlist();
 
@@ -110,6 +117,8 @@ export function FlightSearch() {
     [data, sort],
   );
 
+  const selected = offers.find((o) => o.id === selectedId) ?? offers.find((o) => o.price === cheapest) ?? null;
+
   const observe = watch.observe;
   useEffect(() => {
     if (query && cheapest && data) observe(keyOf(query), cheapest, data.fetchedAt);
@@ -122,6 +131,7 @@ export function FlightSearch() {
     setCabin(q.cabin);
     setQuery(q);
     setLimit(15);
+    setSelectedId(null);
     setTimeout(() => results.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
 
@@ -132,7 +142,7 @@ export function FlightSearch() {
     <section id="flights" aria-label="Search flights">
       <div className="bg-navy py-14">
         <div className="shell">
-          <h2 className="font-display text-2xl font-bold text-white">Track a fare. Freeze it when you like.</h2>
+          <h2 className="font-display text-2xl font-medium text-white">Track a fare. Freeze it when you like.</h2>
 
           <form
             className="mt-6 flex flex-col gap-1 lg:flex-row"
@@ -206,7 +216,7 @@ export function FlightSearch() {
           </form>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            {ROUTES.map(([a, b, d]) => (
+            {chips.map(([a, b, d]) => (
               <button
                 key={`${a.iata}${b.iata}`}
                 type="button"
@@ -217,6 +227,11 @@ export function FlightSearch() {
               </button>
             ))}
           </div>
+          {saved.data?.mode === "saved" ? (
+            <p className="mt-3 text-xs text-white/70">
+              Showing saved real results from Google Flights while the app is being built. Live search is off.
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -273,7 +288,7 @@ export function FlightSearch() {
               <div className="card">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h3 className="font-display text-xl font-semibold">
+                    <h3 className="font-display text-xl font-medium">
                       {query.from.city} to {query.to.city}
                     </h3>
                     <p className="text-sm text-dim">
@@ -337,35 +352,62 @@ export function FlightSearch() {
               </div>
 
               <ul className="mt-3 space-y-3">
-                {offers.slice(0, limit).map((o) => (
-                  <li key={o.id} className="card flex flex-wrap items-center gap-x-5 gap-y-2">
-                    {o.logo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={o.logo} alt="" className="h-8 w-8 object-contain" />
-                    ) : (
-                      <Plane className="h-8 w-8 text-faint" />
-                    )}
-                    <div className="min-w-[10rem] flex-1">
-                      <p className="font-mono text-lg">
-                        {clock(o.segments[0].departs)} to {clock(o.segments[o.segments.length - 1].arrives)}
-                        {dayShift(o) > 0 ? <sup className="text-xs text-warn">+{dayShift(o)}</sup> : null}
-                      </p>
-                      <p className="text-xs text-faint">
-                        {o.airline} · {o.segments.map((s) => s.flightNumber).join(", ")}
-                      </p>
-                    </div>
-                    <div className="text-sm text-dim">
-                      <p>{duration(o.durationMins)}</p>
-                      <p className="text-xs text-faint">
-                        {o.stops === 0 ? "Direct" : `${o.stops} stop${o.stops > 1 ? "s" : ""} ${o.via.join(", ")}`}
-                      </p>
-                    </div>
-                    <div className="ml-auto text-right">
-                      <p className="font-mono text-xl">{usd(o.price * travellers, 0)}</p>
-                      <p className="text-xs text-faint">{travellers > 1 ? `${travellers} adults` : "per adult"}</p>
-                    </div>
-                  </li>
-                ))}
+                {offers.slice(0, limit).map((o) => {
+                  const isSel = selected?.id === o.id;
+                  return (
+                    <li key={o.id}>
+                      <button
+                        type="button"
+                        aria-expanded={isSel}
+                        onClick={() => {
+                          setSelectedId(o.id);
+                          if (window.innerWidth < 1024) panel.current?.scrollIntoView({ behavior: "smooth" });
+                        }}
+                        className={`card flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-left transition-shadow hover:shadow-md ${isSel ? "ring-2 ring-action" : ""}`}
+                      >
+                        {o.logo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={o.logo} alt="" className="h-9 w-9 rounded-full bg-surface-2 object-contain p-1" />
+                        ) : (
+                          <Plane className="h-9 w-9 rounded-full bg-surface-2 p-2 text-faint" />
+                        )}
+                        <div className="min-w-[10rem] flex-1">
+                          <p className="text-lg font-medium tabular-nums">
+                            {clock(o.segments[0].departs)} – {clock(o.segments[o.segments.length - 1].arrives)}
+                            {dayShift(o) > 0 ? <sup className="text-xs text-warn">+{dayShift(o)}</sup> : null}
+                          </p>
+                          <p className="text-xs text-faint">
+                            {o.airline} · {o.segments.map((sg) => sg.flightNumber).join(", ")}
+                          </p>
+                        </div>
+                        <div className="text-sm text-dim">
+                          <p>{duration(o.durationMins)}</p>
+                          <p className="text-xs text-faint">
+                            {o.stops === 0 ? "Direct" : `${o.stops} stop${o.stops > 1 ? "s" : ""} ${o.via.join(", ")}`}
+                          </p>
+                        </div>
+                        <div className="ml-auto text-right">
+                          <p className="text-xl font-medium tabular-nums">{usd(o.price * travellers, 0)}</p>
+                          <p className="text-xs text-faint">{travellers > 1 ? `${travellers} adults` : "per adult"}</p>
+                        </div>
+                        {isSel ? (
+                          <ol className="w-full space-y-2 border-t border-edge pt-3 text-sm">
+                            {o.segments.map((sg, i) => (
+                              <li key={i} className="flex flex-wrap justify-between gap-2">
+                                <span>
+                                  {sg.from} {clock(sg.departs)} → {sg.to} {clock(sg.arrives)}
+                                </span>
+                                <span className="text-faint">
+                                  {sg.airline} {sg.flightNumber}
+                                </span>
+                              </li>
+                            ))}
+                          </ol>
+                        ) : null}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
               {offers.length > limit ? (
                 <button type="button" className="btn btn-ghost mt-3 w-full" onClick={() => setLimit(limit + 15)}>
@@ -382,6 +424,7 @@ export function FlightSearch() {
                 cabin={query.cabin}
                 travellers={travellers}
                 cheapest={cheapest}
+                selected={selected}
                 sigma={data.sigma}
                 hold={data.hold}
               />

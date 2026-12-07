@@ -21,12 +21,14 @@ export type FareTicketProps = {
   expiryTs?: number;
   /** First market of an open ladder. Absent for an estimate. */
   market?: string;
+  /** The flight the traveller is looking at, for context. */
+  flight?: { airline: string; segments: { flightNumber: string; departs: string; arrives: string }[] };
 };
 
 function Row({ label, value, align = "left" }: { label: string; value: React.ReactNode; align?: "left" | "right" }) {
   return (
     <div className={align === "right" ? "text-right" : ""}>
-      <p className="font-display text-lg font-semibold leading-tight">{value}</p>
+      <p className="font-display text-lg font-medium leading-tight">{value}</p>
       <p className="text-xs text-[#5b6578]">{label}</p>
     </div>
   );
@@ -54,12 +56,12 @@ export function FareTicket(p: FareTicketProps) {
     <article className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[2rem] bg-[#101f40] p-3 text-white shadow-xl">
       <header className="flex items-center justify-center gap-2 rounded-2xl bg-white py-4 text-[#101f40]">
         <Logo className="h-5 w-5" />
-        <span className="font-display text-xl font-bold tracking-tight">Freza</span>
+        <span className="font-display text-xl font-medium tracking-tight">Freza</span>
       </header>
 
       <div className="flex items-center justify-between px-4 pt-4 text-sm">
         <span>Fare hold</span>
-        <span className="font-display font-semibold text-[#8fd0f5]">
+        <span className="font-display font-medium text-[#8fd0f5]">
           {p.market ? "Ready to freeze" : "Estimate only"}
         </span>
       </div>
@@ -76,6 +78,17 @@ export function FareTicket(p: FareTicketProps) {
           </div>
           <Row label={to?.city ?? ""} value={p.to} align="right" />
         </div>
+
+        {p.flight ? (
+          <div className="mt-4 flex justify-between gap-3">
+            <Row label={p.flight.airline} value={p.flight.segments.map((s) => s.flightNumber).join(" + ")} />
+            <Row
+              label="Departs – arrives"
+              value={`${p.flight.segments[0].departs.slice(11, 16)} – ${p.flight.segments[p.flight.segments.length - 1].arrives.slice(11, 16)}`}
+              align="right"
+            />
+          </div>
+        ) : null}
 
         <div className="mt-4 flex justify-between gap-3">
           <Row label="Flight date" value={p.date} />
