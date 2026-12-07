@@ -18,10 +18,27 @@ export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 80);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  /* On the landing page the bar sits inside the hero until you scroll. */
+  const merged = pathname === "/" && !scrolled && !open;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-edge bg-surface/85 backdrop-blur-xl">
-      <nav className="mx-auto flex h-16 w-[min(1400px,calc(100%-2rem))] items-center justify-between">
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,padding] duration-300 ${
+        merged ? "border-transparent bg-transparent pt-3 sm:pt-6" : "border-edge bg-surface/85 backdrop-blur-xl"
+      }`}
+    >
+      <nav
+        className={`mx-auto flex h-16 items-center justify-between transition-[width] duration-300 ${
+          merged ? "w-[calc(100%-3.5rem)] sm:w-[calc(100%-6rem)]" : "w-[min(1400px,calc(100%-2rem))]"
+        }`}
+      >
         <Link href="/" aria-label="Freza home">
           <Wordmark />
         </Link>

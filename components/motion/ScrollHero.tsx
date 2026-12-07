@@ -29,7 +29,7 @@ export function ScrollHero({
   const belowY = useTransform(scrollYProgress, [0, 1], ["70%", "45%"]);
 
   return (
-    <section ref={ref} className="relative bg-ink px-3 pb-3 pt-[4.75rem] sm:px-6 sm:pb-6">
+    <section ref={ref} className="relative bg-ink px-3 py-3 sm:p-6">
       <motion.div
         className="relative flex min-h-[calc(100svh-6rem)] items-center overflow-hidden rounded-[28px] sm:rounded-[40px]"
         style={reduce ? undefined : { marginInline: inset, borderRadius: radius }}
