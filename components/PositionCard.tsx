@@ -4,7 +4,6 @@ import { useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { payout, rungsPaid, settlementSide, toRaw } from "@/lib/pricing";
 import { countdown, price, usd } from "@/lib/format";
-import { formatDelivered } from "./DeliveredAmount";
 import { SourceBadge } from "./SourceBadge";
 import { TxProgress, type TxStep } from "./TxProgress";
 import type { useBurnerWallet } from "@/lib/useBurnerWallet";
@@ -14,16 +13,15 @@ export type HeldPosition = {
     id: string;
     assetId: string;
     label: string;
-    class: "fare" | "fx" | "crypto" | "equity";
+    class: "fare";
     direction: "up" | "down";
     priceCurrency: string;
-    deliveredCurrency?: string;
     expiryTs: number;
     spotAtCreation: number;
     cap: number;
     rungCount: number;
     status: "open" | "expired" | "resolved";
-    sourceKind: "pyth" | "attested" | "api" | "simulated";
+    sourceKind: "attested" | "simulated";
     settlementPrice?: number;
     rungs: Array<{ index: number; strike: number; market: string; yesMint: string }>;
   };
@@ -66,10 +64,8 @@ export function PositionCard({
       ? payout(referencePrice, strikes, rungNotional, product.direction)
       : null;
 
-  const lockedValue =
-    product.class === "fx" && product.deliveredCurrency
-      ? formatDelivered(notional * product.spotAtCreation, product.deliveredCurrency)
-      : `${price(product.spotAtCreation, product.priceCurrency)}`;
+  /* The lock held the attested fare for some whole number of seats. */
+  const seats = Math.max(1, Math.round(notional / product.spotAtCreation));
 
   async function act(kind: "claim" | "unlock") {
     if (!burner.client || !burner.publicKey) return;
@@ -132,8 +128,8 @@ export function PositionCard({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="font-semibold">{product.label}</h3>
-          <p className="text-xs text-slate-400">
-            {product.class === "fx" ? "Guaranteed to arrive" : "Locked price"}: {lockedValue}
+          <p className="text-xs text-dim">
+            Fare held at {usd(product.spotAtCreation)} × {seats} seat{seats > 1 ? "s" : ""}
           </p>
         </div>
         <SourceBadge kind={product.sourceKind} />
@@ -141,11 +137,11 @@ export function PositionCard({
 
       <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <div>
-          <p className="label">Covered</p>
-          <p className="font-semibold">{usd(notional, 0)}</p>
+          <p className="label">Fare held</p>
+          <p className="font-semibold">{usd(product.spotAtCreation)}</p>
         </div>
         <div>
-          <p className="label">{resolved ? "Settled at" : "Live now"}</p>
+          <p className="label">{resolved ? "Settled fare" : "Fare now"}</p>
           <p className="font-semibold">
             {referencePrice !== null && referencePrice !== undefined
               ? price(referencePrice, product.priceCurrency)
