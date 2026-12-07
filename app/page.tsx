@@ -4,6 +4,8 @@ import { ArrowRight, BadgeCheck, FileSignature, Lock, RotateCcw, TrendingDown, T
 import { BuiltWith } from "@/components/BuiltWith";
 import { FlightSearch } from "@/components/flights/FlightSearch";
 import { Logo } from "@/components/Logo";
+import { GrowBar, Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import { ScaleIn, ScrollHero } from "@/components/motion/ScrollHero";
 import { BRAND } from "@/config/brand";
 import { buildLadder, payout } from "@/lib/pricing";
 import { pct, usd } from "@/lib/format";
@@ -41,12 +43,15 @@ export default function Home() {
 
   return (
     <>
-      <section className="theme-light relative flex min-h-[92svh] items-center overflow-hidden bg-ink pt-28">
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <Image src="/hero.jpg" alt="" fill priority sizes="100vw" quality={90} className="object-cover" />
-          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-ink/80 to-ink/0" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.72)_0%,rgba(255,255,255,0.35)_38%,transparent_70%)]" />
-        </div>
+      <ScrollHero
+        background={
+          <>
+            <Image src="/hero.jpg" alt="" fill priority sizes="100vw" quality={90} className="object-cover" />
+            <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-ink/80 to-ink/0" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.72)_0%,rgba(255,255,255,0.35)_38%,transparent_70%)]" />
+          </>
+        }
+      >
 
         <div className="shell relative z-10 flex flex-col items-center text-center">
           <span className="chip bg-surface/80 backdrop-blur">
@@ -83,14 +88,14 @@ export default function Home() {
 
           <BuiltWith className="mt-10 justify-center" />
         </div>
-      </section>
+      </ScrollHero>
 
       <FlightSearch />
 
       {/* The ladder, drawn from the engine. */}
       <section className="shell py-20" id="proof">
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr]">
-          <div>
+          <Reveal>
             <p className="label text-freza">The mechanism</p>
             <h2 className="mt-3 font-display text-[clamp(1.9rem,4vw,2.75rem)] font-semibold leading-tight">
               Five steps of cover. Each one pays as the fare climbs past it.
@@ -103,9 +108,9 @@ export default function Home() {
             <Link href="/how-it-works" className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-freza hover:underline">
               Read the full mechanism <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-          </div>
+          </Reveal>
 
-          <div className="card p-6 sm:p-8">
+          <Reveal delay={0.12} className="card p-6 sm:p-8">
             <div className="flex items-baseline justify-between">
               <p className="font-medium">New Delhi → Dubai</p>
               <p className="text-sm text-dim">
@@ -120,9 +125,10 @@ export default function Home() {
                     <span className="text-xs font-medium tabular-nums text-freza opacity-70 transition-opacity group-hover:opacity-100">
                       +{usd(paidIfAbove, 0)}
                     </span>
-                    <div
-                      className="w-full rounded-t-xl bg-gradient-to-t from-freza to-freza/40 transition-all group-hover:to-freza/70"
-                      style={{ height: `${(i + 1) * 30}px` }}
+                    <GrowBar
+                      height={(i + 1) * 30}
+                      delay={0.15 + i * 0.1}
+                      className="w-full rounded-t-xl bg-gradient-to-t from-freza to-freza/40 transition-colors group-hover:to-freza/70"
                     />
                     <span className="text-xs tabular-nums text-dim">{usd(r.strike, 0)}+</span>
                   </div>
@@ -133,23 +139,23 @@ export default function Home() {
               Bars show what one seat is paid if the fare ends above each step. Priced at a measured {pct(SIGMA, 0)}{" "}
               yearly swing: fee {usd(RISE.quotedPremium)}.
             </p>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* What actually happens. */}
       <section className="shell pb-20">
-        <div className="card overflow-hidden p-0">
+        <Reveal className="card overflow-hidden p-0">
           <div className="border-b border-edge px-6 py-5 sm:px-8">
             <h2 className="font-display text-xl font-semibold">Where the fare ends, and what you get</h2>
             <p className="mt-1 text-sm text-dim">One seat on a {usd(FARE, 0)} fare. Freeze fee {usd(RISE.quotedPremium)}.</p>
           </div>
-          <div className="grid grid-cols-2 gap-px bg-edge sm:grid-cols-4">
+          <Stagger className="grid grid-cols-2 gap-px bg-edge sm:grid-cols-4">
             {OUTCOMES.map((o) => {
               const ticket = o.end - o.rise + RISE.quotedPremium;
               const flat = Math.abs(o.move) < 0.001;
               return (
-                <div key={o.end} className="bg-surface px-5 py-6 sm:px-8">
+                <StaggerItem key={o.end} className="bg-surface px-5 py-6 sm:px-8">
                   <p className="label">Fare ends</p>
                   <p className="stat mt-1 text-2xl sm:text-3xl">{usd(o.end, 0)}</p>
                   <p className={`mt-1 text-xs font-medium ${o.move > 0 ? "text-down" : o.move < 0 ? "text-up" : "text-dim"}`}>
@@ -159,26 +165,28 @@ export default function Home() {
                   <p className="stat text-xl text-freza">{usd(o.rise, 2)}</p>
                   <p className="mt-2 text-sm text-dim">Ticket really costs</p>
                   <p className="stat text-xl">{usd(ticket, 2)}</p>
-                </div>
+                </StaggerItem>
               );
             })}
-          </div>
-        </div>
+          </Stagger>
+        </Reveal>
       </section>
 
       {/* Two sides. */}
       <section className="bg-navy py-20 text-white">
         <div className="shell">
+          <Reveal>
           <p className="label text-white/60">Two sides of every route</p>
           <h2 className="mt-3 max-w-[24ch] font-display text-[clamp(1.9rem,4vw,2.75rem)] font-semibold leading-tight">
             Whichever way you&apos;re worried the fare moves, there&apos;s cover.
           </h2>
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
+          </Reveal>
+          <Stagger gap={0.15} className="mt-10 grid gap-4 md:grid-cols-2">
             {[
               { icon: TrendingUp, tag: "Haven't booked yet", title: "Freeze", fee: RISE.quotedPremium, body: "Paid as the fare rises above what you froze, up to 25%." },
               { icon: TrendingDown, tag: "Already booked", title: "Drop protection", fee: DROP.quotedPremium, body: "Paid as the fare falls below what you paid, down to 25%." },
             ].map(({ icon: Icon, tag, title, fee, body }) => (
-              <div key={title} className="rounded-[24px] bg-white/[0.06] p-7 ring-1 ring-white/10">
+              <StaggerItem key={title} className="rounded-[24px] bg-white/[0.06] p-7 ring-1 ring-white/10">
                 <div className="flex items-center justify-between">
                   <span className="rounded-full bg-white/10 px-3 py-1 text-xs text-white/80">{tag}</span>
                   <Icon className="h-5 w-5 text-white/70" />
@@ -188,9 +196,9 @@ export default function Home() {
                 <p className="mt-6 text-sm text-white/60">
                   On a {usd(FARE, 0)} fare <span className="stat ml-1 text-xl text-white">{usd(fee)}</span>
                 </p>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
           <p className="mt-6 max-w-[70ch] text-sm text-white/60">
             Selling both sides means travellers mostly pay each other: when the fare rises, drop-protection fees help pay
             the freezers, and the other way round.
@@ -200,10 +208,12 @@ export default function Home() {
 
       {/* Steps. */}
       <section className="shell py-20">
-        <h2 className="font-display text-[clamp(1.9rem,4vw,2.75rem)] font-semibold">Three steps. No wallet to install.</h2>
-        <ol className="mt-10 grid gap-4 md:grid-cols-3">
+        <Reveal>
+          <h2 className="font-display text-[clamp(1.9rem,4vw,2.75rem)] font-semibold">Three steps. No wallet to install.</h2>
+        </Reveal>
+        <Stagger className="mt-10 grid gap-4 md:grid-cols-3">
           {STEPS.map((s) => (
-            <li key={s.n} className="card relative overflow-hidden p-7">
+            <StaggerItem key={s.n} className="card relative overflow-hidden p-7">
               <span className="pointer-events-none absolute -bottom-6 right-2 select-none font-display text-[6rem] font-bold leading-none text-surface-2">
                 {s.n}
               </span>
@@ -212,26 +222,26 @@ export default function Home() {
               </span>
               <h3 className="relative mt-5 font-display text-lg font-semibold">{s.title}</h3>
               <p className="relative mt-1 text-sm text-dim">{s.body}</p>
-            </li>
+            </StaggerItem>
           ))}
-        </ol>
+        </Stagger>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stagger gap={0.07} className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {TRUST.map(({ icon: Icon, title, body }) => (
-            <div key={title} className="flex gap-3 rounded-[20px] bg-surface-2 p-5">
+            <StaggerItem key={title} className="flex gap-3 rounded-[20px] bg-surface-2 p-5">
               <Icon className="mt-0.5 h-5 w-5 shrink-0 text-freza" />
               <div>
                 <p className="text-sm font-medium">{title}</p>
                 <p className="mt-0.5 text-xs text-dim">{body}</p>
               </div>
-            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </section>
 
       {/* Closing call. */}
       <section className="shell pb-8">
-        <div className="relative overflow-hidden rounded-[32px] bg-text px-8 py-14 text-center text-surface sm:px-16">
+        <ScaleIn className="relative overflow-hidden rounded-[32px] bg-text px-8 py-14 text-center text-surface sm:px-16">
           <div className="pointer-events-none absolute inset-0 opacity-25" aria-hidden="true">
             <Image src="/hero.jpg" alt="" fill sizes="100vw" className="object-cover" />
           </div>
@@ -244,7 +254,7 @@ export default function Home() {
           <Link href="#flights" className="btn relative mt-8 bg-surface px-6 py-3 text-text hover:bg-surface-2">
             Search fares <ArrowRight className="h-4 w-4" />
           </Link>
-        </div>
+        </ScaleIn>
       </section>
     </>
   );
