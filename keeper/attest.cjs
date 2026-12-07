@@ -72,7 +72,8 @@ async function main() {
   const assetId = arg("asset");
   const manual = arg("manual", false) !== false;
   const opts = {
-    kind: manual ? "manual" : undefined,
+    kind: manual ? "manual" : arg("snapshot") ? "snapshot" : undefined,
+    snapshot: typeof arg("snapshot") === "string" ? arg("snapshot") : undefined,
     price: arg("price") ? Number(arg("price")) : undefined,
     note: typeof arg("note") === "string" ? arg("note") : undefined,
     observedAt: typeof arg("at") === "string" ? arg("at") : undefined,
