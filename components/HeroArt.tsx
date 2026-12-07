@@ -11,6 +11,8 @@ export function HeroBackground() {
   return (
     <div className="absolute inset-0 bg-black">
       <GradientASCII />
+      {/* Darken the top edge so the navbar reads over the gradient. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/70 to-transparent" />
       {/* A soft shade behind the words so they stay readable. */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_38%,rgba(0,0,0,0.82),rgba(0,0,0,0.35)_60%,rgba(0,0,0,0)_85%)]" />
     </div>

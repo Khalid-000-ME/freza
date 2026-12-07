@@ -102,11 +102,11 @@ export default function Home() {
           <Link href="#flights" className="btn-primary mt-8 px-8 py-4 text-lg">
             Find a fare to freeze
           </Link>
-          <div className="mt-7 flex items-center gap-5">
-            <span className="font-code text-sm text-faint">Built on</span>
+          <div className="mt-7 flex items-center gap-4 rounded-full border border-white/10 bg-black/45 px-5 py-2 backdrop-blur-md">
+            <span className="font-code text-sm text-white/65">Built on</span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brands/solana.svg" alt="Solana" className="h-4" />
-            <span className="font-code text-sm font-medium text-text">pm-AMM</span>
+            <span className="font-code text-sm font-medium text-white">pm-AMM</span>
           </div>
         </div>
       </ScrollHero>
