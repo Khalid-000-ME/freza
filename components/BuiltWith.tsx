@@ -32,7 +32,7 @@ export function BuiltWith({ className = "" }: { className?: string }) {
       ))}
       <a
         href="/how-it-works#ladder"
-        className="brand-mark font-mono text-xs tracking-tight text-text"
+        className="brand-mark font-mono text-xs tracking-tight text-current"
         title="pm-AMM"
       >
         pm-AMM
