@@ -15,7 +15,6 @@
     "attest": "node keeper/attest.cjs",
     "resolve": "node keeper/resolve.cjs",
     "index-traction": "node keeper/index-traction.cjs",
-    "demo": "node keeper/demo.cjs",
     "test:devnet": "FREZA_DEVNET_TESTS=1 vitest run tests/integration",
     "claim": "node keeper/claim.cjs",
     "measure-cu": "node keeper/measure-cu.cjs",
