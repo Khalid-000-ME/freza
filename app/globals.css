@@ -4,28 +4,32 @@
 
 /* Tokens. Nothing in a component hardcodes a hex value. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --ink: #07090d;
-  --surface: #0e1219;
-  --surface-2: #141a24;
-  --edge: #1e2733;
-  --edge-strong: #2b3747;
+  --ink: #f3f4f1;
+  --surface: #ffffff;
+  --surface-2: #f1f2ee;
+  --edge: #e6e7e2;
+  --edge-strong: #d3d5ce;
 
-  --text: #e8edf4;
-  --text-dim: #98a4b4;
-  --text-faint: #5e6b7c;
+  --text: #121417;
+  --text-dim: #4a5160;
+  --text-faint: #646b78;
 
-  --freza: #4cc9f0;
-  --freza-ink: #07090d;
-  --warn: #f5b74e;
-  --up: #4ade80;
-  --down: #f87171;
+  --freza: #0a6c96;
+  --freza-ink: #ffffff;
+  --warn: #9a5b00;
+  --up: #157a3c;
+  --down: #b42318;
+
+  /* The search band and its action button. */
+  --navy: #0b2142;
+  --action: #1a62e8;
 
   --radius-sm: 8px;
   --radius: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
 
   --step-0: 0.8125rem;
   --step-1: 0.9375rem;
@@ -75,6 +79,7 @@
     border-radius: var(--radius-lg);
     background: var(--surface);
     padding: 1.25rem;
+    box-shadow: 0 1px 2px rgb(16 24 40 / 0.04);
   }
 
   .btn {
@@ -82,8 +87,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: var(--radius);
-    padding: 0.75rem 1.1rem;
+    border-radius: 999px;
+    padding: 0.7rem 1.25rem;
     font-weight: 600;
     transition:
       background-color 180ms ease,
@@ -101,15 +106,15 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: var(--radius);
-    padding: 0.75rem 1.1rem;
+    border-radius: 999px;
+    padding: 0.7rem 1.25rem;
     font-weight: 600;
     transition:
       background-color 180ms ease,
       border-color 180ms ease,
       transform 180ms ease;
-    background: var(--freza);
-    color: var(--freza-ink);
+    background: var(--text);
+    color: var(--surface);
   }
 
   .btn-primary:disabled {
@@ -118,13 +123,13 @@
   }
 
   .btn-primary:hover:not(:disabled) {
-    background: #74d8f5;
+    background: #2a2f37;
   }
 
   .btn-ghost {
     border: 1px solid var(--edge-strong);
     color: var(--text);
-    background: transparent;
+    background: var(--surface);
   }
 
   .btn-ghost:hover:not(:disabled) {
@@ -169,23 +174,9 @@
   }
 }
 
-/* A white surface inside the dark theme: re-point the tokens, and every
-   component inside picks them up. */
+/* The hero sits on a white field rather than the page grey. */
 .theme-light {
   --ink: #ffffff;
-  --surface-2: #eef3f8;
-  --edge: #dde5ee;
-  --edge-strong: #c3d0de;
-  --text: #0b1220;
-  --text-dim: #3d4a5c;
-  --text-faint: #5e6b7c;
-  --freza: #0a6c96;
-  --freza-ink: #ffffff;
-  color: var(--text);
-}
-
-.theme-light .btn-primary:hover:not(:disabled) {
-  background: #085a7d;
 }
 
 @media (prefers-reduced-motion: reduce) {

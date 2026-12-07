@@ -169,7 +169,7 @@ export function PositionCard({
         </div>
       </div>
 
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-dim">
         {resolved
           ? "Resolved from the published observation. Claim burns each winning step for 1 mUSDC."
           : `Settles in ${countdown(product.expiryTs)}.`}
@@ -188,7 +188,7 @@ export function PositionCard({
       </div>
 
       {!resolved ? (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-faint">
           Unlocking returns the current market value of your cover, which may be less than you
           paid.
         </p>

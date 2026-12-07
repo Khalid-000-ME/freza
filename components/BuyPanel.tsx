@@ -126,7 +126,7 @@ export function BuyPanel({ quote, onDone }: { quote: Quote; onDone?: () => void 
       </button>
 
       {done ? (
-        <p className="text-sm text-emerald-300">
+        <p className="text-sm text-up">
           Frozen. It is in <a className="underline" href="/positions">My holds</a>.
         </p>
       ) : null}
@@ -134,7 +134,7 @@ export function BuyPanel({ quote, onDone }: { quote: Quote; onDone?: () => void 
       <TxProgress steps={steps} />
 
       {cu !== null ? (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-faint">
           Measured compute units for this buy: {cu.toLocaleString("en-US")} (limit {PUBLIC_CONFIG.cuLimit.toLocaleString("en-US")}).
         </p>
       ) : null}

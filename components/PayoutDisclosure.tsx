@@ -25,14 +25,14 @@ export function PayoutDisclosure({
   return (
     <div className="card">
       <h3 className="font-semibold">What this pays, exactly</h3>
-      <p className="mt-1 text-xs text-slate-400">
+      <p className="mt-1 text-xs text-dim">
         Cover is built from steps of {signedPct(stepPct, 2)}. You are paid one step at a time as
         the {moveWord}, and nothing beyond {signedPct(capPct, 1)} is covered. Between steps the
         lock under-pays by up to one step — that gap is real and it is yours.
       </p>
       <div className="mt-3 overflow-x-auto">
         <table className="num w-full text-sm">
-          <thead className="text-slate-400">
+          <thead className="text-dim">
             <tr>
               <th>If the {direction === "up" ? "price" : "rate"} moves</th>
               <th>Steps paid</th>
@@ -47,7 +47,7 @@ export function PayoutDisclosure({
                 <td>
                   {signedPct(r.movePct, 1)}
                   {priceCurrency ? (
-                    <span className="ml-2 text-xs text-slate-500">
+                    <span className="ml-2 text-xs text-faint">
                       {r.settlementPrice.toFixed(r.settlementPrice >= 1000 ? 0 : 2)} {priceCurrency}
                     </span>
                   ) : null}
@@ -55,7 +55,7 @@ export function PayoutDisclosure({
                 <td>{r.rungsPaid}</td>
                 <td className="text-freza">{usd(r.payout)}</td>
                 <td>{usd(r.trueLoss)}</td>
-                <td className={r.gap < -1e-9 ? "text-amber-300" : "text-slate-400"}>
+                <td className={r.gap < -1e-9 ? "text-warn" : "text-dim"}>
                   {usd(r.gap)}
                 </td>
               </tr>
@@ -63,7 +63,7 @@ export function PayoutDisclosure({
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="mt-3 text-xs text-faint">
         The premium is the most you can lose. There is no leverage and no margin call.
       </p>
     </div>

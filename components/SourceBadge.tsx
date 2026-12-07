@@ -3,14 +3,14 @@ type Kind = "attested" | "simulated";
 const COPY: Record<Kind, { text: string; cls: string; detail: string }> = {
   attested: {
     text: "Attested fare — see evidence",
-    cls: "bg-amber-500/15 text-amber-300",
+    cls: "bg-amber-100 text-amber-900",
     detail:
       "Settles from our own signed reading of the fare, with the raw evidence published. " +
       "That is a trusted operator, not a trustless oracle.",
   },
   simulated: {
     text: "SIMULATED FARE",
-    cls: "bg-red-500/20 text-red-300",
+    cls: "bg-red-100 text-red-800",
     detail: "Not a real fare. Offline UI mode — do not read anything into these numbers.",
   },
 };

@@ -32,10 +32,10 @@ export function usePrice(assetId: string | null) {
 export function PriceTicker({ assetId }: { assetId: string }) {
   const { data, isLoading } = usePrice(assetId);
 
-  if (isLoading) return <span className="text-sm text-slate-400">reading price…</span>;
+  if (isLoading) return <span className="text-sm text-dim">reading price…</span>;
   if (!data || data.error) {
     return (
-      <span className="text-sm text-amber-300">
+      <span className="text-sm text-warn">
         No usable price: {data?.error ?? "source unavailable"}
       </span>
     );
@@ -46,7 +46,7 @@ export function PriceTicker({ assetId }: { assetId: string }) {
       <span className="font-semibold">{price(data.price ?? 0, data.currency)}</span>
       {data.sourceKind ? <SourceBadge kind={data.sourceKind} /> : null}
       {data.usable === false ? (
-        <span className="text-amber-300 text-xs">unusable: {data.rejectedReason}</span>
+        <span className="text-warn text-xs">unusable: {data.rejectedReason}</span>
       ) : null}
     </span>
   );

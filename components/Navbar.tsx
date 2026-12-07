@@ -54,21 +54,21 @@ export function Navbar() {
           "rounded-lg border",
           scrolled
             ? "border-edge bg-surface/80 shadow-[0_1px_0_0_rgba(255,255,255,0.03)] backdrop-blur-xl"
-            : "theme-light border-transparent bg-transparent",
+            : "border-transparent bg-transparent",
         ].join(" ")}
       >
         <Link href="/" aria-label="Freza home">
           <Wordmark />
         </Link>
 
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden items-center gap-1 md:flex">
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               className={[
-                "text-xs transition-colors",
-                pathname.startsWith(l.href) ? "text-text" : "text-dim hover:text-text",
+                "rounded-full px-3 py-1.5 text-xs transition-colors",
+                pathname.startsWith(l.href) ? "bg-text text-surface" : "text-dim hover:bg-surface-2 hover:text-text",
               ].join(" ")}
             >
               {l.label}
