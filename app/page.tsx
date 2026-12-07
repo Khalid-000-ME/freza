@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, FileCheck2, Lock, RotateCcw } from "lucide-react";
 import { FlightSearch } from "@/components/flights/FlightSearch";
 import { HeroBackground, HeroGlobe } from "@/components/HeroArt";
 import { GrowBar, Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
@@ -40,21 +40,21 @@ const PIPELINE = [
 
 const GUARDRAILS = [
   {
-    logo: "/brands/solana.svg",
+    Icon: Lock,
     meta: "Solana · pm-AMM",
     title: "Paid from the market",
     body: "Each payout is locked in a pm-AMM market the moment you buy. Freza can't run short of it, and can't hold it back.",
     link: { label: "open routes", href: "/lock" },
   },
   {
-    mark: "#",
+    Icon: FileCheck2,
     meta: "signed · published",
     title: "Signed fare readings",
     body: "Every fare Freza settles on is fingerprinted, signed and published with the raw search behind it. Anyone can re-check it.",
     link: { label: "settlement log", href: "/api/resolution-log" },
   },
   {
-    mark: "↺",
+    Icon: RotateCcw,
     meta: "settle · refund",
     title: "Fee back if no reading",
     body: "If no valid fare is recorded around 12:00 UTC, nobody guesses which way it went. Every holder is refunded.",
@@ -220,12 +220,9 @@ export default function Home() {
           {GUARDRAILS.map((g) => (
             <StaggerItem key={g.title} className="card-muted flex flex-col px-9 py-9">
               <div className="flex items-center justify-between">
-                {g.logo ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={g.logo} alt="" className="h-6" />
-                ) : (
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-text font-code text-base text-ink">{g.mark}</span>
-                )}
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-edge bg-surface text-freza">
+                  <g.Icon className="h-5 w-5" strokeWidth={1.75} />
+                </span>
                 <span className="font-code text-sm text-faint">{g.meta}</span>
               </div>
               <h3 className="mt-8 text-[1.9rem] font-medium">{g.title}</h3>
