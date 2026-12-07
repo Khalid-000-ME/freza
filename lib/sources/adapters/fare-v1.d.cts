@@ -13,7 +13,7 @@ export function pinnedQuery(asset: AssetConfig): Record<string, string | number>
 export function fetchFare(
   asset: AssetConfig,
   opts?: {
-    kind?: "amadeus" | "manual";
+    kind?: "serpapi" | "manual";
     price?: number;
     screenshotSha256?: string;
     note?: string;

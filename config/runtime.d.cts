@@ -12,7 +12,7 @@ export const CONFIG: {
   resolveIntervalMins: number;
   minMarketDurationSecs: number;
   recommendedMinDurationSecs: number;
-  fare: { kind: "manual" | "amadeus" };
+  fare: { kind: "manual" | "serpapi" };
   keeperKeypair: string;
   allowSimulatedPrices: boolean;
 };
