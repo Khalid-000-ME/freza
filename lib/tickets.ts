@@ -38,9 +38,13 @@ export type DemoTicket = {
 
 const KEY = "freza-tickets";
 
+/** Bookings from here on paid the freeze out at booking. Older ones only left a deposit. */
+const PAID_AT_BOOKING_SINCE = 1796694982;
+
 function readAll(): DemoTicket[] {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "[]") as DemoTicket[];
+    const list = JSON.parse(localStorage.getItem(KEY) ?? "[]") as DemoTicket[];
+    return list.map((t) => (t.paidOut === undefined && t.bookedAt >= PAID_AT_BOOKING_SINCE ? { ...t, paidOut: true } : t));
   } catch {
     return [];
   }
