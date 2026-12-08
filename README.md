@@ -165,6 +165,15 @@ launchctl load ~/Library/LaunchAgents/app.freza.settle.plist   # logs: data/sett
 
 On Linux, the same thing from cron: `*/10 * * * * cd /path/to/freza && node keeper/settle-auto.cjs --once >> data/settle.log 2>&1`.
 
+Buying cover pushes a step's price up, and after enough freezes a route costs too much to sell. The rebalancer brings each step back to its target price with small desk trades (30 mUSDC a run at most). It calls the running app, so set `REBALANCE_SECRET` in `.env.local` and run it hourly:
+
+```bash
+npm run rebalance -- --dry   # report only
+sed "s#__ROOT__#$PWD#g; s#__NODE__#$(which node)#g" scripts/app.freza.rebalance.plist \
+  > ~/Library/LaunchAgents/app.freza.rebalance.plist
+launchctl load ~/Library/LaunchAgents/app.freza.rebalance.plist   # logs: data/rebalance.log
+```
+
 More sources make the median harder to bend. Read the fare off other booking sites in the window:
 
 ```bash

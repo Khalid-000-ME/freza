@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Runs the Freza rebalancer hourly while this Mac is on. Needs the app running (APP_URL, default localhost:3000).
+  Install:  sed "s#__ROOT__#$PWD#g; s#__NODE__#$(which node)#g" scripts/app.freza.rebalance.plist > ~/Library/LaunchAgents/app.freza.rebalance.plist
+            launchctl load ~/Library/LaunchAgents/app.freza.rebalance.plist
+  Logs:     data/rebalance.log
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>app.freza.rebalance</string>
+  <key>WorkingDirectory</key><string>__ROOT__</string>
+  <key>ProgramArguments</key>
+  <array><string>__NODE__</string><string>keeper/rebalance.cjs</string></array>
+  <key>StartInterval</key><integer>3600</integer>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>__ROOT__/data/rebalance.log</string>
+  <key>StandardErrorPath</key><string>__ROOT__/data/rebalance.log</string>
+</dict>
+</plist>
