@@ -9,7 +9,7 @@
  * See burner.ts for the DEVNET-ONLY caveat.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Connection, Keypair } from "@solana/web3.js";
+import { Connection, Keypair, Transaction } from "@solana/web3.js";
 import type { PmAmmClient } from "@pm-amm/sdk";
 import {
   DEVNET,
@@ -93,8 +93,22 @@ export function useBurnerWallet(opts: { storageKey?: string; rpc?: string } = {}
     return fund.funded ? null : fund.reason;
   }, [connection, keypair]);
 
+  /** Co-sign a transaction someone else built (e.g. the desk) and send it. */
+  const signAndSend = useCallback(
+    async (base64: string) => {
+      if (!keypair) throw new Error("No wallet yet.");
+      const tx = Transaction.from(Buffer.from(base64, "base64"));
+      tx.partialSign(keypair);
+      const sig = await connection.sendRawTransaction(tx.serialize());
+      await connection.confirmTransaction(sig, "confirmed");
+      return sig;
+    },
+    [connection, keypair],
+  );
+
   return {
     topUp,
+    signAndSend,
     publicKey,
     client,
     connection,
