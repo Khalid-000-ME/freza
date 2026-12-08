@@ -13,3 +13,13 @@ export const DEMO_RISE = 0.2;
 export const BOOKING_DEPOSIT = 1;
 
 export const fareAtBooking = (heldFare: number) => Math.round(heldFare * (1 + DEMO_RISE) * 100) / 100;
+
+/**
+ * The desk's cut when it buys a freeze back at booking. It pays for the risk
+ * the desk takes on: the fare can fall back before settlement, and then the
+ * cover it bought is worth nothing.
+ */
+export const DESK_MARGIN = 0.04;
+
+/** What the desk pays now for cover worth `value` at today's fare. */
+export const cashoutFor = (value: number) => Math.floor(value * (1 - DESK_MARGIN) * 100) / 100;
