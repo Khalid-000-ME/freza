@@ -276,7 +276,10 @@ export default function PitchDeck() {
             </div>
             <h2 className="mt-10 text-[110px] font-medium leading-[0.95] tracking-[-0.05em]">Freeze the fare.</h2>
             <p className="mt-6 text-[30px] text-dim">Book when you&apos;re ready. Get paid if it moved.</p>
-            <div className="mt-12">
+            <a href="https://freza.luffyy.tech" target="_blank" rel="noreferrer" className="mt-10 font-code text-[28px] text-freza hover:underline">
+              freza.luffyy.tech
+            </a>
+            <div className="mt-8">
               <BuiltOnSolana />
             </div>
           </div>
