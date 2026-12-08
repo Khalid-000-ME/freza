@@ -163,8 +163,8 @@ export async function buildQuote(
 
   if (paid > notional * CONFIG.maxPremiumPct) {
     throw new QuoteRejected(
-      `Premium ${paid.toFixed(2)} exceeds ${(CONFIG.maxPremiumPct * 100).toFixed(0)}% of notional. ` +
-        `The pool is quoting far above fair value — refusing to sell this lock.`,
+      `Freezing this fare costs more than it should right now ($${paid.toFixed(2)}, over ` +
+        `${(CONFIG.maxPremiumPct * 100).toFixed(0)}% of the fare), so we won't sell it. Try again later.`,
     );
   }
 
