@@ -62,6 +62,7 @@ export default function HowItWorks() {
           { id: "ladder", t: "The ladder" },
           { id: "moves", t: "How fares actually move" },
           { id: "pays", t: "What a hold pays, exactly" },
+          { id: "booking", t: "Booking: paid on the spot" },
           { id: "settlement", t: "Where the fare comes from" },
           { id: "others", t: "Who else does this" },
           ].map((x, i) => (
@@ -151,15 +152,53 @@ export default function HowItWorks() {
           <li>It pays in steps of 5%, so between steps it can under-pay by up to one step.</li>
           <li>It stops at 25%. A rise beyond that is not covered.</li>
           <li>The fee is the most you can lose. There is no leverage and no margin call.</li>
-          <li>It pays cash. It does not book or hold a seat — you still buy the ticket.</li>
+          <li>It pays cash. It does not hold a seat — the ticket is still bought from the airline.</li>
         </ul>
         <p className="mt-2 text-dim">
           The exact table is shown on the screen before you pay.
         </p>
       </section>
 
-      <section className="card scroll-mt-28 p-7 sm:p-9" id="settlement">
+      <section className="card scroll-mt-28 p-7 sm:p-9" id="booking">
         <p className="label text-text">06</p>
+        <h2 className="mt-1 text-[clamp(1.6rem,2.6vw,2.1rem)] font-medium">Booking: paid on the spot</h2>
+        <p className="mt-2 text-dim">
+          A freeze settles when the hold ends, but you book when the fare is right. So when you
+          book through Freza, the <strong>Freza desk</strong> buys your freeze from you in the same
+          transaction and pays you in mUSDC there and then. The desk keeps the cover until the
+          hold ends and collects whatever it pays.
+        </p>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-dim">
+          <li>
+            <strong>What it pays.</strong> Each step at its market price today: the chance it still
+            pays when the hold ends, from today&apos;s real fare, the route&apos;s swings and the days
+            left — the same maths that priced your freeze. A step the fare has passed pays more as the
+            end nears; one it hasn&apos;t passed yet still pays a little.
+          </li>
+          <li>
+            <strong>The desk&apos;s cut: 30%.</strong> If the fare falls back before the hold ends,
+            the cover the desk bought pays nothing. Replaying every hold on real fare histories, the
+            desk breaks even at a 26.7% cut; 30% leaves a buffer.
+          </li>
+          <li>
+            <strong>Limits that grow with the desk.</strong> It pays out at most 40% of its reserve
+            in a day, carries at most 25% of its reserve on one flight, and always keeps a floor
+            back. Only payouts that actually go out count toward the daily limit.
+          </li>
+          <li>
+            <strong>Prices that stay fair.</strong> Every freeze pushes its steps&apos; prices up. An
+            hourly rebalancer sells the cover the desk holds, or buys the other side, until each step
+            is back at its fair price — on a budget per hold and per day, so payouts come first.
+          </li>
+        </ul>
+        <p className="mt-2 text-dim">
+          Drop protection has nothing to book: it is for a fare you already paid, and it pays at the
+          end of the hold if the fare has fallen.
+        </p>
+      </section>
+
+      <section className="card scroll-mt-28 p-7 sm:p-9" id="settlement">
+        <p className="label text-text">07</p>
         <h2 className="mt-1 text-[clamp(1.6rem,2.6vw,2.1rem)] font-medium">Where the fare comes from</h2>
         <p className="mt-2 text-dim">
           No oracle publishes the price of one route on one date. So Freza reads it: the operator
@@ -190,18 +229,18 @@ export default function HowItWorks() {
             target="_blank"
             rel="noreferrer"
           >
-            Every settlement, with the fare and its evidence →
+            Every settlement and the fare it used →
           </a>
         </p>
       </section>
 
       <section className="card scroll-mt-28 p-7 sm:p-9" id="others">
-        <p className="label text-text">07</p>
+        <p className="label text-text">08</p>
         <h2 className="mt-1 text-[clamp(1.6rem,2.6vw,2.1rem)] font-medium">Who else does this</h2>
         <ul className="mt-2 space-y-2 text-dim">
           <li>
             <strong>Hopper Price Freeze</strong> holds a fare for a deposit and covers a rise. It
-            is off-chain, backed by Hopper&apos;s balance sheet, and Hopper holds the seat.
+            is off-chain, backed by Hopper&apos;s balance sheet. Freza&apos;s cover is open markets; its desk only buys it back at booking.
           </li>
           <li>
             <strong>Airline fare holds</strong> keep a fare for 24–72 hours, on that airline only.

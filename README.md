@@ -42,10 +42,12 @@ mostly pay each other — whichever way the fare moves, the other side's fees he
 2. **Choose seats.** The hold covers that fare for each seat.
 3. **Pay the fee.** For a 14-day hold it is about 7% of the fare, priced on the route's measured swings.
 4. **If the fare rises, you are paid.** In steps of 5%, up to 25% above the fare you held.
+5. **Book when you're ready, and get paid on the spot.** See [Booking](#booking-the-desk-pays-on-the-spot).
 
 | Route | Fare | Hold for 14 days |
 |---|---|---|
 | Delhi → Dubai, economy | $230 | $15.76 (6.85%) |
+| Chennai → Singapore, economy | $167 | $13.65 (8.2%) |
 
 The fee is computed by [`lib/pricing-core.cjs`](lib/pricing-core.cjs), the same file the keeper
 and the tests use. It prices each route on its own measured 14-day fare swings (never below 75% a
@@ -53,7 +55,31 @@ year, the level measured on real Google Flights histories) and adds the expected
 part of a hold that falls in the last three weeks before departure. A hold whose fee would pass 15%
 of the fare is not sold. `node scripts/backtest-holds.cjs` replays every past 14-day hold on the
 saved routes: at the original 35% guess the holds paid out 1.5–1.8× their fees; at measured
-volatility, 0.74–0.78×. Freza pays cash; it does not book or hold the seat — you still buy the ticket.
+volatility, 0.74–0.78×. Freza pays cash; it does not hold the seat — the ticket is bought from the airline.
+
+New York → Los Angeles is configured but off: it departs in holiday week, six days after a hold
+would end, so the model expects the fare to keep climbing and a freeze would cost nearly what it
+covers. Holds suit flights that leave well after the hold ends.
+
+## Booking: the desk pays on the spot
+
+A freeze settles when the hold ends, but people book when the fare is right. So booking through
+Freza cashes the freeze out: in **one transaction** the customer's cover tokens go to the Freza desk
+(the keeper wallet) and the desk pays mUSDC back ([`app/api/book`](app/api/book/route.ts)).
+
+- **Price.** Each step at its market price today — the model's chance it still pays at the end of
+  the hold, from today's real fare (one live search per route per day,
+  [`lib/bookingFare.ts`](lib/bookingFare.ts)), the route's volatility and the days left — less the
+  desk's **30% cut** ([`lib/desk.ts`](lib/desk.ts)). `node scripts/measure-desk-margin.cjs` replays
+  every hold on the saved histories, booked on each day the fare had risen: the desk breaks even at
+  a 26.7% cut (paying a flat share of the settle-today value instead needs 29.9%).
+- **Limits.** At most 40% of the desk's reserve paid out a day (`DESK_DAILY_SHARE`), at most 25%
+  carried on one flight (`DESK_FLIGHT_SHARE`), and never below a 50 mUSDC floor.
+- **Only real payouts count.** The server builds an offer, the customer signs it and hands it back,
+  and the server checks it is that offer, adds the desk's signature and sends it
+  ([`app/api/book/send`](app/api/book/send/route.ts)). Unsent offers stop counting after two minutes;
+  signed ones are checked on chain first ([`lib/deskLedger.ts`](lib/deskLedger.ts)).
+- **Drop protection** has nothing to book: it is for a fare already paid, and settles at the end.
 
 ## Built on pm-AMM
 
@@ -165,13 +191,23 @@ launchctl load ~/Library/LaunchAgents/app.freza.settle.plist   # logs: data/sett
 
 On Linux, the same thing from cron: `*/10 * * * * cd /path/to/freza && node keeper/settle-auto.cjs --once >> data/settle.log 2>&1`.
 
-Buying cover pushes a step's price up, and after enough freezes a route costs too much to sell. The rebalancer brings each step back to its target price with small desk trades (30 mUSDC a run at most). It calls the running app, so set `REBALANCE_SECRET` in `.env.local` and run it hourly:
+Buying cover pushes a step's price up, and after enough freezes a route costs too much to sell. The rebalancer brings each step back to its target price with small desk trades: it sells cover the desk bought at booking first, and buys the other side otherwise, spending at most 10 mUSDC per hold a run and 60 a day, and never taking the reserve below 300 (`REBALANCE_HOLD_BUDGET`, `REBALANCE_DAILY_BUDGET`, `REBALANCE_FLOOR`). It calls the running app, so set `REBALANCE_SECRET` in `.env.local` and run it hourly:
 
 ```bash
 npm run rebalance -- --dry   # report only
 sed "s#__ROOT__#$PWD#g; s#__NODE__#$(which node)#g" scripts/app.freza.rebalance.plist \
   > ~/Library/LaunchAgents/app.freza.rebalance.plist
 launchctl load ~/Library/LaunchAgents/app.freza.rebalance.plist   # logs: data/rebalance.log
+```
+
+Fare histories drive the volatility and the desk's cut, and Google returned none for Delhi → Dubai.
+`npm run record-fares` saves each route's cheapest fare once a day ([`lib/fareHistory.cjs`](lib/fareHistory.cjs)),
+reusing the day's booking search when there was one, so at most one search per route a day:
+
+```bash
+sed "s#__ROOT__#$PWD#g; s#__NODE__#$(which node)#g" scripts/app.freza.record-fares.plist \
+  > ~/Library/LaunchAgents/app.freza.record-fares.plist
+launchctl load ~/Library/LaunchAgents/app.freza.record-fares.plist   # logs: data/record-fares.log
 ```
 
 More sources make the median harder to bend. Read the fare off other booking sites in the window:
@@ -199,6 +235,7 @@ only if those files move to a small database or object store that the keeper als
 
 ```
 app/                 landing · /lock (routes, then seats → review) · /positions · /how-it-works · /tickets · /wallet
+app/api/book         the desk's offer at booking; book/send checks, co-signs and sends it
 components/          LockFlow · BuyPanel · PayoutDisclosure · PositionCard · Hash · Navbar · …
 lib/
   pricing-core.cjs   the pricing engine, shared by app, keeper and tests
@@ -206,7 +243,11 @@ lib/
   buy.cjs            one swap per rung, compute budget, adaptive slippage floor
   sources/           PriceSource · attested fares (+ fare-v1 adapter) · simulated
   canonical.cjs      attestation signing and verification
-keeper/              attest · create-products · resolve · claim · measure-cu · prove-claim
+  desk.ts            what the desk pays for cover at booking
+  deskLedger.ts      the desk's daily payouts, offered and sent
+  rebalance.ts       brings step prices back to fair value
+  fareHistory.cjs    daily fare histories, Google's and our own
+keeper/              attest · create-products · resolve · claim · measure-cu · prove-claim · rebalance · record-fares
 config/assets.cjs    one row per route
 programs/price_lock/ Phase 2 Anchor program
 ```
