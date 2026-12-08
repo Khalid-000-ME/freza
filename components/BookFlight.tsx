@@ -14,6 +14,7 @@ import { txUrl } from "@/lib/explorer";
 import { usd } from "@/lib/format";
 import type { FlightOffer } from "@/lib/flights/serpapi.cjs";
 import { referenceFrom, type DemoTicket } from "@/lib/tickets";
+import { Logo } from "./Logo";
 import type { useBurnerWallet } from "@/lib/useBurnerWallet";
 import { BOOKING_DEPOSIT, DEMO_RISE, fareAtBooking } from "@/lib/demoFare";
 import { settlementSide } from "@/lib/pricing";
@@ -227,14 +228,18 @@ export function BoardingPass({ t }: { t: DemoTicket }) {
   const ticket = t.pricePerSeat * t.seats;
   const paid = Math.max(0, ticket - t.holdValueAtBooking);
   return (
-    <div className="relative flex flex-col overflow-hidden rounded-[24px] text-[#0a0a0a] drop-shadow-[0_20px_40px_rgba(0,0,0,0.45)] sm:flex-row">
+    <div className="relative flex flex-col overflow-hidden rounded-[24px] text-[#0a0a0a] ring-1 ring-white/15 drop-shadow-[0_20px_40px_rgba(0,0,0,0.45)] sm:flex-row">
+      {/* Black brand panel */}
+      <div className="flex items-center justify-between bg-[#0a0a0a] px-5 py-3 text-white sm:w-16 sm:flex-col sm:justify-between sm:px-0 sm:py-5">
+        <Logo className="h-7 w-7" />
+        <span className="font-code text-[0.65rem] uppercase tracking-[0.3em] text-white/70 sm:[writing-mode:vertical-rl] sm:rotate-180">Freza</span>
+      </div>
+
       {/* Main pass */}
       <div className="flex-1 bg-[#f4f4f2] px-6 pb-6 pt-5">
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-2 text-sm font-medium">
-            <Plane className="h-4 w-4 -rotate-45" /> Freza
-          </span>
-          <span className="rounded-full bg-[#0a0a0a]/[0.06] px-2.5 py-1 font-code text-[0.65rem] uppercase tracking-[0.16em] text-[#0a0a0a]/60">
+          <span className="truncate text-xs text-[#0a0a0a]/55">{t.airline}</span>
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-[#0a0a0a]/[0.06] px-2.5 py-1 font-code text-[0.65rem] uppercase tracking-[0.16em] text-[#0a0a0a]/60">
             Boarding pass
           </span>
         </div>
@@ -268,13 +273,12 @@ export function BoardingPass({ t }: { t: DemoTicket }) {
           ))}
         </dl>
 
-        <div className="mt-5 flex items-center justify-between rounded-2xl bg-[#0a0a0a]/[0.05] px-4 py-3 text-sm">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl bg-[#0a0a0a]/[0.05] px-4 py-3 text-sm">
           <span className="whitespace-nowrap text-xs text-[#0a0a0a]/60">
             Ticket {usd(ticket)} <span className="text-[#15803d]">− {usd(t.holdValueAtBooking)}</span>
           </span>
           <span className="whitespace-nowrap font-medium">You paid {usd(paid)}</span>
         </div>
-        <p className="mt-3 truncate text-xs text-[#0a0a0a]/45">{t.airline}</p>
       </div>
 
       {/* Perforation, with a notch cut at each end */}
