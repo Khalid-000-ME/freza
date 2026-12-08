@@ -56,6 +56,28 @@ export function PositionCard({
   const { product, balances, livePrice } = position;
   const [steps, setSteps] = useState<TxStep[]>([]);
   const [busy, setBusy] = useState(false);
+  const [cashing, setCashing] = useState<string | null>(null);
+
+  /* Booked before booking paid out: hand the cover to the desk for its value now. */
+  async function cashOut() {
+    if (!burner.publicKey) return;
+    setCashing("Collecting…");
+    try {
+      const r = await fetch("/api/book", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ wallet: burner.publicKey.toBase58(), productId: product.id }),
+      });
+      const quote = await r.json();
+      if (!r.ok) throw new Error(quote.error ?? "could not collect");
+      await burner.signAndSend(quote.tx);
+      await burner.refresh();
+      setCashing(null);
+      onChanged?.();
+    } catch (e) {
+      setCashing(e instanceof Error ? e.message.slice(0, 140) : String(e));
+    }
+  }
   const [booking, setBooking] = useState(false);
 
   const step = product.cap / product.rungCount;
@@ -256,6 +278,11 @@ export function PositionCard({
             Book this flight
           </button>
         ) : null}
+        {ticket && !resolved ? (
+          <button type="button" className="btn-primary" disabled={cashing === "Collecting…"} onClick={cashOut}>
+            {cashing === "Collecting…" ? "Collecting…" : "Collect payout now"}
+          </button>
+        ) : null}
         {resolved ? (
           <button type="button" className="btn-primary" disabled={busy} onClick={() => act("claim")}>
             {busy ? "Claiming…" : `Claim ${payoutNow ? usd(payoutNow) : ""}`}
@@ -269,7 +296,9 @@ export function PositionCard({
           {resolved
             ? "Claim burns each winning step for 1 mUSDC."
             : ticket
-              ? `Booked. This hold keeps running and pays out on ${new Date(product.expiryTs * 1000).toISOString().slice(0, 10)}; claim it here then.`
+              ? cashing && cashing !== "Collecting…"
+                ? cashing
+                : "Booked before booking paid out. Collect now and the desk pays this freeze's value at today's fare, less 4%; the hold then closes."
               : "Unlocking sells your cover back at today's market value, which may be less than you paid."}
         </p>
       </footer>
