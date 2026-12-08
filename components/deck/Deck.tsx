@@ -74,7 +74,7 @@ export function Deck({ slides, label = "technical deck", mark = false }: { slide
         ))}
 
         {/* Pitch: the mark top right on every slide but the title. */}
-        {mark && i > 0 ? (
+        {mark && i > 0 && i < n - 1 ? (
           <div className="pointer-events-none absolute right-16 top-14 flex items-center gap-3">
             <Logo className="h-14 w-14 rounded-[14px] shadow-[0_0_48px_rgba(56,189,248,0.35)] ring-1 ring-white/20" />
             <span className="text-[30px] font-medium tracking-[-0.03em]">Freza</span>

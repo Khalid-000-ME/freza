@@ -30,6 +30,24 @@ function moves(prices: number[]) {
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
+/** "Built on Solana", with Solana's three-bar mark. */
+function BuiltOnSolana() {
+  return (
+    <div className="inline-flex items-center gap-3 rounded-full border border-white/20 bg-black/50 px-5 py-2.5 backdrop-blur">
+      <svg viewBox="0 0 398 312" className="h-5 w-auto" aria-hidden>
+        <defs>
+          <linearGradient id="sol" x1="360" y1="-37" x2="141" y2="383" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#00FFA3" />
+            <stop offset="1" stopColor="#DC1FFF" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#sol)" d="M64.6 237.9c2.4-2.4 5.7-3.8 9.2-3.8h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1l62.7-62.7zM64.6 3.8C67.1 1.4 70.4 0 73.8 0h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 3.8zM333.1 120.1c-2.4-2.4-5.7-3.8-9.2-3.8H6.5c-5.8 0-8.7 7-4.6 11.1l62.7 62.7c2.4 2.4 5.7 3.8 9.2 3.8h317.4c5.8 0 8.7-7 4.6-11.1l-62.7-62.7z" />
+      </svg>
+      <span className="text-[18px] font-medium">Built on Solana</span>
+    </div>
+  );
+}
+
 function Check({ yes, children }: { yes: boolean; children: React.ReactNode }) {
   return (
     <p className={`flex items-start gap-3 text-[18px] leading-[1.45] ${yes ? "text-text" : "text-faint"}`}>
@@ -77,6 +95,9 @@ export default function PitchDeck() {
             <p className="mt-7 max-w-[40ch] text-[28px] leading-[1.45] text-dim">
               Book when you&apos;re ready. Get paid if it moved.
             </p>
+            <div className="mt-8">
+              <BuiltOnSolana />
+            </div>
           </div>
         </div>
       ),
@@ -249,13 +270,15 @@ export default function PitchDeck() {
         <div className="relative h-full">
           <HeroBackground />
           <div className="relative flex h-full flex-col items-center justify-center px-16 text-center">
-            <h2 className="max-w-[22ch] text-[84px] font-medium leading-[1] tracking-[-0.045em]">
-              Every route. Inside every booking flow.
-            </h2>
-            <p className="mt-8 max-w-[52ch] text-[24px] leading-[1.5] text-dim">
-              Any route opened on demand, more fare sources, and a freeze button on the sites where people already book.
-            </p>
-            <p className="mt-14 text-[40px] font-medium text-freza">Freeze the fare.</p>
+            <div className="relative">
+              <div className="absolute inset-[-40%] rounded-full bg-freza/25 blur-[60px]" aria-hidden />
+              <Logo className="relative h-[150px] w-[150px] rounded-[34px] shadow-[0_0_80px_rgba(56,189,248,0.35)] ring-1 ring-white/20" />
+            </div>
+            <h2 className="mt-10 text-[110px] font-medium leading-[0.95] tracking-[-0.05em]">Freeze the fare.</h2>
+            <p className="mt-6 text-[30px] text-dim">Book when you&apos;re ready. Get paid if it moved.</p>
+            <div className="mt-12">
+              <BuiltOnSolana />
+            </div>
           </div>
         </div>
       ),
