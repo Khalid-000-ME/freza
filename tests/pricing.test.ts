@@ -150,7 +150,7 @@ describe("§5.6 test vectors", () => {
 
   const vectors: Vec[] = [
     {
-      name: "PRIMARY fare DEL->DXB economy",
+      name: "PRIMARY fare economy example",
       input: { spot: 8000, sigma: 0.35, days: 14, notional: 8000, cap: 0.25, rungCount: 5, direction: "up" },
       rungNotional: 400,
       rungs: [

@@ -11,9 +11,8 @@ import type { Observation, PriceSource } from "./index";
  * (PRD §7.3).
  */
 const ANCHORS: Record<string, number> = {
-  "fare-del-dxb-eco": 96,
-  "fare-del-bom-eco": 42,
-  "fare-bom-lhr-eco": 510,
+  "fare-lhr-jfk-eco": 400,
+  "fare-sin-hnd-eco": 275,
 };
 
 export class SimulatedSource implements PriceSource {

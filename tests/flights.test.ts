@@ -11,8 +11,8 @@ const seg = (from: string, to: string, n: string) => ({
 });
 const body = {
   search_metadata: { raw_html_file: "https://example.test/?api_key=SECRET" },
-  best_flights: [{ flights: [seg("DEL", "BOM", "TA 1"), seg("BOM", "DXB", "TA 2")], layovers: [{ id: "BOM" }], price: 140, total_duration: 360 }],
-  other_flights: [{ flights: [seg("DEL", "DXB", "TA 3")], price: 99, total_duration: 220 }, { flights: [], price: 10 }],
+  best_flights: [{ flights: [seg("LHR", "CDG", "TA 1"), seg("CDG", "JFK", "TA 2")], layovers: [{ id: "CDG" }], price: 140, total_duration: 360 }],
+  other_flights: [{ flights: [seg("LHR", "JFK", "TA 3")], price: 99, total_duration: 220 }, { flights: [], price: 10 }],
   price_insights: { price_level: "low", typical_price_range: [90, 150], price_history: [[1, 100], [2, 99], [3]] },
 };
 
@@ -20,7 +20,7 @@ describe("fare parsing", () => {
   it("merges both lists, drops unusable rows and sorts by price", () => {
     const offers = parseOffers(body);
     expect(offers.map((o) => o.price)).toEqual([99, 140]);
-    expect(offers[1]).toMatchObject({ stops: 1, via: ["BOM"] });
+    expect(offers[1]).toMatchObject({ stops: 1, via: ["CDG"] });
   });
 
   it("keeps only well-formed history points", () => {

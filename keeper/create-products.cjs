@@ -2,13 +2,13 @@
 /**
  * keeper/create-products.cjs — build one shared fare-lock ladder per route.
  *
- *   node keeper/create-products.cjs --asset fare-del-dxb-eco
- *   node keeper/create-products.cjs --asset fare-del-dxb-eco --dry-run
+ *   node keeper/create-products.cjs --asset fare-lhr-jfk-eco
+ *   node keeper/create-products.cjs --asset fare-lhr-jfk-eco --dry-run
  *   node keeper/create-products.cjs --all        # every route (≈0.2 SOL each)
  *
  * Before this runs, the route needs a current attested fare:
  *
- *   node keeper/attest.cjs --asset fare-del-dxb-eco --manual \
+ *   node keeper/attest.cjs --asset fare-lhr-jfk-eco --manual \
  *        --price <fare in USD> --screenshot <file>
  *
  * Ladders are SHARED, never per-user: one ladder serves everyone who wants to

@@ -9,15 +9,15 @@ import { buildLadder, payout } from "@/lib/pricing";
 import { pct, usd } from "@/lib/format";
 import { Logo } from "@/components/Logo";
 
-/* The live Delhi → Dubai route, priced by the same engine and volatility floor
+/* The live London → New York route, priced by the same engine and volatility floor
    that price a real hold. Nothing here is typed in by hand. */
-const FARE = 230;
+const FARE = 400;
 const SIGMA = 0.75;
 const RISE = buildLadder({ spot: FARE, sigma: SIGMA, days: 14, notional: FARE, cap: 0.25, rungCount: 5, direction: "up" });
 const DROP = buildLadder({ spot: FARE, sigma: SIGMA, days: 14, notional: FARE, cap: 0.25, rungCount: 5, direction: "down" });
 const strikes = (l: typeof RISE) => l.rungs.map((r) => r.strike);
 
-const OUTCOMES = [200, 230, 260, 300].map((end) => {
+const OUTCOMES = [350, 400, 450, 520].map((end) => {
   const paid = payout(end, strikes(RISE), RISE.rungNotional, "up");
   return { end, move: end / FARE - 1, paid, ticket: end - paid + RISE.quotedPremium };
 });
@@ -178,7 +178,7 @@ export default function Home() {
         <SectionHead
           eyebrow="What you get"
           title="Where the fare ends, what you pay."
-          lead={`One seat on a ${usd(FARE, 0)} Delhi → Dubai fare. Freeze fee ${usd(RISE.quotedPremium)}, priced at a measured ${pct(SIGMA, 0)} yearly swing.`}
+          lead={`One seat on a ${usd(FARE, 0)} London → New York fare. Freeze fee ${usd(RISE.quotedPremium)}, priced at a measured ${pct(SIGMA, 0)} yearly swing.`}
         />
         <div className="mt-16 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
           <Reveal className="card-muted">

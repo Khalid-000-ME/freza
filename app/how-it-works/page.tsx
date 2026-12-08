@@ -101,7 +101,7 @@ export default function HowItWorks() {
         <h2 className="mt-1 text-[clamp(1.6rem,2.6vw,2.1rem)] font-medium">Why this needs a curve</h2>
         <p className="mt-2 text-dim">
           An options market can only sell protection on something people already trade. Nobody
-          trades the Delhi–Dubai economy fare for 14 January, and nobody ever will. A pm-AMM curve
+          trades the London–New York economy fare for 4 February, and nobody ever will. A pm-AMM curve
           can open a market on it instantly, at a fair price, with no counterparty waiting on the
           other side. That is what lets Freza quote a hold on a price no one makes a market in.
         </p>
@@ -178,7 +178,7 @@ export default function HowItWorks() {
           <li>
             <strong>The desk&apos;s cut: 30%.</strong> If the fare falls back before the hold ends,
             the cover the desk bought pays nothing. Replaying every hold on real fare histories, the
-            desk breaks even at a 26.7% cut; 30% leaves a buffer.
+            desk breaks even at a 21% cut on the routes on sale; 30% leaves a buffer.
           </li>
           <li>
             <strong>Limits that grow with the desk.</strong> It pays out at most 40% of its reserve

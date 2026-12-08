@@ -107,10 +107,10 @@ describe("attestation validation", () => {
   }
 
   const fields = {
-    assetId: "fare-del-dxb-eco",
+    assetId: "fare-lhr-jfk-eco",
     price: 96.4,
     publishTime: 1_800_000_000,
-    query: { origin: "DEL", destination: "DXB", pax: 1 },
+    query: { origin: "LHR", destination: "JFK", pax: 1 },
     evidence: sha256Hex(raw),
   };
 
@@ -188,15 +188,15 @@ describe("attestation validation", () => {
 
 describe("canonicalPayload", () => {
   const a = {
-    assetId: "fare-del-dxb-eco",
+    assetId: "fare-lhr-jfk-eco",
     price: 96.4,
     publishTime: 1_800_000_000,
-    query: { destination: "DXB", origin: "DEL", pax: 1 },
+    query: { destination: "JFK", origin: "LHR", pax: 1 },
     evidence: "a".repeat(64),
   };
 
   it("is independent of query key order", () => {
-    const b = { ...a, query: { pax: 1, origin: "DEL", destination: "DXB" } };
+    const b = { ...a, query: { pax: 1, origin: "LHR", destination: "JFK" } };
     expect(canonicalPayload(a)).toBe(canonicalPayload(b));
   });
 
@@ -215,7 +215,7 @@ describe("market names (1..64 BYTES on chain)", () => {
   });
 
   it("truncates on bytes, not characters", () => {
-    const label = "Delhi → Dubai economy ₹ fare lock, fourteen day tenor, rung four";
+    const label = "London → New York economy £ fare lock, fourteen day tenor, rung four";
     const out = truncateName(label);
     expect(utf8Length(label)).toBeGreaterThan(64);
     expect(utf8Length(out)).toBeLessThanOrEqual(64);
@@ -228,7 +228,7 @@ describe("market names (1..64 BYTES on chain)", () => {
   });
 
   it("builds a market name inside the bound", () => {
-    expect(utf8Length(marketName("fare-del-dxb-eco", 14, 9800.123456))).toBeLessThanOrEqual(64);
+    expect(utf8Length(marketName("fare-lhr-jfk-eco", 14, 9800.123456))).toBeLessThanOrEqual(64);
   });
 });
 

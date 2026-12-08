@@ -2,8 +2,8 @@
 /**
  * keeper/attest.cjs — fare observations + evidence archive.
  *
- *   node keeper/attest.cjs --asset fare-del-dxb-eco                      # upstream (FARE_SOURCE_KIND)
- *   node keeper/attest.cjs --asset fare-del-dxb-eco --manual \
+ *   node keeper/attest.cjs --asset fare-lhr-jfk-eco                      # upstream (FARE_SOURCE_KIND)
+ *   node keeper/attest.cjs --asset fare-lhr-jfk-eco --manual \
  *        --price 96.40 --screenshot ./shot.png --site skyscanner --note "cheapest"
  *
  * Each --site counts as its own source. At settlement the fare is the median

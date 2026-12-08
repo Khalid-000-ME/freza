@@ -22,7 +22,7 @@ const ENABLED = process.env.FREZA_DEVNET_TESTS === "1";
 /** initialize_market requires end_ts > now + 300, so 300 itself is rejected. */
 const DURATION_SECS = 360;
 
-/** A real fare ladder's seed prices, from the 14-day Delhi–Dubai dry run. */
+/** A real fare ladder's seed prices, from a 14-day fare dry run. */
 const SEED_BPS = [4333, 1725, 498, 106, 100];
 
 type Keeper = ReturnType<typeof import("../../keeper/common.cjs").makeClient>;
@@ -141,7 +141,7 @@ describe.skipIf(!ENABLED)("devnet integration", () => {
     const path = await import("node:path");
     const { validateAttestation } = await import("@/lib/sources/attested");
 
-    const dir = path.join(process.cwd(), "data", "attestations", "fare-del-dxb-eco");
+    const dir = path.join(process.cwd(), "data", "attestations", "fare-lhr-jfk-eco");
     const files = await fs.readdir(dir).catch(() => [] as string[]);
     const latest = files.filter((f) => f.endsWith(".json")).sort().at(-1);
     if (!latest) {

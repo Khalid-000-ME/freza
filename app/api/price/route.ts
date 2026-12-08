@@ -5,7 +5,7 @@ import { sourceFor } from "@/lib/sources/registry";
 
 export const dynamic = "force-dynamic";
 
-/** GET /api/price?assetId=fare-del-dxb-eco — the latest attested fare. */
+/** GET /api/price?assetId=fare-lhr-jfk-eco — the latest attested fare. */
 export async function GET(req: Request) {
   const assetId = new URL(req.url).searchParams.get("assetId");
   if (!assetId) return NextResponse.json({ error: "assetId is required" }, { status: 400 });

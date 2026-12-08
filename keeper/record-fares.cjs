@@ -4,9 +4,9 @@
  *   npm run record-fares
  *
  * Builds the daily fare history the margin and volatility measurements need
- * (lib/fareHistory.cjs). Delhi to Dubai came back from Google with no price
- * history at all, so this is the only way it gets one. Each route costs at most
- * one search a day, and none if someone booked on it today: booking saves the
+ * (lib/fareHistory.cjs). Google's own history covers only about 60 days, and
+ * some routes come back with none, so this keeps every route's growing. Each
+ * route costs at most one search a day, and none if someone booked on it today: booking saves the
  * day's search (data/booking-fares) and this reuses it, and this saves its own
  * search there for bookings to reuse.
  *

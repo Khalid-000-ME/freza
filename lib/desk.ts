@@ -9,8 +9,9 @@ import { bookingCurveDrift, digital, settlementSide } from "@/lib/pricing";
  *
  * Measured, not guessed: scripts/measure-desk-margin.cjs replays every hold on
  * the saved fare histories, booked on each day the fare had risen. Paying the
- * market price, the desk breaks even at a 26.7% cut across both routes
- * (New York-Los Angeles 39%, Chennai-Singapore 7.7%); 30% leaves a buffer.
+ * market price, the desk breaks even at a 21% cut on the routes on sale
+ * (London-New York and Singapore-Tokyo together); 30% leaves a buffer. New
+ * York-Los Angeles in holiday week needed 39%, one reason it is not sold.
  * Re-run it as more history is saved.
  */
 export const DESK_CUT = 0.3;

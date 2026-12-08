@@ -9,11 +9,15 @@ import { historyFor } from "@/lib/fareHistory.cjs";
 export const metadata = { title: "Technical deck" };
 export const dynamic = "force-dynamic";
 
-const ROUTE = "MAA-SIN-2027-01-21-ECONOMY";
+/* The chart: New York → Los Angeles, the most volatile saved history. */
+const CHART_ROUTE = "JFK-LAX-2026-12-28-ECONOMY";
+/* The ladder and desk example: London → New York, on sale now. */
+const LIVE_ROUTE = "LHR-JFK-2027-02-04-ECONOMY";
+const LIVE_DEPARTS = "2027-02-04";
 
 export default function TechnicalDeck() {
-  /* Real data: Chennai → Singapore, the cheapest fare for 21 Jan, once a day. */
-  const points = historyFor(ROUTE);
+  /* Real data: the cheapest fare for one departure, once a day. */
+  const points = historyFor(CHART_ROUTE);
   const prices = points.map((p) => p.price);
   const sigma = Math.max(0.75, horizonSigma(prices, 14) ?? 0);
   /* The hold to draw: the 14-day window in the last 40 days where the fare rose most. */
@@ -23,15 +27,17 @@ export default function TechnicalDeck() {
   }
   const drawn = buildLadder({ spot: prices[holdFrom], sigma, days: 14, notional: prices[holdFrom], cap: 0.25, rungCount: 5, direction: "up" });
 
-  /* Today's freeze on the same route, from the code that prices a real one. */
-  const spot = prices[prices.length - 1];
-  const ladder = buildLadder({ spot, sigma, days: 14, notional: spot, cap: 0.25, rungCount: 5, direction: "up" });
+  /* Today's freeze on a route on sale, from the code that prices a real one. */
+  const live = historyFor(LIVE_ROUTE).map((p) => p.price);
+  const spot = live[live.length - 1];
+  const liveSigma = Math.max(0.75, horizonSigma(live, 14) ?? 0);
+  const ladder = buildLadder({ spot, sigma: liveSigma, days: 14, notional: spot, cap: 0.25, rungCount: 5, direction: "up" });
 
   /* A booking 7 days into that hold, with the fare up 12%: what the desk pays. */
   const now = Math.floor(Date.now() / 1000);
-  const hold = { expiryTs: now + 7 * 86400, sigma, direction: "up" as const, rungs: ladder.rungs };
+  const hold = { expiryTs: now + 7 * 86400, sigma: liveSigma, direction: "up" as const, rungs: ladder.rungs };
   const bookFare = Math.round(spot * 1.12);
-  const quote = deskQuote(hold, ladder.rungs.map(() => ladder.rungNotional), bookFare, "2027-01-21", now);
+  const quote = deskQuote(hold, ladder.rungs.map(() => ladder.rungNotional), bookFare, LIVE_DEPARTS, now);
 
   const slides = [
     {
@@ -62,7 +68,7 @@ export default function TechnicalDeck() {
         <Slide
           eyebrow="01 · The problem"
           title="Fares move faster than people decide."
-          lede="You find a fare, you wait a day for a colleague or a visa, and it's gone. Chennai → Singapore for 21 January, the cheapest fare every day for two months:"
+          lede="You find a fare, you wait a day for a colleague or a visa, and it's gone. New York → Los Angeles for 28 December, the cheapest fare every day for two months:"
         >
           <div className="grid grid-cols-[1fr_330px] gap-10">
             <Card className="p-5">
@@ -118,7 +124,7 @@ export default function TechnicalDeck() {
             <Card className="p-6">
               <LadderStairs spot={spot} rungs={ladder.rungs} />
               <p className="mt-2 font-code text-[13px] text-faint">
-                Chance each step pays · Chennai → Singapore at ${spot}, 14 days, σ {Math.round(sigma * 100)}% · priced live by lib/pricing-core.cjs
+                Chance each step pays · London → New York at ${spot}, 14 days, σ {Math.round(liveSigma * 100)}% · priced live by lib/pricing-core.cjs
               </p>
             </Card>
             <div className="flex flex-col justify-center gap-8">
@@ -338,9 +344,10 @@ export default function TechnicalDeck() {
                     max={45}
                     unit="%"
                     rows={[
-                      { label: "New York → LA", value: 39, tone: "dim" },
-                      { label: "Chennai → Singapore", value: 7.7, tone: "dim" },
-                      { label: "Both routes", value: 26.7, tone: "freza", note: "cut set at 30%" },
+                      { label: "New York → LA (not sold)", value: 39, tone: "dim" },
+                      { label: "Singapore → Tokyo", value: 31.2, tone: "dim" },
+                      { label: "London → New York", value: 0, tone: "dim" },
+                      { label: "Routes on sale, together", value: 20.9, tone: "freza", note: "cut set at 30%" },
                     ]}
                   />
                 </div>
@@ -376,10 +383,10 @@ export default function TechnicalDeck() {
               </p>
               <div className="mt-6 grid grid-cols-2 gap-x-10 gap-y-5">
                 {[
-                  ["Delhi → Dubai drop · step 4", 0.296, 0.129, 0.127],
-                  ["Delhi → Dubai drop · step 3", 0.301, 0.247, 0.243],
-                  ["Chennai → Singapore · step 5", 0.307, 0.154, 0.16],
-                  ["Chennai → Singapore · step 3", 0.382, 0.317, 0.303],
+                  ["Drop cover · step 4", 0.296, 0.129, 0.127],
+                  ["Drop cover · step 3", 0.301, 0.247, 0.243],
+                  ["Freeze · step 5", 0.307, 0.154, 0.16],
+                  ["Freeze · step 3", 0.382, 0.317, 0.303],
                 ].map(([label, a, b, t]) => (
                   <div key={label as string}>
                     <p className="text-[16px] text-dim">{label}</p>
@@ -448,8 +455,8 @@ export default function TechnicalDeck() {
             <Card>
               <p className="text-[24px] font-medium">Histories that grow</p>
               <p className="mt-3 text-[18px] leading-[1.55] text-dim">
-                Volatility and the desk&apos;s cut are measured, not guessed. A daily fare record now builds a history for every route
-                on sale, including Delhi → Dubai, which Google gave none for. The cut is re-measured as it grows.
+                Volatility and the desk&apos;s cut are measured, not guessed. Google keeps about 60 days of a route&apos;s fares; a daily fare
+                record now extends every route on sale past that. The cut is re-measured as it grows.
               </p>
             </Card>
             <Card>

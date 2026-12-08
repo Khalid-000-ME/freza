@@ -30,14 +30,11 @@ const CABIN_LABEL: Record<Cabin, string> = {
   FIRST: "First",
 };
 
-/** One tap fills the form. The first three are the routes Freza can open holds on. */
+/** One tap fills the form. The first two are the routes Freza can open holds on. */
 const ROUTES: [Place, Place, string][] = [
-  [{ iata: "DEL", city: "New Delhi" }, { iata: "DXB", city: "Dubai" }, "2027-01-14"],
-  [{ iata: "DEL", city: "New Delhi" }, { iata: "BOM", city: "Mumbai" }, "2027-01-14"],
-  [{ iata: "BOM", city: "Mumbai" }, { iata: "LHR", city: "London" }, "2027-02-11"],
-  [{ iata: "MAA", city: "Chennai" }, { iata: "SIN", city: "Singapore" }, "2027-01-21"],
-  [{ iata: "BLR", city: "Bangalore" }, { iata: "BKK", city: "Bangkok" }, "2027-02-04"],
-  [{ iata: "LHR", city: "London" }, { iata: "JFK", city: "New York" }, "2027-01-28"],
+  [{ iata: "LHR", city: "London" }, { iata: "JFK", city: "New York" }, "2027-02-04"],
+  [{ iata: "SIN", city: "Singapore" }, { iata: "HND", city: "Tokyo" }, "2027-02-04"],
+  [{ iata: "JFK", city: "New York" }, { iata: "LAX", city: "Los Angeles" }, "2026-12-28"],
 ];
 
 const keyOf = (q: Query) => `${q.from.iata}-${q.to.iata}-${q.date}-${q.cabin}`;

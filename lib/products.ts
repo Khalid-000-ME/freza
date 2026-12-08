@@ -108,7 +108,7 @@ export function onSale(p: LockProduct, nowSecs = Math.floor(Date.now() / 1000)) 
   return !p.retired && productStatusNow(p, nowSecs) === "open";
 }
 
-/** "fare-del-dxb-eco-14d-2026-12-08" */
+/** "fare-lhr-jfk-eco-14d-2026-12-22" */
 export function productId(assetId: string, tenorDays: number, createdTs: number): string {
   const day = new Date(createdTs * 1000).toISOString().slice(0, 10);
   return `${assetId}-${tenorDays}d-${day}`;
