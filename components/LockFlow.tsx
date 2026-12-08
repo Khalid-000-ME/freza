@@ -9,7 +9,6 @@ import { countdown, pct, usd } from "@/lib/format";
 import { BuyPanel } from "./BuyPanel";
 import { PayoutDisclosure } from "./PayoutDisclosure";
 import { QuoteBreakdown } from "./QuoteBreakdown";
-import { SourceBadge } from "./SourceBadge";
 
 export type FlowTerm = { id: string; tenorDays: number; expiryTs: number };
 
@@ -163,7 +162,6 @@ export function LockFlow({ product, terms }: { product: FlowProduct; terms: Flow
                   {new Date(term.expiryTs * 1000).toISOString().slice(0, 10)}
                 </p>
               </div>
-              <SourceBadge kind={product.sourceKind} evidenceUri={q?.evidenceUri} />
             </div>
 
             <div className="mt-5">

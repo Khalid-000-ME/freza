@@ -4,7 +4,6 @@ import { useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { rungsPaid, settlementSide, toRaw } from "@/lib/pricing";
 import { countdown, price, usd } from "@/lib/format";
-import { SourceBadge } from "./SourceBadge";
 import { TxProgress, type TxStep } from "./TxProgress";
 import { BookFlight } from "./BookFlight";
 import type { DemoTicket } from "@/lib/tickets";
@@ -213,7 +212,6 @@ export function PositionCard({
         </div>
         <div className="flex flex-col items-end gap-2">
           <span className={`tag ${resolved && payoutNow ? "border-up text-up" : ""}`}>{status}</span>
-          <SourceBadge kind={product.sourceKind} />
         </div>
       </header>
 
