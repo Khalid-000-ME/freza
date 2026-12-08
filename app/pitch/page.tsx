@@ -166,7 +166,10 @@ export default function PitchDeck() {
               <Check yes={false}>Pricing you can&apos;t see into</Check>
             </Card>
             <Card className="space-y-4 border-freza/60">
-              <p className="text-[24px] font-medium text-freza">Freza</p>
+              <p className="flex items-center gap-3 text-[24px] font-medium text-freza">
+                <Logo className="h-9 w-9 rounded-[10px] ring-1 ring-white/20" />
+                Freza
+              </p>
               <Check yes>Two weeks, any airline</Check>
               <Check yes>Paid out the moment you book</Check>
               <Check yes>Drop cover for those who already booked</Check>
