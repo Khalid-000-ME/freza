@@ -105,25 +105,20 @@ export function Globe({ className = "" }: { className?: string }) {
             ctx.beginPath();
             ctx.moveTo(prev[0], prev[1]);
             ctx.lineTo(pt[0], pt[1]);
-            /* A black edge under a white line, so it reads over sea and land alike. */
-            ctx.strokeStyle = "#000";
-            ctx.lineWidth = width + 2;
-            ctx.stroke();
+            ctx.globalAlpha = i / steps; // fades towards the tail
             ctx.strokeStyle = colour;
             ctx.lineWidth = width;
             ctx.stroke();
           }
           prev = pt;
         }
+        ctx.globalAlpha = 1;
         const tip = lifted(interp(head), peak * Math.sin(Math.PI * head));
         if (tip) {
           ctx.beginPath();
           ctx.arc(tip[0], tip[1], width + 1, 0, Math.PI * 2);
           ctx.fillStyle = colour;
           ctx.fill();
-          ctx.strokeStyle = "#000";
-          ctx.lineWidth = 1;
-          ctx.stroke();
         }
       };
 

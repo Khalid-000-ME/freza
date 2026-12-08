@@ -21,5 +21,5 @@ export function HeroBackground() {
 
 /** The turning globe that rises out of the hero's lower curve. */
 export function HeroGlobe() {
-  return <Globe />;
+  return <Globe className="drop-shadow-[0_-24px_80px_rgba(255,255,255,0.3)]" />;
 }
