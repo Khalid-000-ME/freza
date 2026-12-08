@@ -64,5 +64,10 @@ export function useTickets(wallet: string | null) {
     localStorage.setItem(KEY, JSON.stringify(next));
     setAll(next);
   }, []);
-  return { tickets: wallet ? all.filter((t) => t.wallet === wallet) : [], all, add };
+  const remove = useCallback((id: string) => {
+    const next = readAll().filter((t) => t.id !== id);
+    localStorage.setItem(KEY, JSON.stringify(next));
+    setAll(next);
+  }, []);
+  return { tickets: wallet ? all.filter((t) => t.wallet === wallet) : [], all, add, remove };
 }

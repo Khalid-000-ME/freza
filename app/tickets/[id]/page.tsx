@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { use } from "react";
-import { ArrowLeft, Download } from "lucide-react";
+import { use, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Download, Trash2 } from "lucide-react";
 import { BoardingPass } from "@/components/BookFlight";
-import { useTicket } from "@/lib/tickets";
+import { useTicket, useTickets } from "@/lib/tickets";
 import { downloadTicketPdf } from "@/lib/ticketPdf";
 import { usd } from "@/lib/format";
 
@@ -12,6 +13,10 @@ import { usd } from "@/lib/format";
 export default function TicketPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const t = useTicket(decodeURIComponent(id));
+  const { remove } = useTickets(null);
+  const router = useRouter();
+  const sheet = useRef<HTMLDivElement>(null);
+  const [saving, setSaving] = useState(false);
 
   if (t === undefined) return <main className="shell pb-28 pt-28" />;
   if (t === null) {
@@ -44,7 +49,7 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
         </p>
       </header>
 
-      <div className="mx-auto grid max-w-[64rem] items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div ref={sheet} className="mx-auto grid max-w-[64rem] items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <BoardingPass t={t} />
 
         <section className="card-muted px-7 py-7">
@@ -76,10 +81,35 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
             </div>
           </dl>
           <p className="mt-5 rounded-xl bg-up/10 px-3 py-2 text-sm text-up">Freezing saved you {usd(t.holdValueAtBooking)}.</p>
-          <button type="button" className="btn-primary mt-6 w-full py-3.5" onClick={() => downloadTicketPdf(t)}>
-            <Download className="h-4 w-4" /> Download PDF
-          </button>
-          <p className="mt-3 text-center text-xs text-faint">Keep this PDF with your booking.</p>
+          <div data-no-pdf className="mt-6 space-y-3">
+            <button
+              type="button"
+              className="btn-primary w-full py-3.5"
+              disabled={saving}
+              onClick={async () => {
+                if (!sheet.current) return;
+                setSaving(true);
+                try {
+                  await downloadTicketPdf(sheet.current, t);
+                } finally {
+                  setSaving(false);
+                }
+              }}
+            >
+              <Download className="h-4 w-4" /> {saving ? "Preparing PDF…" : "Download PDF"}
+            </button>
+            <button
+              type="button"
+              className="btn-ghost w-full py-3"
+              onClick={() => {
+                if (!window.confirm("Remove this ticket from this browser? The payment stays on chain.")) return;
+                remove(t.id);
+                router.push("/tickets");
+              }}
+            >
+              <Trash2 className="h-4 w-4" /> Remove ticket
+            </button>
+          </div>
         </section>
       </div>
     </main>
