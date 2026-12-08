@@ -17,7 +17,7 @@ const LINKS: Record<Mode, NavLink[]> = {
   /* Selling the idea: explain it, prove it. */
   landing: [{ href: "/how-it-works", label: "How it works" }, { href: "/positions", label: "My holds" }, GITHUB],
   /* Using the product: get around it. */
-  app: [{ href: "/flights", label: "Flights" }, { href: "/lock", label: "Routes" }, { href: "/positions", label: "My holds" }, { href: "/wallet", label: "Wallet" }],
+  app: [{ href: "/flights", label: "Flights" }, { href: "/lock", label: "Routes" }, { href: "/positions", label: "My holds" }],
   /* Reading: the other reading pages, and a way into the product. */
   read: [{ href: "/how-it-works", label: "How it works" }, { href: "/positions", label: "My holds" }, GITHUB],
 };
@@ -151,13 +151,16 @@ export function Navbar() {
               ),
             )}
           </div>
-          {mode === "app" && wallet ? (
+          {mode === "app" ? (
             <Link
               href="/wallet"
-              className="flex items-center gap-2 rounded-full border border-edge px-3.5 py-2 font-code text-xs text-dim transition-colors hover:border-edge-strong hover:text-text"
+              aria-label="Wallet"
+              className={`flex items-center gap-2 rounded-full border px-3.5 py-2 font-code text-xs transition-colors hover:border-edge-strong hover:text-text ${
+                pathname.startsWith("/wallet") ? "border-edge-strong text-text" : "border-edge text-dim"
+              }`}
             >
               <Wallet className="h-3.5 w-3.5" />
-              {wallet.slice(0, 4)}…{wallet.slice(-4)}
+              {wallet ? `${wallet.slice(0, 4)}…${wallet.slice(-4)}` : "Wallet"}
             </Link>
           ) : null}
           <Link href={cta.href} className="btn-primary px-5 py-2.5 text-[0.95rem]">
@@ -183,7 +186,7 @@ export function Navbar() {
 
       {open ? (
         <div className="border-t border-edge bg-surface p-2 md:hidden">
-          {[...links, cta].map((l) => (
+          {[...links, ...(mode === "app" ? [{ href: "/wallet", label: "Wallet" }] : []), cta].map((l) => (
             <a key={l.href} href={l.href} className="block rounded-xl px-3 py-3 text-base text-dim hover:bg-surface-2 hover:text-text">
               {l.label}
             </a>
