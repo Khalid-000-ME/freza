@@ -28,3 +28,4 @@ docs/DEMO.md
 data/.cu-probe-markets.json
 *.pdf
 data/settle.log
+data/rebalance.log
