@@ -11,7 +11,8 @@ import {
 import { CONFIG, assertDevnet } from "@/config";
 import { getProduct } from "@/lib/products";
 import { settlementSide } from "@/lib/pricing";
-import { cashoutFor, fareAtBooking } from "@/lib/demoFare";
+import { cashoutFor } from "@/lib/desk";
+import { BookingFareError, bookingFare } from "@/lib/bookingFare";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,19 @@ function loadKeeper(): Keypair {
 
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
+/** Today's flights and fare for a hold's route: what the booking screen lists. */
+export async function GET(req: Request) {
+  const id = new URL(req.url).searchParams.get("productId");
+  const product = id ? await getProduct(id) : undefined;
+  if (!product) return fail("unknown hold", 404);
+  try {
+    const today = await bookingFare(product);
+    return NextResponse.json({ fare: today.fare, offers: today.offers.slice(0, 8), fetchedAt: today.fetchedAt });
+  } catch (e) {
+    return fail(e instanceof Error ? e.message : String(e), e instanceof BookingFareError ? 503 : 500);
+  }
+}
+
 export async function POST(req: Request) {
   assertDevnet();
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
@@ -63,7 +77,12 @@ export async function POST(req: Request) {
   }
 
   const connection = new Connection(CONFIG.rpcUrl, "confirmed");
-  const fare = fareAtBooking(product.spotAtCreation);
+  let fare: number;
+  try {
+    fare = (await bookingFare(product)).fare;
+  } catch (e) {
+    return fail(e instanceof Error ? e.message : String(e), 503);
+  }
 
   /* What the customer holds on each step, read from chain, never from the client. */
   const held = await Promise.all(
