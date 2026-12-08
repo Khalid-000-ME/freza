@@ -9,7 +9,7 @@ import type { FlightOffer } from "@/lib/flights/serpapi.cjs";
 import { referenceFrom, type DemoTicket } from "@/lib/tickets";
 import { Logo } from "./Logo";
 import type { useBurnerWallet } from "@/lib/useBurnerWallet";
-import { DEMO_RISE, DESK_MARGIN, cashoutFor, fareAtBooking } from "@/lib/demoFare";
+import { DESK_MARGIN, cashoutFor } from "@/lib/desk";
 import { settlementSide } from "@/lib/pricing";
 
 type Route = { from: string; to: string; date: string; cabin: string };
@@ -49,20 +49,22 @@ export function BookFlight({
   const [status, setStatus] = useState<"idle" | "paying" | "failed">("idle");
   const [error, setError] = useState<string | null>(null);
 
-  const offers = useQuery<{ offers: FlightOffer[] }>({
-    queryKey: ["book", route],
+  /* Today's real flights and fare, from one search per route per day. */
+  const offers = useQuery<{ fare: number; offers: FlightOffer[]; fetchedAt: number }>({
+    queryKey: ["book", productId],
     queryFn: async () => {
-      const qs = new URLSearchParams({ from: route.from, to: route.to, date: route.date, cabin: route.cabin });
-      const r = await fetch(`/api/flights/search?${qs}`);
-      if (!r.ok) throw new Error((await r.json()).error ?? "search failed");
-      return r.json();
+      const r = await fetch(`/api/book?productId=${encodeURIComponent(productId)}`);
+      const body = await r.json();
+      if (!r.ok) throw new Error(body.error ?? "Today's fares could not be loaded.");
+      return body;
     },
+    staleTime: 10 * 60_000,
   });
 
-  /* Every fare has risen by the one sampled amount since you froze. */
-  const nowPrice = (o: FlightOffer) => Math.round(o.price * (1 + DEMO_RISE));
-  const list = (offers.data?.offers ?? []).slice().sort((a, b) => a.price - b.price).slice(0, 8);
-  const fareToday = fareAtBooking(heldFare);
+  const nowPrice = (o: FlightOffer) => Math.round(o.price);
+  const list = offers.data?.offers ?? [];
+  const fareToday = offers.data?.fare ?? heldFare;
+  const change = (fareToday - heldFare) / heldFare;
   /* What the freeze pays at today's fare: 1 mUSDC per token on every step passed. */
   const holdValue = strikes.reduce(
     (sum, k, i) => (settlementSide(fareToday, k, direction) === "yes" ? sum + (balances[i] ?? 0) : sum),
@@ -125,7 +127,10 @@ export function BookFlight({
             {route.from} → {route.to} · {route.date}
           </h4>
           <p className="mt-1 text-sm text-dim">
-            {seats} seat{seats > 1 ? "s" : ""}. Fares today are {Math.round(DEMO_RISE * 100)}% above the day you froze.
+            {seats} seat{seats > 1 ? "s" : ""}.{" "}
+            {offers.data
+              ? `Fares today are ${Math.abs(Math.round(change * 100))}% ${change >= 0 ? "above" : "below"} the day you froze.`
+              : "Reading today's fares…"}
           </p>
         </div>
         <button type="button" className="icon-btn bg-surface" aria-label="Close" onClick={onClose}>
@@ -133,7 +138,7 @@ export function BookFlight({
         </button>
       </div>
 
-      {offers.isLoading ? <p className="mt-5 text-sm text-dim">Loading flights…</p> : null}
+      {offers.isLoading ? <p className="mt-5 text-sm text-dim">Loading today's flights…</p> : null}
       {offers.error ? <p className="mt-5 text-sm text-down">{(offers.error as Error).message}</p> : null}
 
       <ul className="mt-5 space-y-2">
@@ -173,7 +178,11 @@ export function BookFlight({
             <div className="rounded-xl bg-surface-2 p-3">
               <p className="label">Cheapest fare today</p>
               <p className="mt-1 text-lg tabular-nums">
-                {usd(fareToday, 0)} <span className="text-sm text-down">+{Math.round(DEMO_RISE * 100)}%</span>
+                {usd(fareToday, 0)}{" "}
+                <span className={`text-sm ${change >= 0 ? "text-down" : "text-up"}`}>
+                  {change >= 0 ? "+" : "−"}
+                  {Math.abs(Math.round(change * 100))}%
+                </span>
               </p>
             </div>
           </div>
