@@ -467,7 +467,7 @@ export default function TechnicalDeck() {
       body: (
         <Slide title="Four things a fare freeze needs. Only one market design has all four.">
           {(() => {
-            const needs = ["No counterparty needed", "Fixed payout, quoted up front", "Liquidity deepens toward expiry", "Predictable cost to the pool"];
+            const needs = ["No counterparty needed", "Fixed payout, quoted up front", "Liquidity deepens toward expiry", "Pool cost spread evenly to expiry"];
             const rows: [string, boolean[], string][] = [
               ["Order book", [false, true, false, false], "empty: nobody makes markets in one route on one date"],
               ["Parimutuel", [true, false, false, true], "payout unknown until the pool closes"],
