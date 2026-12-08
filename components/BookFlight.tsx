@@ -225,8 +225,6 @@ function bars(seed: string) {
  * where they meet. Side by side on wide screens, stacked on narrow ones.
  */
 export function BoardingPass({ t }: { t: DemoTicket }) {
-  const ticket = t.pricePerSeat * t.seats;
-  const paid = Math.max(0, ticket - t.holdValueAtBooking);
   return (
     <div className="relative flex flex-col overflow-hidden rounded-[24px] text-[#0a0a0a] ring-1 ring-white/15 drop-shadow-[0_20px_40px_rgba(0,0,0,0.45)] sm:flex-row">
       {/* Black brand panel */}
@@ -260,10 +258,11 @@ export function BoardingPass({ t }: { t: DemoTicket }) {
           </div>
         </div>
 
-        <dl className="mt-6 grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-6 gap-y-3 text-sm">
+        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]">
           {[
             ["Date", t.date],
             ["Flight", t.flightNumbers.join(" + ")],
+            ["Cabin", t.cabin.charAt(0) + t.cabin.slice(1).toLowerCase().replace("_", " ")],
             ["Seats", String(t.seats)],
           ].map(([k, v]) => (
             <div key={k} className="min-w-0">
@@ -273,12 +272,6 @@ export function BoardingPass({ t }: { t: DemoTicket }) {
           ))}
         </dl>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl bg-[#0a0a0a]/[0.05] px-4 py-3 text-sm">
-          <span className="whitespace-nowrap text-xs text-[#0a0a0a]/60">
-            Ticket {usd(ticket)} <span className="text-[#15803d]">− {usd(t.holdValueAtBooking)}</span>
-          </span>
-          <span className="whitespace-nowrap font-medium">You paid {usd(paid)}</span>
-        </div>
       </div>
 
       {/* Perforation, with a notch cut at each end */}
@@ -293,8 +286,14 @@ export function BoardingPass({ t }: { t: DemoTicket }) {
         <div>
           <p className="font-code text-[0.62rem] uppercase tracking-[0.14em] text-[#0a0a0a]/45">Ref</p>
           <p className="mt-1 font-code text-lg tracking-[0.12em]">{t.reference}</p>
-          <p className="mt-3 font-code text-[0.62rem] uppercase tracking-[0.14em] text-[#0a0a0a]/45">Saved</p>
-          <p className="mt-1 text-lg font-medium text-[#15803d]">{usd(t.holdValueAtBooking)}</p>
+          <div
+            className="mt-4 flex h-[4.5rem] w-[4.5rem] -rotate-12 flex-col items-center justify-center rounded-full border-2 border-[#15803d]/70 text-[#15803d]"
+            title="What freezing this fare saved on this ticket"
+          >
+            <span className="font-code text-[0.5rem] uppercase tracking-[0.18em]">Saved</span>
+            <span className="text-sm font-medium leading-tight">{usd(t.holdValueAtBooking, 0)}</span>
+            <span className="font-code text-[0.45rem] uppercase tracking-[0.18em] opacity-80">Freza</span>
+          </div>
         </div>
         <div className="flex h-12 items-stretch gap-[2px]" aria-hidden="true">
           {bars(t.signature).map((w, i) => (
