@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, Wallet, X } from "lucide-react";
+import { Check, Copy, Menu, Wallet, X } from "lucide-react";
 import bs58 from "bs58";
 import { Wordmark } from "./Logo";
 
@@ -82,6 +82,18 @@ export function Navbar() {
   const wallet = useSavedWallet(pathname);
 
   const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  async function copyWallet() {
+    if (!wallet) return;
+    try {
+      await navigator.clipboard.writeText(wallet);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard blocked */
+    }
+  }
   useEffect(() => setOpen(false), [pathname]);
 
   const [scrolled, setScrolled] = useState(false);
@@ -162,6 +174,17 @@ export function Navbar() {
               <Wallet className="h-3.5 w-3.5" />
               {wallet ? `${wallet.slice(0, 4)}…${wallet.slice(-4)}` : "Wallet"}
             </Link>
+          ) : null}
+          {mode === "app" && wallet ? (
+            <button
+              type="button"
+              onClick={copyWallet}
+              aria-label={copied ? "Address copied" : "Copy wallet address"}
+              title={copied ? "Copied" : "Copy address"}
+              className="-ml-4 rounded-full p-2 text-faint transition-colors hover:text-text"
+            >
+              {copied ? <Check className="h-3.5 w-3.5 text-up" /> : <Copy className="h-3.5 w-3.5" />}
+            </button>
           ) : null}
           <Link href={cta.href} className="btn-primary px-5 py-2.5 text-[0.95rem]">
             {cta.label}

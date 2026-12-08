@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ShieldAlert, ShieldCheck } from "lucide-react";
+import { Check, Copy, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useBurnerWallet } from "@/lib/useBurnerWallet";
 import { WalletBackup, WalletRestore } from "./WalletBackup";
 
@@ -15,6 +15,18 @@ export function BurnerBadge({ burner }: { burner: ReturnType<typeof useBurnerWal
   const { publicKey, balances, status, error, reset, backedUp } = burner;
   const [panel, setPanel] = useState<Panel>(null);
   const address = publicKey?.toBase58();
+  const [copied, setCopied] = useState(false);
+
+  async function copyAddress() {
+    if (!address) return;
+    try {
+      await navigator.clipboard.writeText(address);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard blocked */
+    }
+  }
 
   function newWallet() {
     const holds = (balances?.usdc ?? 0) > 0 || (balances?.sol ?? 0) > 0;
@@ -30,7 +42,17 @@ export function BurnerBadge({ burner }: { burner: ReturnType<typeof useBurnerWal
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <div>
           <p className="label">Your wallet</p>
-          <p className="font-code text-sm text-text">{address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "…"}</p>
+          <button
+            type="button"
+            onClick={copyAddress}
+            disabled={!address}
+            title={address ? "Copy address" : undefined}
+            className="inline-flex items-center gap-1.5 font-code text-sm text-text transition-colors hover:text-freza"
+          >
+            {address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "…"}
+            {address ? copied ? <Check className="h-3.5 w-3.5 text-up" /> : <Copy className="h-3.5 w-3.5 text-faint" /> : null}
+            {copied ? <span className="text-xs text-up">Copied</span> : null}
+          </button>
         </div>
         <div>
           <p className="label">mUSDC</p>
