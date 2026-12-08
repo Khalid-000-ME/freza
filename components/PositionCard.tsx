@@ -6,6 +6,7 @@ import { rungsPaid, settlementSide, toRaw } from "@/lib/pricing";
 import { countdown, price, usd } from "@/lib/format";
 import { TxProgress, type TxStep } from "./TxProgress";
 import { BookFlight } from "./BookFlight";
+import { DESK_MARGIN } from "@/lib/desk";
 import type { DemoTicket } from "@/lib/tickets";
 import type { useBurnerWallet } from "@/lib/useBurnerWallet";
 
@@ -299,7 +300,7 @@ export function PositionCard({
             : ticket
               ? cashing && cashing !== "Collecting…"
                 ? cashing
-                : "Booked before booking paid out. Collect now and the desk pays this freeze's value at today's fare, less 4%; the hold then closes."
+                : `Booked before booking paid out. Collect now and the desk pays this freeze's value at today's fare, less its ${Math.round(DESK_MARGIN * 100)}% margin; the hold then closes.`
               : "Unlocking sells your cover back at today's market value, which may be less than you paid."}
         </p>
       </footer>
