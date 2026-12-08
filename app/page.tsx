@@ -7,6 +7,7 @@ import { GrowBar, Reveal, Stagger, StaggerItem } from "@/components/motion/Revea
 import { HeroDock, ScaleIn, ScrollHero } from "@/components/motion/ScrollHero";
 import { buildLadder, payout } from "@/lib/pricing";
 import { pct, usd } from "@/lib/format";
+import { Logo } from "@/components/Logo";
 
 /* The live Delhi → Dubai route, priced by the same engine and volatility floor
    that price a real hold. Nothing here is typed in by hand. */
@@ -106,8 +107,10 @@ export default function Home() {
           <div className="mt-7 flex items-center gap-4 rounded-full border border-white/10 bg-black/45 px-5 py-2 backdrop-blur-md">
             <span className="font-code text-sm text-white/65">Built on</span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brands/solana.svg" alt="Solana" className="h-4" />
-            <span className="font-code text-sm font-medium text-white">pm-AMM</span>
+            <span className="flex items-center gap-2">
+              <img src="/brands/solana.svg" alt="" className="h-4" />
+              <span className="text-[1.05rem] font-semibold tracking-[0.02em] text-white">Solana</span>
+            </span>
           </div>
         </div>
       </ScrollHero>
@@ -131,7 +134,10 @@ export default function Home() {
             { head: "With Freza", dark: true, col: 2 },
           ].map(({ head, dark, col }) => (
             <StaggerItem key={head} className={dark ? "card-dark px-8 py-8 sm:px-12" : "card-muted px-8 py-8 sm:px-12"}>
-              <p className={`${label} text-faint`}>{head}</p>
+              <div className="flex items-center justify-between">
+                <p className={`${label} text-faint`}>{head}</p>
+                {dark ? <Logo className="h-8 w-8" /> : null}
+              </div>
               <dl className="mt-5">
                 {DIFFERENCE.map((row) => (
                   <div key={row[0]} className={`flex items-baseline justify-between gap-6 border-t py-6 border-edge-strong/70`}>
