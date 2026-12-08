@@ -248,6 +248,40 @@ export default function PitchDeck() {
       ),
     },
     {
+      title: "Why Solana",
+      body: (
+        <div className="flex h-full px-16 pb-24 pt-16">
+          <div className="flex w-[440px] shrink-0 flex-col justify-between pr-12">
+            <h2 className="text-[64px] font-medium leading-[1] tracking-[-0.04em]">Why it has to be Solana.</h2>
+            <div className="relative flex justify-center">
+              <div className="absolute inset-0 rounded-full bg-[#9945FF]/20 blur-[70px]" aria-hidden />
+              <SolanaMark className="relative h-[190px] w-auto" />
+            </div>
+            <p className="text-[21px] leading-[1.5] text-dim">
+              A freeze is heavy maths a traveller should never feel. Anywhere else, it&apos;s too slow or too expensive to be a
+              checkout button.
+            </p>
+          </div>
+          <div className="mt-24 flex flex-1 flex-col justify-center border-l border-edge pl-14">
+            {[
+              ["733k", "compute units", "pm-AMM's invariant solved on chain, in every swap, for a fraction of a cent.", "text-freza"],
+              ["5", "transactions", "one per step, confirmed in seconds. Freezing feels like buying.", "text-text"],
+              ["1", "transaction", "at booking: cover to the desk, money to you, atomically.", "text-up"],
+              ["0", "wallets to install", "made in the browser. The traveller only ever sees their fare.", "text-text"],
+            ].map(([n, unit, d, c]) => (
+              <div key={unit} className="flex items-baseline gap-8 border-b border-edge py-4 last:border-0">
+                <p className={`w-[260px] shrink-0 text-right text-[80px] font-medium leading-none tabular-nums tracking-[-0.05em] ${c}`}>{n}</p>
+                <div>
+                  <p className="text-[26px] font-medium">{unit}</p>
+                  <p className="mt-1 text-[18px] leading-[1.45] text-dim">{d}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+    {
       title: "Why pm-AMM",
       body: (
         <Slide title="Four things a fare freeze needs. Only one market design has all four.">
@@ -331,40 +365,6 @@ export default function PitchDeck() {
             );
           })()}
         </Slide>
-      ),
-    },
-    {
-      title: "Why Solana",
-      body: (
-        <div className="flex h-full px-16 pb-24 pt-16">
-          <div className="flex w-[440px] shrink-0 flex-col justify-between pr-12">
-            <h2 className="text-[64px] font-medium leading-[1] tracking-[-0.04em]">Why it has to be Solana.</h2>
-            <div className="relative flex justify-center">
-              <div className="absolute inset-0 rounded-full bg-[#9945FF]/20 blur-[70px]" aria-hidden />
-              <SolanaMark className="relative h-[190px] w-auto" />
-            </div>
-            <p className="text-[21px] leading-[1.5] text-dim">
-              A freeze is heavy maths a traveller should never feel. Anywhere else, it&apos;s too slow or too expensive to be a
-              checkout button.
-            </p>
-          </div>
-          <div className="mt-24 flex flex-1 flex-col justify-center border-l border-edge pl-14">
-            {[
-              ["733k", "compute units", "pm-AMM's invariant solved on chain, in every swap, for a fraction of a cent.", "text-freza"],
-              ["5", "transactions", "one per step, confirmed in seconds. Freezing feels like buying.", "text-text"],
-              ["1", "transaction", "at booking: cover to the desk, money to you, atomically.", "text-up"],
-              ["0", "wallets to install", "made in the browser. The traveller only ever sees their fare.", "text-text"],
-            ].map(([n, unit, d, c]) => (
-              <div key={unit} className="flex items-baseline gap-8 border-b border-edge py-4 last:border-0">
-                <p className={`w-[260px] shrink-0 text-right text-[80px] font-medium leading-none tabular-nums tracking-[-0.05em] ${c}`}>{n}</p>
-                <div>
-                  <p className="text-[26px] font-medium">{unit}</p>
-                  <p className="mt-1 text-[18px] leading-[1.45] text-dim">{d}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
       ),
     },
     {
