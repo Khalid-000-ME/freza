@@ -1,5 +1,5 @@
 {
-  "updatedTs": 1796658959,
+  "updatedTs": 1796702204,
   "products": [
     {
       "id": "fare-del-dxb-eco-14d-2026-12-21",
@@ -275,6 +275,190 @@
           "seededPriceBps": 590,
           "fairDigitalAtCreation": 0.04720854467757707,
           "createTx": "hvkYp9SnBXzdKqiGs17QqyxdaTbJJ3fmrSG9EVtQfDi23XhmqTy2inGBGyApFc8pYoZbGabmqYozeKhPdHjtvTT"
+        }
+      ],
+      "status": "open"
+    },
+    {
+      "id": "fare-maa-sin-eco-14d-2026-12-22",
+      "assetId": "fare-maa-sin-eco",
+      "class": "fare",
+      "direction": "up",
+      "label": "Chennai → Singapore, economy",
+      "sourceKind": "attested",
+      "priceCurrency": "USD",
+      "tenorDays": 14.33582175925926,
+      "createdTs": 1796702185,
+      "expiryTs": 1797940800,
+      "spotAtCreation": 167,
+      "spotObservation": {
+        "price": 167,
+        "conf": 0.334,
+        "publishTime": 1796702170,
+        "sourceKind": "attested",
+        "query": {
+          "origin": "MAA",
+          "destination": "SIN",
+          "departureDate": "2027-01-21",
+          "cabin": "ECONOMY",
+          "pax": 1,
+          "currency": "USD",
+          "selection": "cheapest"
+        },
+        "evidence": "8bcc37c5971daa9b0eddeb3dd1adb4c3260e471a4b52c005e4510688f9950f2d",
+        "signature": "3ypJeModPJkfXzMKwk9FypfkcKtKBqArm2oPEEbDbqAtRTahVuEfNP6LwVNpMfWMtESe9oDEcoS8vCLEuY35MTcR",
+        "label": "attested · fare-v1/serpapi"
+      },
+      "sigma": 0.99,
+      "cap": 0.25,
+      "rungCount": 5,
+      "rungs": [
+        {
+          "index": 0,
+          "strike": 171.17499999999998,
+          "market": "3Kna4mjHKULYsXCbocGacwxwyTnc4tuNwdksZTWtwEiK",
+          "marketId": 232743624745165,
+          "yesMint": "9YUckoeh8bhDmqwfQgDLENLVskHLkQ9iRF4pWKkmgXEd",
+          "noMint": "4R9ECa5ykpnUCbgRKzqcs5mfkegzoeS2F4Up8M3TuEJZ",
+          "seededPriceBps": 5142,
+          "fairDigitalAtCreation": 0.4113965012648401,
+          "createTx": "5KdLvxd9zunDNYXDwreymk7XdHJn7qwY72YGW9PdH41UwgYWDhcqfyymiKrAJMCZWUjXXvik9S5mCXQiVfKZDJ5Y"
+        },
+        {
+          "index": 1,
+          "strike": 179.525,
+          "market": "ExXZxhjDQaGaWWsKRV4cmhojVYkFHvRSWSpeJSTfFKy2",
+          "marketId": 11117427014263,
+          "yesMint": "J6DrN9FBadFM8Wx37XEXxfGDyu9wAMRPJwEDcNhM6qRy",
+          "noMint": "H82s2X9CFHv23ZqHv43XULF7t69nwtdxovarWFAFZhvM",
+          "seededPriceBps": 4004,
+          "fairDigitalAtCreation": 0.32035507025100907,
+          "createTx": "25tBQq84aH5FrodEoBojjwhiUJM4NDrtUnJ1WByWCfpvwQGifCn9mqzs1LrTpP5WynfXd83PJw7yKaVgnsiL1uNZ"
+        },
+        {
+          "index": 2,
+          "strike": 187.875,
+          "market": "GwfoKk3G5vcvXsmZdWGLUvZEtrzyfRP7TbAkB5eKLoff",
+          "marketId": 219192010107702,
+          "yesMint": "2vTTKxctBupyAynnDA2dbbzNMs5Y4KiG7WZikqXrY7Nj",
+          "noMint": "Awnko317XwLy2pqkTWRP8f9unrNNc4pfuCboi2CFaGis",
+          "seededPriceBps": 3031,
+          "fairDigitalAtCreation": 0.24245719797073428,
+          "createTx": "5hDuvZotnGKMJWJfXwBSuvCqerrFZR151bjCWp9Xd587yfVhfaed2g69rzp3jVgPkoS4VvK2YAavw5URebLeAYvQ"
+        },
+        {
+          "index": 3,
+          "strike": 196.225,
+          "market": "FiKWiDJzXRMxyKWNDx2EkJfASnRG7NfF9TnHVvUFhDio",
+          "marketId": 11032323137933,
+          "yesMint": "3SVRYdWnaQ1qXAzHfx8XHejMuUwMenoo1eyLmY2eHeKu",
+          "noMint": "6vn9eJaxLJqmd353oKwV2aqrZwb6CnMxYC1Xh18m4vgz",
+          "seededPriceBps": 2235,
+          "fairDigitalAtCreation": 0.17877167952553374,
+          "createTx": "3FEAB2XiuVcfdCuFFzbq6MNNZA9FyexvCartyw1jCtaDD2AEMP2hTsyvaP5Ff3PqSgTq49k3ntsqmz1h4TkAKUm3"
+        },
+        {
+          "index": 4,
+          "strike": 204.57500000000002,
+          "market": "7N13YRWRCrRumPyY7jfjhwY7AXzGnk2W1QJuoaKouuq3",
+          "marketId": 113434065806074,
+          "yesMint": "byF7rn6EQiPtjpbqmgjpoo3DxdBP8PTfKz6ivSc8PDL",
+          "noMint": "9HY4RkwsbhE6QGSZeP2QyDhUEk9zi6YMzx1yqXMhaTNP",
+          "seededPriceBps": 1609,
+          "fairDigitalAtCreation": 0.12872170655206255,
+          "createTx": "62adXghQ7XTrzhGwxaxrNMNGnkAU7LaF26JQUBtjtkfirRy9wvWrTtXarLFDKW9Qqa6tQ8k9Y3rs4bFeWeQDgEKb"
+        }
+      ],
+      "status": "open"
+    },
+    {
+      "id": "fare-maa-sin-eco-drop-14d-2026-12-22",
+      "assetId": "fare-maa-sin-eco-drop",
+      "class": "fare",
+      "direction": "down",
+      "label": "Chennai → Singapore, economy",
+      "sourceKind": "attested",
+      "priceCurrency": "USD",
+      "tenorDays": 14.335706018518518,
+      "createdTs": 1796702195,
+      "expiryTs": 1797940800,
+      "spotAtCreation": 167,
+      "spotObservation": {
+        "price": 167,
+        "conf": 0.334,
+        "publishTime": 1796702170,
+        "sourceKind": "attested",
+        "query": {
+          "origin": "MAA",
+          "destination": "SIN",
+          "departureDate": "2027-01-21",
+          "cabin": "ECONOMY",
+          "pax": 1,
+          "currency": "USD",
+          "selection": "cheapest"
+        },
+        "evidence": "8bcc37c5971daa9b0eddeb3dd1adb4c3260e471a4b52c005e4510688f9950f2d",
+        "signature": "3ypJeModPJkfXzMKwk9FypfkcKtKBqArm2oPEEbDbqAtRTahVuEfNP6LwVNpMfWMtESe9oDEcoS8vCLEuY35MTcR",
+        "label": "attested · fare-v1/serpapi"
+      },
+      "sigma": 0.99,
+      "cap": 0.25,
+      "rungCount": 5,
+      "rungs": [
+        {
+          "index": 0,
+          "strike": 162.825,
+          "market": "FmXLZ9aknpehh4qo4bM7cP2t2G1YKeWjiKnbGqPGKwxi",
+          "marketId": 53552759157810,
+          "yesMint": "EWaLsmMG5uMQXiehD42wp6b3fMqb2MQ19yVrwX9gXRnM",
+          "noMint": "CaDvs8XDELafg3qfoFi8msWcbExytvXEK7PyZYsJwvpR",
+          "seededPriceBps": 6096,
+          "fairDigitalAtCreation": 0.4876581700978471,
+          "createTx": "49ymazheLi8fiTit7q49jegzyDFg6JgskT2VCHBFnPFfqqKEfocLkp5SQFjU56PxdGjgowCF2aFK9EH6YsjqrCjL"
+        },
+        {
+          "index": 1,
+          "strike": 154.475,
+          "market": "DXPWpd5SjtXkGqiq2rxzEr7CL1zR3rkzsFJ956bFaS8w",
+          "marketId": 232867788555356,
+          "yesMint": "93HYd9LrUnzp4MiiVDJpkzSifUphLmwmJVmLXruVVQRe",
+          "noMint": "5JvSVQLhpEKFqpMEyNF2fuCQ39pZzjteufL3TVbr3ai3",
+          "seededPriceBps": 4780,
+          "fairDigitalAtCreation": 0.38237155449322296,
+          "createTx": "JgrxpjBoDFRcMM1W9wbZQYHco3cgmaqLSdxQdRuk4wZW8VH9tyPRascG1mihiNRwLQQvXySYttmFrzgEWK8Z7Ws"
+        },
+        {
+          "index": 2,
+          "strike": 146.125,
+          "market": "2PtcWFYRDEw9AisSpoc3Mou36rHsKaWdiMAbMWrGod8e",
+          "marketId": 9663495940595,
+          "yesMint": "CwXaxKief48KRZ1E9GpWuZacM6rpqoP7AsMRqDcq5rZq",
+          "noMint": "BedCXBCSLmf6Awc6mVh7Sg8HMNVmon6SozGoSgSrBJnf",
+          "seededPriceBps": 3501,
+          "fairDigitalAtCreation": 0.2801185022855432,
+          "createTx": "cRpamqdrHFpj6LNdQofCQ49oUWU7tTTKySi2F6M8xo7ydFDkmzBypSPQyrQEL1Y9UXrw8bewRxi3D5ZWkJKdvJQ"
+        },
+        {
+          "index": 3,
+          "strike": 137.775,
+          "market": "4urVRbaeuVYdBC46wjrdn4Yu8JrPYkszWDz3gPbtYDRY",
+          "marketId": 76161709524199,
+          "yesMint": "2sSZhgG4VYPU1PSFo6WXEKhHGzHm7cwPzFYHJhx4GqH3",
+          "noMint": "F7bbMGvsdtkrSctuk6u3d5CsUQ9QeNcnN8Rcef9aVe2Y",
+          "seededPriceBps": 2360,
+          "fairDigitalAtCreation": 0.18878280493246724,
+          "createTx": "3smeyEzqbsanZP2scRwiqu18PgLtKxDG9YdZmjf17p3LaXSTQwVsgbeNSvXwRyrLisHbWxkbQjkMWh3zFWjFNVnw"
+        },
+        {
+          "index": 4,
+          "strike": 129.425,
+          "market": "5AoNwJwnBxzb1eGakbRqMJ4uoUcCAdfhF6DbhMqxG6My",
+          "marketId": 49303867655073,
+          "yesMint": "J9o93L9CRKieCeKgavBTmEx6dJTL2idXvjG5Z23gGrAU",
+          "noMint": "7TxyX33Adn6E89Nn3noCGB97caDZFGXqLmnRywtVBsHR",
+          "seededPriceBps": 1436,
+          "fairDigitalAtCreation": 0.11486650211269223,
+          "createTx": "2cCzzfjDU5BvEuMuhndJo595ddcXZAEXUQEekqBfi4MvqaG7Z13bn8cuvqGPDT44X1VPKE82rF9f2uSGYDycqyqK"
         }
       ],
       "status": "open"
