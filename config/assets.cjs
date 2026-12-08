@@ -12,10 +12,11 @@
 
 /**
  * Volatility floor for every route. Measured on real Google Flights histories
- * (14-day moves, scripts/backtest-holds.cjs): 73% New York-Los Angeles, 99%
- * Chennai-Singapore. The original 30-40% guesses would have paid out 1.5-1.8x
+ * (14-day moves, scripts/backtest-holds.cjs): 73% on New York-Los Angeles in the
+ * weeks before departure. The original 30-40% guesses would have paid out 1.5x
  * the fees collected. Where a route has its own history, the higher of the two
- * is used.
+ * is used: calm routes (London-New York 11%, Singapore-Tokyo 14%) are priced at
+ * the floor, because a calm two months says little about the next two weeks.
  */
 const FARE_SIGMA_FLOOR = 0.75;
 
@@ -45,7 +46,8 @@ const ASSETS = [
       currency: "USD",
       selection: "cheapest",
     },
-    enabled: true,
+    /* Retired: no longer sold. Its holds keep settling; see data/retired-routes. */
+    enabled: false,
   },
   {
     id: "fare-del-bom-eco",
@@ -70,7 +72,8 @@ const ASSETS = [
       currency: "USD",
       selection: "cheapest",
     },
-    enabled: true,
+    /* Retired: no longer sold. Its holds keep settling; see data/retired-routes. */
+    enabled: false,
   },
   {
     id: "fare-bom-lhr-eco",
@@ -95,7 +98,8 @@ const ASSETS = [
       currency: "USD",
       selection: "cheapest",
     },
-    enabled: true,
+    /* Retired: no longer sold. Its holds keep settling; see data/retired-routes. */
+    enabled: false,
   },
   {
     id: "fare-jfk-lax-eco",
@@ -129,11 +133,10 @@ const ASSETS = [
   {
     id: "fare-maa-sin-eco",
     label: "Chennai → Singapore, economy",
-    blurb: "Short-haul international, the most volatile of the three",
+    blurb: "Short-haul international",
     class: "fare",
     direction: "up",
     source: { kind: "attested", adapter: "fare-v1" },
-    /* Measured from its saved history: 14-day moves give 99% (scripts/backtest-holds.cjs). */
     sigma: 0.99,
     cap: 0.25,
     rungCount: 5,
@@ -145,6 +148,59 @@ const ASSETS = [
       origin: "MAA",
       destination: "SIN",
       departureDate: "2027-01-21",
+      cabin: "ECONOMY",
+      pax: 1,
+      currency: "USD",
+      selection: "cheapest",
+    },
+    /* Retired: no longer sold. Its holds keep settling; see data/retired-routes. */
+    enabled: false,
+  },
+  {
+    id: "fare-lhr-jfk-eco",
+    label: "London → New York, economy",
+    blurb: "Transatlantic long-haul.",
+    class: "fare",
+    direction: "up",
+    source: { kind: "attested", adapter: "fare-v1" },
+    sigma: FARE_SIGMA_FLOOR,
+    cap: 0.25,
+    rungCount: 5,
+    tenorsDays: [14],
+    /* Two seats while the desk's reserve is small: each seat needs its own depth in every market. */
+    maxSeats: 2,
+    tier: "primary",
+    priceCurrency: "USD",
+    fareQuery: {
+      origin: "LHR",
+      destination: "JFK",
+      departureDate: "2027-02-04",
+      cabin: "ECONOMY",
+      pax: 1,
+      currency: "USD",
+      selection: "cheapest",
+    },
+    enabled: true,
+  },
+  {
+    id: "fare-sin-hnd-eco",
+    label: "Singapore → Tokyo, economy",
+    blurb: "Asia. Low-cost carriers move fares day to day.",
+    class: "fare",
+    direction: "up",
+    source: { kind: "attested", adapter: "fare-v1" },
+    sigma: FARE_SIGMA_FLOOR,
+    cap: 0.25,
+    rungCount: 5,
+    tenorsDays: [14],
+    /* Two seats while the desk's reserve is small: each seat needs its own depth in every market. */
+    maxSeats: 2,
+    tier: "primary",
+    priceCurrency: "USD",
+    fareQuery: {
+      origin: "SIN",
+      destination: "HND",
+      departureDate: "2027-02-04",
       cabin: "ECONOMY",
       pax: 1,
       currency: "USD",

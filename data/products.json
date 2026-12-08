@@ -1,5 +1,5 @@
 {
-  "updatedTs": 1796702204,
+  "updatedTs": 1796745964,
   "products": [
     {
       "id": "fare-del-dxb-eco-14d-2026-12-21",
@@ -185,7 +185,9 @@
           "createTx": "5uv2iSCNZFV6H1a82Z2Gv8SspN4feJX3BpGA6RbSPQGt1V68PUKZWMre7D3FCjQsPqPJscnEj4mXFHEa2MVEJA2Q"
         }
       ],
-      "status": "open"
+      "status": "open",
+      "retired": true,
+      "retiredReason": "route retired"
     },
     {
       "id": "fare-del-dxb-eco-drop-14d-2026-12-21",
@@ -277,7 +279,9 @@
           "createTx": "hvkYp9SnBXzdKqiGs17QqyxdaTbJJ3fmrSG9EVtQfDi23XhmqTy2inGBGyApFc8pYoZbGabmqYozeKhPdHjtvTT"
         }
       ],
-      "status": "open"
+      "status": "open",
+      "retired": true,
+      "retiredReason": "route retired"
     },
     {
       "id": "fare-maa-sin-eco-14d-2026-12-22",
@@ -369,7 +373,9 @@
           "createTx": "62adXghQ7XTrzhGwxaxrNMNGnkAU7LaF26JQUBtjtkfirRy9wvWrTtXarLFDKW9Qqa6tQ8k9Y3rs4bFeWeQDgEKb"
         }
       ],
-      "status": "open"
+      "status": "open",
+      "retired": true,
+      "retiredReason": "route retired"
     },
     {
       "id": "fare-maa-sin-eco-drop-14d-2026-12-22",
@@ -459,6 +465,376 @@
           "seededPriceBps": 1436,
           "fairDigitalAtCreation": 0.11486650211269223,
           "createTx": "2cCzzfjDU5BvEuMuhndJo595ddcXZAEXUQEekqBfi4MvqaG7Z13bn8cuvqGPDT44X1VPKE82rF9f2uSGYDycqyqK"
+        }
+      ],
+      "status": "open",
+      "retired": true,
+      "retiredReason": "route retired"
+    },
+    {
+      "id": "fare-lhr-jfk-eco-14d-2026-12-22",
+      "assetId": "fare-lhr-jfk-eco",
+      "class": "fare",
+      "direction": "up",
+      "label": "London → New York, economy",
+      "sourceKind": "attested",
+      "priceCurrency": "USD",
+      "tenorDays": 13.829456018518519,
+      "createdTs": 1796745935,
+      "expiryTs": 1797940800,
+      "spotAtCreation": 400,
+      "spotObservation": {
+        "price": 400,
+        "conf": 0.8,
+        "publishTime": 1796745803,
+        "sourceKind": "attested",
+        "query": {
+          "origin": "LHR",
+          "destination": "JFK",
+          "departureDate": "2027-02-04",
+          "cabin": "ECONOMY",
+          "pax": 1,
+          "currency": "USD",
+          "selection": "cheapest"
+        },
+        "evidence": "b6757adfd6786132c627b354c116dbfd686daeffad94d8d5f1f8b9cde6540c07",
+        "signature": "5GFLQedXrA6b4JiMUXBAvBbPYGhjDH2xFwNKfKNJYYGEEHZbpan2nH9caDymdXx6Fv4CBLYV1YGucywdFfxqYGF8",
+        "label": "attested · fare-v1/serpapi-snapshot"
+      },
+      "sigma": 0.75,
+      "cap": 0.25,
+      "rungCount": 5,
+      "rungs": [
+        {
+          "index": 0,
+          "strike": 409.99999999999994,
+          "market": "4FYSSwGRhSbyv4mGG2gia3n2yMPAZrTHM3T1AsKAfeTo",
+          "marketId": 147187126330694,
+          "yesMint": "KdbHzWdGxFr67rDs6stjRFNqL5RxHsmu7vQaXmMnQco",
+          "noMint": "48UbRTodSMhf5Wa3rb1szWPZZVnbDTmFVxfpAovFEciM",
+          "seededPriceBps": 5054,
+          "fairDigitalAtCreation": 0.4043377003628633,
+          "createTx": "2GyPSHGqqNfF5inhjvP7aeiXrqr8Vgtd2yDa4XtXagf4WiFvtdUDtDRs6Az18Yrm8K5487DArvb8Cjtvy2SeJ4DB"
+        },
+        {
+          "index": 1,
+          "strike": 430,
+          "market": "C6vM5JzqSXqBJVH2QFJFTDSsHvuRsCaPsntvS1XZvJE8",
+          "marketId": 269491069068847,
+          "yesMint": "ABaorH42CY9KHw7neCRvjXG4U6c8WDhoKK5qFxwLnNfm",
+          "noMint": "67JZYpBj4jbWEco5dHty8sZFTpT25k6LYhhL7brdUHED",
+          "seededPriceBps": 3561,
+          "fairDigitalAtCreation": 0.28488793972446574,
+          "createTx": "44iZAWAYhw5S9KPPSrZPffT3Ejz9irKqKwbm8xnn7hyuFQTz9c21mj94qKdQADaLz7rhy8uAyspmEwTeuCXhZQDG"
+        },
+        {
+          "index": 2,
+          "strike": 450,
+          "market": "EhPChsP4BZpJWauirpdjuuAi9cPAiPWB74XHR76Zj8Vx",
+          "marketId": 158297810220788,
+          "yesMint": "2nuJ9MTTXxceT2ETiANGXdnpdEUZUahZiz9t4qHrK8TA",
+          "noMint": "9SWxaDJeuHWzFb9LYmv6dFvGniCdJjAK7NfMv6gPCH5e",
+          "seededPriceBps": 2369,
+          "fairDigitalAtCreation": 0.18948567596385002,
+          "createTx": "EdeLQ2xZDWhA5e3xq5MPv4AQspW1bMT8ct7XDJ5ioarXFs1sjiQiUe85KEEJwYk3cYDFAzamt3vKcg61UGaYo7r"
+        },
+        {
+          "index": 3,
+          "strike": 470,
+          "market": "6Gkiv69U3PieBs3Akmm552KQ9bgQRMF3FTS9SNC9aXZv",
+          "marketId": 166354397328740,
+          "yesMint": "HhbboJXSSERttmnY4UV3RYw12s1xCwgLDhW3ufmY4676",
+          "noMint": "GJsTay9RQAUDAQGnYoLogEJUPVFqNkQcf5Gfm4RVuayR",
+          "seededPriceBps": 1493,
+          "fairDigitalAtCreation": 0.11946602724765176,
+          "createTx": "5YCtqfwuR48U4ZjPKT2mdc1sWFVgNazxZKrpHdEyf9krZ64LGkfPkrnVeKQjC4eQiNV5jPDTabPMdUsP2Quot2i5"
+        },
+        {
+          "index": 4,
+          "strike": 490.00000000000006,
+          "market": "5TBWFcLQ9nDVCn2dFpiShWGzNGLVgXuJPH5eB8nWMcQw",
+          "marketId": 68143979510825,
+          "yesMint": "7L1KQqJTZTYJYqm2aJw6abT1RN4PmHiiZ88DNZXv4giY",
+          "noMint": "6UpE6AGmHgwFWDN9a3RELSzvSwA3F4x8XcECmWznq2L1",
+          "seededPriceBps": 896,
+          "fairDigitalAtCreation": 0.07171822026339603,
+          "createTx": "4fUbrgiCP43Lh458yLX4b3VExM7qd2ooy7Bz3Y7bZHaCczed1RCDxYn7Ts3sCy7SQ8eokYKpE6pxmCBPsqQrwRSc"
+        }
+      ],
+      "status": "open"
+    },
+    {
+      "id": "fare-lhr-jfk-eco-drop-14d-2026-12-22",
+      "assetId": "fare-lhr-jfk-eco-drop",
+      "class": "fare",
+      "direction": "down",
+      "label": "London → New York, economy",
+      "sourceKind": "attested",
+      "priceCurrency": "USD",
+      "tenorDays": 13.829386574074075,
+      "createdTs": 1796745941,
+      "expiryTs": 1797940800,
+      "spotAtCreation": 400,
+      "spotObservation": {
+        "price": 400,
+        "conf": 0.8,
+        "publishTime": 1796745803,
+        "sourceKind": "attested",
+        "query": {
+          "origin": "LHR",
+          "destination": "JFK",
+          "departureDate": "2027-02-04",
+          "cabin": "ECONOMY",
+          "pax": 1,
+          "currency": "USD",
+          "selection": "cheapest"
+        },
+        "evidence": "b6757adfd6786132c627b354c116dbfd686daeffad94d8d5f1f8b9cde6540c07",
+        "signature": "5GFLQedXrA6b4JiMUXBAvBbPYGhjDH2xFwNKfKNJYYGEEHZbpan2nH9caDymdXx6Fv4CBLYV1YGucywdFfxqYGF8",
+        "label": "attested · fare-v1/serpapi-snapshot"
+      },
+      "sigma": 0.75,
+      "cap": 0.25,
+      "rungCount": 5,
+      "rungs": [
+        {
+          "index": 0,
+          "strike": 390,
+          "market": "7MN4oMvSXwSuCYUTiJcSpPvthrNMZATja1F5uvJAEed6",
+          "marketId": 67492177835254,
+          "yesMint": "54jvokMsV9cBrTvJTCGpsH57whQhbVc6CLSrcyYHo9nr",
+          "noMint": "AUxts9uDeaY2rxT2UaWvwFTmmspV546EASKNT9qzy7G8",
+          "seededPriceBps": 5750,
+          "fairDigitalAtCreation": 0.4600012647351005,
+          "createTx": "2k6XMMDKGaufXseXn9HvaeSYn8v2RxsRQox8EdWTzJbJ6U1Jsc6WK1qp5yKncBvkZEV926sXtasquov7Q9zKgFaz"
+        },
+        {
+          "index": 1,
+          "strike": 370,
+          "market": "7NzNzLHWciYa2R4D7wipLcNDHTXEQXNonbit1HBpSCzr",
+          "marketId": 120225189152866,
+          "yesMint": "5LpBjrz7nXuzNny9DqcfjBUW8cnsv32b5tWvGfzbhyKd",
+          "noMint": "ED3YbNVsc8ofp4dGRN2oBc7uwnm2npHVk3d8Wko6HE6n",
+          "seededPriceBps": 4030,
+          "fairDigitalAtCreation": 0.32238702923992346,
+          "createTx": "47SdZP69vPg1bqxZ9WoRH7M3WatXtVuzRPowkVyRwoc469PBE9659i7F5zkWG56qp3ExSdYaAk8qYhAd1PQFCzoW"
+        },
+        {
+          "index": 2,
+          "strike": 350,
+          "market": "DGTLtEPfiaKGT98Z2nasc5GCaG85rTAuWnK1ucDTzC2S",
+          "marketId": 40717794804352,
+          "yesMint": "88woBiUj4bn8kncwwsodjCDrtAxxMmyUbAXVEbbkBist",
+          "noMint": "EqwNiYEHcBTinAFxMPFUTQNb61GYKJKUyS9NVj35qoj4",
+          "seededPriceBps": 2500,
+          "fairDigitalAtCreation": 0.1999830131205399,
+          "createTx": "3jtA61cBg6RB7ycjtHXHs3DZtZbTqDoxEutVBJuPeQTzpxiScVQRn1yDR9UR7sqpwHJFSuAi2aVTCupjot7x5xfU"
+        },
+        {
+          "index": 3,
+          "strike": 330,
+          "market": "5jwbd4omXccJJ9Vcyb9d47t5aeFibfoVNTWq1SWtnv49",
+          "marketId": 110394885055976,
+          "yesMint": "4DDRWn2ZvYmA3qFBFbyhbjdw2Msp7TsxrZp4mri5MK4x",
+          "noMint": "CxHjDmE8W1BXyWa3hMfSQBTadHyu2Mh5A7hn1YMpxVYp",
+          "seededPriceBps": 1333,
+          "fairDigitalAtCreation": 0.10661506210797095,
+          "createTx": "ysFXNnqN8cq4ZtgDUBUideAgLXedB6Qan8vJB27yMaWiruLsHvrAfakFxVqS5owwsia8Yk8g6bNypRD3soFvCPW"
+        },
+        {
+          "index": 4,
+          "strike": 310,
+          "market": "55pMpWp8saXp7ZrZpmEUqaGE9tw5bj2N5V7ZUKyGNMFk",
+          "marketId": 156752401609348,
+          "yesMint": "CWHWTzpxRU8RHPF1fsPkBMpM3CsSdD4zfSSAxJWWnrZz",
+          "noMint": "GMJ762qb21PCLkDAhn7L8nCWJWRX6KGNE22WyVWFL4m4",
+          "seededPriceBps": 590,
+          "fairDigitalAtCreation": 0.047164563787638614,
+          "createTx": "2LXMx8pQbQSS6K3wF7C6kkbZH2T3kCFhiEWuzqfyqDzS85UfMteQnx5ncygRvEcfZfybh4jSjsgiCABmah941thZ"
+        }
+      ],
+      "status": "open"
+    },
+    {
+      "id": "fare-sin-hnd-eco-14d-2026-12-22",
+      "assetId": "fare-sin-hnd-eco",
+      "class": "fare",
+      "direction": "up",
+      "label": "Singapore → Tokyo, economy",
+      "sourceKind": "attested",
+      "priceCurrency": "USD",
+      "tenorDays": 13.829270833333334,
+      "createdTs": 1796745951,
+      "expiryTs": 1797940800,
+      "spotAtCreation": 275,
+      "spotObservation": {
+        "price": 275,
+        "conf": 0.55,
+        "publishTime": 1796745812,
+        "sourceKind": "attested",
+        "query": {
+          "origin": "SIN",
+          "destination": "HND",
+          "departureDate": "2027-02-04",
+          "cabin": "ECONOMY",
+          "pax": 1,
+          "currency": "USD",
+          "selection": "cheapest"
+        },
+        "evidence": "a987a8af37fc974dc8c24906a0709b3db032622fc68eef0a9684dc7b38b61fad",
+        "signature": "SdYRFGBvhfCBAaJQjR3V6yN2NT6KEcviqEGXFkg1vMFuvgRGJQWm8vY8fRfbBH1rEuAdVKJMp8BAUpbntJFwVyu",
+        "label": "attested · fare-v1/serpapi-snapshot"
+      },
+      "sigma": 0.75,
+      "cap": 0.25,
+      "rungCount": 5,
+      "rungs": [
+        {
+          "index": 0,
+          "strike": 281.875,
+          "market": "BH9uxwgbK6tngNpsTfYdUY3Pb6LvqkAFBwfiLriBxFGX",
+          "marketId": 19471155769651,
+          "yesMint": "CBJSxRXSqANE3Zv31etfDyG1dpmPU3YYMb3mCbZyWpcf",
+          "noMint": "ABhHvwfWkCjaaCZa7buqqJV7bkkYmLsxxkHncwbs5Yat",
+          "seededPriceBps": 5054,
+          "fairDigitalAtCreation": 0.40433745096491386,
+          "createTx": "5xvBLzvk48kDPmva6yHjwpj6UDEuHmPQt4nvX7Td3QHaUUpm8ytWJGRCBYbmQqqZeDavgLJL5nbW6npBJCDChhtr"
+        },
+        {
+          "index": 1,
+          "strike": 295.625,
+          "market": "84hZQXJuwJGKSKwNSKBSzNNwm6jmBtG6A2EKb33aTaCk",
+          "marketId": 189829699031228,
+          "yesMint": "DGLM2xyUggDK59SoNmzRxC2t7hj3DGehHgv6zZjifvN6",
+          "noMint": "4bXYahMNmLpWBerJLyzJoJyzrKViRqT4WHVeFATAKCcP",
+          "seededPriceBps": 3561,
+          "fairDigitalAtCreation": 0.2848869797661289,
+          "createTx": "bH4yZB7VRDhvoJWYj6S1UWzL7xBWnobVwx2Y5cNLNoaDj7WBRhwVCzot8eejeFWxTronZWY6h4Z9gQaivDgKuUa"
+        },
+        {
+          "index": 2,
+          "strike": 309.375,
+          "market": "DncvkG3SQTxN21XsAoGxRCLBEahZpPfZmDHsNucEXTq9",
+          "marketId": 65129326864428,
+          "yesMint": "4neuXD3xFvitwHEjwTuPS1znqNWasxWYd2hGxG2XhPpH",
+          "noMint": "5MtDFVaiXmb2VcFZArqhpyRwd6hN4SQaUUMQKjHqV8JX",
+          "seededPriceBps": 2369,
+          "fairDigitalAtCreation": 0.18948434494173327,
+          "createTx": "2GU1U5NYdTAzELFmFhAh5dscsBKyz5MyqLrY21DjnDWaA8j35YE1Digp1rYMNxU321L6iUigVyQqZnn3jjsMj4za"
+        },
+        {
+          "index": 3,
+          "strike": 323.125,
+          "market": "77wzSCmepbxxUo79Hvw6cv41uRUrBVjfspdMsKmaXh4i",
+          "marketId": 10664486546874,
+          "yesMint": "E8bLtQUw8ojGTmimojD9bg9GYZpcUaSxzXrQx9WnJLmS",
+          "noMint": "Hr9K7pVRCF2X5tRZPyURwjxt5BksTGLC2uZCQhrN5jXE",
+          "seededPriceBps": 1493,
+          "fairDigitalAtCreation": 0.11946464982446414,
+          "createTx": "5h9sozW7tiXU1cViB6VbevG7zGiUWKCbRz24APTCYEM8pZxQneUHRfWokTKwAj7KYjEAckREqZBc7qCyap2LEbd1"
+        },
+        {
+          "index": 4,
+          "strike": 336.875,
+          "market": "2PJxomFt2jBZoXLKrX4nfLoWrCEwFXnUkSkpWAQZZFBr",
+          "marketId": 37274453775341,
+          "yesMint": "FkjXJLW7cgWZstLecabACUm8G97bzZmevz9HDVv3rj1u",
+          "noMint": "FB6sMFufaGfPa6x3KULg2sxwCq8SZa9D7Chtvi2wYxbP",
+          "seededPriceBps": 896,
+          "fairDigitalAtCreation": 0.07171701394042151,
+          "createTx": "eLpLTy4Sk7cjT3JadtptDjAiF8bRLyq4vbL98uyopLKdznVpgpG15uKh7sE7en8qKobqpzRnnEv32rjewjhsvP1"
+        }
+      ],
+      "status": "open"
+    },
+    {
+      "id": "fare-sin-hnd-eco-drop-14d-2026-12-22",
+      "assetId": "fare-sin-hnd-eco-drop",
+      "class": "fare",
+      "direction": "down",
+      "label": "Singapore → Tokyo, economy",
+      "sourceKind": "attested",
+      "priceCurrency": "USD",
+      "tenorDays": 13.829201388888889,
+      "createdTs": 1796745957,
+      "expiryTs": 1797940800,
+      "spotAtCreation": 275,
+      "spotObservation": {
+        "price": 275,
+        "conf": 0.55,
+        "publishTime": 1796745812,
+        "sourceKind": "attested",
+        "query": {
+          "origin": "SIN",
+          "destination": "HND",
+          "departureDate": "2027-02-04",
+          "cabin": "ECONOMY",
+          "pax": 1,
+          "currency": "USD",
+          "selection": "cheapest"
+        },
+        "evidence": "a987a8af37fc974dc8c24906a0709b3db032622fc68eef0a9684dc7b38b61fad",
+        "signature": "SdYRFGBvhfCBAaJQjR3V6yN2NT6KEcviqEGXFkg1vMFuvgRGJQWm8vY8fRfbBH1rEuAdVKJMp8BAUpbntJFwVyu",
+        "label": "attested · fare-v1/serpapi-snapshot"
+      },
+      "sigma": 0.75,
+      "cap": 0.25,
+      "rungCount": 5,
+      "rungs": [
+        {
+          "index": 0,
+          "strike": 268.125,
+          "market": "4Spf8VLGSTf3nwmA8a567tVZz52Fq8do2eayP6SmUYwx",
+          "marketId": 111456774372087,
+          "yesMint": "5Y7fTXWhfLKHBiEMFqGGVhHzq5dmDLf1VMFf9qfqHfqT",
+          "noMint": "3uRxYeQfGrgrk4oPYDyaziU8uiLyWY2dm2GBEYt6FzH4",
+          "seededPriceBps": 5750,
+          "fairDigitalAtCreation": 0.4600006098447783,
+          "createTx": "4zJPAb3A3NQXHi8zJGuhcENadjwSdv6ihQGqNzxpvnJqh7g28npJqeQ4pBdxut1TKsdDsdAwZyfPTym7Xe3YDZn8"
+        },
+        {
+          "index": 1,
+          "strike": 254.375,
+          "market": "HqgU2kde6JswFBovzisYfzss2MoeKfPeM4JG5WRnAwwQ",
+          "marketId": 58029314473265,
+          "yesMint": "3mAeJzdbULckyTmAEQugvU9z9iNeMjkPteES1h6GGtBc",
+          "noMint": "3gbn6XJw8HWXy56zSsxt5mtxLMA62HC92tyjxB53LZFU",
+          "seededPriceBps": 4030,
+          "fairDigitalAtCreation": 0.32238557130933043,
+          "createTx": "5Zs6LJFnZBfjHqyhqfuUbc5puDBFayyRFBmnc6omcwMPKH6G1zEsn7jhnzFnEkvPyNK9kzdfwt5SVskk7AEQ3TB3"
+        },
+        {
+          "index": 2,
+          "strike": 240.625,
+          "market": "6EPpq1LYeMR7eg7Hw4QmxUD7hVUEpG4N9SPNF7d8eq3X",
+          "marketId": 276826041840467,
+          "yesMint": "BFKYD13gWmVCm5LVk5RyYNNiSoPn8LCgonmeX9xztbJ7",
+          "noMint": "6eTtJ6Du75SEjdKdimjPyboKxgdwUheAszLZjBBazxLh",
+          "seededPriceBps": 2500,
+          "fairDigitalAtCreation": 0.1999811618739702,
+          "createTx": "5kvvhnG6NR9VPJaV36J7nzRsEt9K1tuT8RS9iHQFav8AGiyChX2jboybvMNecFt79LcYV4yEuEKivz1xV4Y1YMrm"
+        },
+        {
+          "index": 3,
+          "strike": 226.875,
+          "market": "68mvq8v3paDqkTSokX2ZQUWf92MaFEEy9Sm7LT1RkLFB",
+          "marketId": 136042884232857,
+          "yesMint": "5VWMTJnjJaKokW12CgxDB1g1K2DQZ95qSntqBSBzFDUT",
+          "noMint": "3U3A67bR5kX3fdUGHdSSYkUSmRR94gnCHiH58YMoTAea",
+          "seededPriceBps": 1333,
+          "fairDigitalAtCreation": 0.106613350179319,
+          "createTx": "2YHUToU34BDNkjkFha7Ns4sUq1r5SufSntQTFppdUtHJBeBqJSk8oZdq2qU7kpjLw749uEBEnmiBB6djWucuiYtP"
+        },
+        {
+          "index": 4,
+          "strike": 213.125,
+          "market": "B1eNs2swDKL2oVUGPPvXpg7QV4URFA2apC3xizmuMjU2",
+          "marketId": 108227367120486,
+          "yesMint": "sE8s4uo49QRRUVgyx4fBsR3okvdu3Ymoquoc35iQtcN",
+          "noMint": "CLEs8KAREi4wJdJ65bFhSh7UN5UvVv85QmH9ZW7eVcYo",
+          "seededPriceBps": 590,
+          "fairDigitalAtCreation": 0.047163365008545066,
+          "createTx": "25JkYHccZZxLxzf43DfsjbpL23n2kt99ja5bmLc7J81BH1amVE2n9airNJ1nLD85s3GDyRcosVqY2BFnCK9nMW11"
         }
       ],
       "status": "open"
