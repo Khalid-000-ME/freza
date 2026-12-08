@@ -17,8 +17,6 @@
  *          end, from the fare, its volatility and the days left), less a cut.
  *          What the desk pays now (lib/desk.ts).
  */
-const fs = require("node:fs");
-const path = require("node:path");
 const P = require("../lib/pricing-core.cjs");
 const { histories } = require("../lib/fareHistory.cjs");
 

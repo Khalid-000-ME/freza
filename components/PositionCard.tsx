@@ -295,7 +295,9 @@ export function PositionCard({
               ? cashing && cashing !== "Collecting…"
                 ? cashing
                 : `Booked before booking paid out. Collect now and the desk pays this freeze's market price at today's fare, less its ${Math.round(DESK_CUT * 100)}% cut; the hold then closes.`
-              : "Unlocking sells your cover back at today's market value, which may be less than you paid."}
+              : up
+                ? "Unlocking sells your cover back at today's market value, which may be less than you paid."
+                : `Drop cover is for a fare you've already booked, so there's nothing to book here. Keep it to ${new Date(product.expiryTs * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}: each step the fare has fallen below then pays 1 mUSDC, and you claim it here. Unlocking sells it back today, maybe for less than you paid.`}
         </p>
       </footer>
 
