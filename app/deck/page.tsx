@@ -3,7 +3,7 @@ import { Arrow, Bars, BookingCurve, FareLine, LadderStairs, Node, PmAmmCurves, S
 import { HeroBackground, HeroGlobe } from "@/components/HeroArt";
 import { Logo } from "@/components/Logo";
 import { BuiltOnSolana } from "@/components/deck/BuiltOnSolana";
-import { Atom, BookX, Coins, Eye, Gauge, Infinity as InfinityIcon, Layers, Search, ShieldCheck, Snowflake, Ticket, TrendingDown, TrendingUp, Wallet, Zap } from "lucide-react";
+import { Eye, Search, Snowflake, Ticket, TrendingDown, TrendingUp } from "lucide-react";
 import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 import { buildLadder, horizonSigma } from "@/lib/pricing";
 import { DESK_CUT, deskQuote } from "@/lib/desk";
@@ -465,90 +465,117 @@ export default function TechnicalDeck() {
     {
       title: "Why pm-AMM",
       body: (
-        <Slide
-          title="Why pm-AMM, and not the alternatives."
-          lede="A fare freeze needs a market that opens instantly at our price, quotes a fixed payout up front, and gets sharper as the flight date nears. Only pm-AMM does all three."
-        >
-          <div className="grid grid-cols-5 gap-5">
-            {[
-              [BookX, "Order book", "Nobody posts bids on one route, one date, one cabin. The book would be empty."],
-              [InfinityIcon, "LMSR", "Needs a fixed subsidy and ignores time: liquidity is the same on day 1 and the last hour."],
-              [Layers, "Constant product", "Built for assets, not outcomes. Losses to liquidity providers blow up as expiry nears."],
-              [Coins, "Parimutuel", "Your payout is unknown until the pool closes. You can't show a traveller what they'll get."],
-            ].map(([Icon, t, d]) => {
-              const I = Icon as typeof Search;
-              return (
-                <Card key={t as string} className="space-y-4">
-                  <I className="h-12 w-12 text-down" strokeWidth={1.5} />
-                  <p className="text-[24px] font-medium">{t as string}</p>
-                  <p className="text-[17px] leading-[1.5] text-dim">{d as string}</p>
-                </Card>
-              );
-            })}
-            <Card className="space-y-4 !border-white/80">
-              <Atom className="h-12 w-12 text-up" strokeWidth={1.5} />
-              <p className="text-[24px] font-medium">pm-AMM</p>
-              <p className="text-[17px] leading-[1.5] text-text">
-                Seeded at our model&apos;s price, quotes from reserves alone, liquidity tightens toward expiry, and the
-                liquidity provider&apos;s loss is uniform and predictable to the day.
-              </p>
-            </Card>
-          </div>
+        <Slide title="Four things a fare freeze needs. Only one market design has all four.">
+          {(() => {
+            const needs = ["No counterparty needed", "Fixed payout, quoted up front", "Liquidity deepens toward expiry", "Predictable cost to the pool"];
+            const rows: [string, boolean[], string][] = [
+              ["Order book", [false, true, false, false], "empty: nobody makes markets in one route on one date"],
+              ["Parimutuel", [true, false, false, true], "payout unknown until the pool closes"],
+              ["LMSR", [true, true, false, false], "blind to time, subsidy fixed up front"],
+              ["Constant product", [true, true, false, false], "losses to the pool spike near expiry"],
+              ["pm-AMM", [true, true, true, true], "built for outcomes that expire"],
+            ];
+            return (
+              <div className="grid grid-cols-[300px_repeat(4,1fr)] items-center">
+                <div />
+                {needs.map((n) => (
+                  <p key={n} className="px-4 pb-4 text-center text-[18px] leading-[1.3] text-dim">{n}</p>
+                ))}
+                {rows.map(([name, has, why]) => {
+                  const win = name === "pm-AMM";
+                  return (
+                    <div key={name} className={`contents`}>
+                      <div className={`border-t py-3.5 ${win ? "border-white/60" : "border-edge"}`}>
+                        <p className={`text-[28px] font-medium tracking-[-0.02em] ${win ? "text-text" : "text-dim"}`}>{name}</p>
+                        <p className={`mt-1 text-[14px] ${win ? "text-up" : "text-faint"}`}>{why}</p>
+                      </div>
+                      {has.map((h, k) => (
+                        <div key={k} className={`flex h-full items-center justify-center border-t ${win ? "border-white/60" : "border-edge"}`}>
+                          {h ? (
+                            <span
+                              className={`block h-7 w-7 rounded-full ${win ? "bg-up shadow-[0_0_28px_rgba(74,222,128,0.7)]" : "bg-text/40"}`}
+                            />
+                          ) : (
+                            <span className="block h-7 w-7 rounded-full border-2 border-edge-strong" />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </Slide>
       ),
     },
     {
       title: "pm-AMM, end to end",
       body: (
-        <Slide
-          title="pm-AMM runs every step of a freeze."
-          lede="Not a side feature: every freeze is born, bought, rebalanced, settled and paid on pm-AMM markets."
-        >
-          <div className="flex items-stretch">
-            {[
-              ["Open", "createMarket ×5", "seeded at the model's price"],
-              ["Freeze", "swap ×5", "USDC → YES, one tx per step"],
-              ["Book", "YES → desk", "paid in the same tx"],
-              ["Rebalance", "yesToUsdc · usdcToNo", "back to fair value"],
-              ["Settle", "resolveMarket ×5", "from the signed reading"],
-              ["Claim", "claimWinnings", "1 YES → 1 mUSDC"],
-            ].map(([t, code, d], k, all) => (
-              <div key={t} className="flex flex-1 items-center">
-                <Node title={t} sub={<>{code}<br />{d}</>} tone={k === 1 || k === 2 ? "freza" : k >= 4 ? "warn" : undefined} className="h-full flex-1" />
-                {k < all.length - 1 ? <Arrow /> : null}
+        <Slide title="One freeze, start to finish, on pm-AMM.">
+          {(() => {
+            const W = 1470;
+            const stops: { x: number; when: string; what: string; call: string; tone: string; up: boolean }[] = [
+              { x: 110, when: "before sale", what: "Open", call: "createMarket ×5", tone: "var(--text)", up: true },
+              { x: 360, when: "day 0", what: "Freeze", call: "swap USDC → YES ×5", tone: "var(--freza)", up: false },
+              { x: 640, when: "every hour", what: "Rebalance", call: "yesToUsdc · usdcToNo", tone: "var(--text-dim)", up: true },
+              { x: 900, when: "any day", what: "Book & get paid", call: "YES → desk · mUSDC → you, one tx", tone: "var(--up)", up: false },
+              { x: 1150, when: "day 14 · 12:00 UTC", what: "Settle", call: "resolveMarket ×5", tone: "var(--warn)", up: true },
+              { x: 1340, when: "after", what: "Claim", call: "claimWinnings: 1 YES = 1 mUSDC", tone: "var(--warn)", up: false },
+            ];
+            return (
+              <div className="relative mt-6" style={{ width: W, height: 520 }}>
+                <div className="absolute left-0 right-0 top-[228px] h-[3px] rounded-full bg-gradient-to-r from-white/30 via-freza to-warn" />
+                {stops.map((s) => (
+                  <div key={s.what} className="absolute" style={{ left: s.x, top: 0, height: 460 }}>
+                    <span
+                      className="absolute top-[218px] block h-[23px] w-[23px] -translate-x-1/2 rounded-full border-[3px] bg-ink"
+                      style={{ borderColor: s.tone, boxShadow: `0 0 24px ${s.tone}` }}
+                    />
+                    <div className={`absolute w-[260px] -translate-x-1/2 text-center ${s.up ? "bottom-[260px]" : "top-[268px]"}`}>
+                      <p className="text-[15px] text-faint">{s.when}</p>
+                      <p className="mt-1 text-[32px] font-medium tracking-[-0.02em]" style={{ color: s.tone }}>{s.what}</p>
+                      <p className="mt-2 font-code text-[14px] text-dim">{s.call}</p>
+                    </div>
+                  </div>
+                ))}
+                <p className="absolute bottom-0 left-0 text-[20px] text-dim">
+                  Five markets per freeze, ten per route. Every step of the product is a pm-AMM instruction.
+                </p>
               </div>
-            ))}
-          </div>
-          <div className="mt-10 grid grid-cols-3 gap-6">
-            <Stat label="pm-AMM markets per freeze" value="5" note="one binary market per step" tone="freza" />
-            <Stat label="Markets per route" value="10" note="rise and drop ladders" />
-            <Stat label="Compute per swap" value="567k–733k" note="the invariant solved on chain" />
-          </div>
+            );
+          })()}
         </Slide>
       ),
     },
     {
       title: "Why Solana",
       body: (
-        <Slide title="Why it has to be Solana." lede="A freeze is five heavy swaps a traveller should never notice. Only Solana makes that feel like one click.">
-          <div className="grid grid-cols-4 gap-6">
-            {[
-              [Gauge, "Heavy maths, cheap", "Each swap solves pm-AMM's invariant on chain: up to 733k compute units, for a fraction of a cent."],
-              [Zap, "Fast enough for checkout", "Five transactions confirm in seconds, so freezing feels like a normal purchase."],
-              [ShieldCheck, "Paid in one transaction", "At booking, cover goes to the desk and USDC comes back atomically. No 'we'll pay you later'."],
-              [Wallet, "No wallet to install", "A wallet is created in the browser. Travellers never see the chain, only their fare."],
-            ].map(([Icon, t, d]) => {
-              const I = Icon as typeof Search;
-              return (
-                <Card key={t as string} className="space-y-4 p-8">
-                  <I className="h-14 w-14 text-freza" strokeWidth={1.5} />
-                  <p className="text-[26px] font-medium leading-[1.2]">{t as string}</p>
-                  <p className="text-[18px] leading-[1.5] text-dim">{d as string}</p>
-                </Card>
-              );
-            })}
+        <div className="flex h-full px-16 pb-24 pt-16">
+          <div className="flex w-[440px] shrink-0 flex-col justify-between pr-12">
+            <h2 className="text-[64px] font-medium leading-[1] tracking-[-0.04em]">Why it has to be Solana.</h2>
+            <p className="text-[21px] leading-[1.5] text-dim">
+              A freeze is heavy maths a traveller should never feel. Anywhere else, it&apos;s too slow or too expensive to be a
+              checkout button.
+            </p>
           </div>
-        </Slide>
+          <div className="mt-24 flex flex-1 flex-col justify-center border-l border-edge pl-14">
+            {[
+              ["733k", "compute units", "pm-AMM's invariant solved on chain, in every swap, for a fraction of a cent.", "text-freza"],
+              ["5", "transactions", "one per step, confirmed in seconds. Freezing feels like buying.", "text-text"],
+              ["1", "transaction", "at booking: cover to the desk, money to you, atomically.", "text-up"],
+              ["0", "wallets to install", "made in the browser. The traveller only ever sees their fare.", "text-text"],
+            ].map(([n, unit, d, c]) => (
+              <div key={unit} className="flex items-baseline gap-8 border-b border-edge py-4 last:border-0">
+                <p className={`w-[260px] shrink-0 text-right text-[80px] font-medium leading-none tabular-nums tracking-[-0.05em] ${c}`}>{n}</p>
+                <div>
+                  <p className="text-[26px] font-medium">{unit}</p>
+                  <p className="mt-1 text-[18px] leading-[1.45] text-dim">{d}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       ),
     },
     {
