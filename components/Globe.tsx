@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
+import { geoDistance, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import world from "world-atlas/land-110m.json";
@@ -32,10 +32,9 @@ HUBS.forEach((a, i) => {
 
 /* Coastlines only, no national borders: no disputed boundary is drawn. */
 const land = feature(world as unknown as Topology, (world as unknown as Topology).objects.land as GeometryCollection);
-const graticule = geoGraticule10();
 
 /**
- * A slowly turning 3D globe on canvas: land, graticule and the routes Freza
+ * A slowly turning 3D globe on canvas: land and the routes Freza
  * holds fares on. Stops turning for anyone who asks for reduced motion, and
  * while it is off screen.
  */
@@ -71,28 +70,16 @@ export function Globe({ className = "" }: { className?: string }) {
       projection.rotate([-lon - 20, -18, 0]);
       ctx.clearRect(0, 0, size, size);
 
-      /* Sphere with a soft light from the top left. */
-      const g = ctx.createRadialGradient(size * 0.35, size * 0.28, size * 0.05, size / 2, size / 2, size / 2);
-      g.addColorStop(0, "#14283a");
-      g.addColorStop(1, "#03070c");
+      /* Solid black sea, solid white land: no light, no glow. */
       ctx.beginPath();
       path({ type: "Sphere" });
-      ctx.fillStyle = g;
+      ctx.fillStyle = "#000";
       ctx.fill();
-
-      ctx.beginPath();
-      path(graticule);
-      ctx.strokeStyle = "rgba(125,211,252,0.10)";
-      ctx.lineWidth = 0.6;
-      ctx.stroke();
 
       ctx.beginPath();
       path(land);
-      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.fillStyle = "#fff";
       ctx.fill();
-      ctx.strokeStyle = "rgba(3,7,12,0.6)";
-      ctx.lineWidth = 0.5;
-      ctx.stroke();
 
       /* Flights: arcs that lift off the surface and land elsewhere, a few at a time. */
       const [rl, rp] = projection.rotate();
@@ -118,20 +105,25 @@ export function Globe({ className = "" }: { className?: string }) {
             ctx.beginPath();
             ctx.moveTo(prev[0], prev[1]);
             ctx.lineTo(pt[0], pt[1]);
-            ctx.globalAlpha = i / steps; // fades towards the tail
+            /* A black edge under a white line, so it reads over sea and land alike. */
+            ctx.strokeStyle = "#000";
+            ctx.lineWidth = width + 2;
+            ctx.stroke();
             ctx.strokeStyle = colour;
             ctx.lineWidth = width;
             ctx.stroke();
           }
           prev = pt;
         }
-        ctx.globalAlpha = 1;
         const tip = lifted(interp(head), peak * Math.sin(Math.PI * head));
         if (tip) {
           ctx.beginPath();
           ctx.arc(tip[0], tip[1], width + 1, 0, Math.PI * 2);
           ctx.fillStyle = colour;
           ctx.fill();
+          ctx.strokeStyle = "#000";
+          ctx.lineWidth = 1;
+          ctx.stroke();
         }
       };
 
@@ -144,16 +136,16 @@ export function Globe({ className = "" }: { className?: string }) {
         const p = u / LIFE;
         const head = Math.min(1, p / 0.6);
         const tail = Math.max(0, (p - 0.4) / 0.6);
-        flight(a, b, head, tail, "#7dd3fc", 1.2);
+        flight(a, b, head, tail, "#fff", 1.2);
       });
       ROUTES.forEach(([a, b], k) => {
         const p = ((secs / 3.2 + k / 3) % 1 + 1) % 1;
-        flight(a, b, Math.min(1, p / 0.6), Math.max(0, (p - 0.4) / 0.6), "#38bdf8", 2);
+        flight(a, b, Math.min(1, p / 0.6), Math.max(0, (p - 0.4) / 0.6), "#fff", 2);
       });
 
       ctx.beginPath();
       path({ type: "Sphere" });
-      ctx.strokeStyle = "rgba(125,211,252,0.45)";
+      ctx.strokeStyle = "#fff";
       ctx.lineWidth = 1;
       ctx.stroke();
     };
