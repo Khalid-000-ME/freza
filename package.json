@@ -18,6 +18,7 @@
     "test:devnet": "FREZA_DEVNET_TESTS=1 vitest run tests/integration",
     "claim": "node keeper/claim.cjs",
     "rebalance": "node keeper/rebalance.cjs",
+    "record-fares": "node keeper/record-fares.cjs",
     "measure-cu": "node keeper/measure-cu.cjs",
     "prove-claim": "node keeper/prove-claim.cjs",
     "settle": "node keeper/settle-auto.cjs"

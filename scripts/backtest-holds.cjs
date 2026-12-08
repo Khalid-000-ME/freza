@@ -5,16 +5,14 @@
  *
  *   node scripts/backtest-holds.cjs
  *
- * Uses the real Google Flights price history stored in data/fare-snapshots
- * (the lowest fare for that departure date, observed once a day). Compares the
+ * Uses each route's real daily fare history (lib/fareHistory.cjs: Google's
+ * price history where it gave one, plus our own daily record). Compares the
  * hand-set volatility the app shipped with against the volatility measured from
  * 14-day moves on the route itself.
  */
-const fs = require("node:fs");
-const path = require("node:path");
 const P = require("../lib/pricing-core.cjs");
 
-const DIR = path.join(__dirname, "..", "data", "fare-snapshots");
+const { histories } = require("../lib/fareHistory.cjs");
 const HOLD_DAYS = 14;
 const CAP = 0.25;
 
@@ -40,13 +38,11 @@ function run(prices, sigma) {
   return { holds: prices.length - HOLD_DAYS, fees, pays, paid };
 }
 
-for (const file of fs.readdirSync(DIR).filter((f) => f.endsWith(".json")).sort()) {
-  const history = JSON.parse(fs.readFileSync(path.join(DIR, file), "utf8")).insights?.history ?? [];
-  if (history.length <= HOLD_DAYS + 2) {
-    console.log(`${file}: not enough history (${history.length} points)`);
+for (const { route: file, prices } of histories()) {
+  if (prices.length <= HOLD_DAYS + 2) {
+    console.log(`${file}: not enough history (${prices.length} points)`);
     continue;
   }
-  const prices = history.map((x) => x.price);
   const moves = [];
   for (let i = 0; i + HOLD_DAYS < prices.length; i++) moves.push(Math.log(prices[i + HOLD_DAYS] / prices[i]));
   const mean = moves.reduce((a, b) => a + b, 0) / moves.length;
