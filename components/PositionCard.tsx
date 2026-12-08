@@ -45,7 +45,9 @@ export function PositionCard({
   burner,
   onChanged,
   onBooked,
+  ticket,
 }: {
+  ticket?: DemoTicket;
   position: HeldPosition;
   burner: ReturnType<typeof useBurnerWallet>;
   onChanged?: () => void;
@@ -161,7 +163,9 @@ export function PositionCard({
   const title = product.route ? `${product.route.from} → ${product.route.to}` : product.label;
   const fareNow = referencePrice !== null && referencePrice !== undefined ? referencePrice : null;
   const cover = Math.max(...balances, 0) > 0 ? balances.reduce((a, b) => a + b, 0) : 0;
-  const status = resolved
+  const status = ticket && !resolved
+    ? `Booked · ${ticket.reference}`
+    : resolved
     ? payoutNow && payoutNow > 0
       ? "Ready to claim"
       : "Settled"
@@ -243,7 +247,11 @@ export function PositionCard({
       ) : null}
 
       <footer className="flex flex-wrap items-center gap-3">
-        {product.route && up && !booking && !resolved ? (
+        {ticket ? (
+          <a href={`/tickets/${ticket.id}`} className="btn-primary">
+            View ticket
+          </a>
+        ) : product.route && up && !booking && !resolved ? (
           <button type="button" className="btn-primary" onClick={() => setBooking(true)}>
             Book this flight
           </button>
@@ -260,7 +268,9 @@ export function PositionCard({
         <p className="text-xs text-faint sm:ml-auto sm:max-w-[34ch] sm:text-right">
           {resolved
             ? "Claim burns each winning step for 1 mUSDC."
-            : "Unlocking sells your cover back at today's market value, which may be less than you paid."}
+            : ticket
+              ? `Booked. This hold keeps running and pays out on ${new Date(product.expiryTs * 1000).toISOString().slice(0, 10)}; claim it here then.`
+              : "Unlocking sells your cover back at today's market value, which may be less than you paid."}
         </p>
       </footer>
 

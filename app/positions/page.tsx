@@ -131,9 +131,13 @@ export default function PositionsPage() {
         </div>
       ) : null}
 
-      {(held.data ?? []).map((p) => (
+      {[...(held.data ?? [])]
+        /* Holds still to book first, booked ones after. */
+        .sort((a, b) => Number(tickets.tickets.some((t) => t.productId === a.product.id)) - Number(tickets.tickets.some((t) => t.productId === b.product.id)))
+        .map((p) => (
         <PositionCard
           key={p.product.id}
+          ticket={tickets.tickets.find((t) => t.productId === p.product.id)}
           position={p}
           burner={burner}
           onBooked={(t) => {
