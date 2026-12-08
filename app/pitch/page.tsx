@@ -180,30 +180,10 @@ export default function PitchDeck() {
       ),
     },
     {
-      title: "How it works",
-      body: (
-        <Slide eyebrow="05 · How it works" title="Three steps. No wallet to install.">
-          <div className="grid grid-cols-3 gap-6">
-            {[
-              ["1", "Freeze", "Pick a flight. See the fee and exactly what you'd get back at every fare. Pay about 7% of the fare and it's frozen for 14 days."],
-              ["2", "Decide in peace", "Take your time. If the fare rises, your freeze grows with it, step by step, up to 25%."],
-              ["3", "Book and get paid", "Book through Freza when you're ready. Your freeze pays out in the same transaction as your booking."],
-            ].map(([n, t, d]) => (
-              <Card key={n} className="space-y-5 p-9">
-                <p className="font-code text-[56px] leading-none text-freza">{n}</p>
-                <p className="text-[32px] font-medium">{t}</p>
-                <p className="text-[19px] leading-[1.5] text-dim">{d}</p>
-              </Card>
-            ))}
-          </div>
-        </Slide>
-      ),
-    },
-    {
       title: "An example",
       body: (
         <Slide
-          eyebrow="06 · An example"
+          eyebrow="05 · An example"
           title={`London → New York at $${spot}. Freeze it for $${ladder.quotedPremium.toFixed(2)}.`}
           lede="Two weeks later, whatever the fare does, this is what comes back. Priced live by the same code that sells it."
         >
@@ -229,7 +209,7 @@ export default function PitchDeck() {
       title: "Both sides",
       body: (
         <Slide
-          eyebrow="07 · Both sides"
+          eyebrow="06 · Both sides"
           title="Not booked? Cover the rise. Already booked? Cover the drop."
           lede="The traveller who's waiting fears the fare going up. The one who just paid fears it coming down. Freza sells both on the same fare, so travellers largely fund each other."
         >
@@ -249,7 +229,7 @@ export default function PitchDeck() {
     {
       title: "Why it's fair",
       body: (
-        <Slide eyebrow="08 · Why trust it" title="Nothing hidden. Every step is on chain.">
+        <Slide eyebrow="07 · Why trust it" title="Nothing hidden. Every step is on chain.">
           <div className="grid grid-cols-3 gap-6">
             {[
               ["Priced from real fares", "How much each route really moves, measured from its own fare history, plus the climb fares make in the last three weeks."],
@@ -271,7 +251,7 @@ export default function PitchDeck() {
         <div className="relative h-full">
           <HeroBackground />
           <div className="relative flex h-full flex-col items-center justify-center px-16 text-center">
-            <p className="font-code text-[13px] uppercase tracking-[0.22em] text-faint">09 · Next</p>
+            <p className="font-code text-[13px] uppercase tracking-[0.22em] text-faint">08 · Next</p>
             <h2 className="mt-6 max-w-[22ch] text-[84px] font-medium leading-[1] tracking-[-0.045em]">
               Every route. Inside every booking flow.
             </h2>
