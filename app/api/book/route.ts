@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readFileSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import {
@@ -25,13 +26,31 @@ export const dynamic = "force-dynamic";
 /** The desk keeps at least this much after any payout. */
 const RESERVE_FLOOR = 50;
 /** The most the desk pays out in a day: a share of its reserve, so it grows as the desk does. */
-const DAILY_SHARE = 0.4;
+const DAILY_SHARE = Number(process.env.DESK_DAILY_SHARE ?? 0.4);
 /**
  * The most cover the desk may carry on one flight, as a share of its reserve.
  * Cover on one flight settles on one fare reading, so it all wins or all loses.
  */
-const FLIGHT_SHARE = 0.25;
-const paid: Array<{ at: number; amount: number }> = [];
+const FLIGHT_SHARE = Number(process.env.DESK_FLIGHT_SHARE ?? 0.25);
+/*
+ * Payouts offered in the last day, kept on disk so a restart can't reset the
+ * daily limit. Counted when offered, not when sent: an unsent offer still uses
+ * up limit for a day, which errs on the side of the reserve.
+ */
+const LEDGER = path.join(process.cwd(), "data", "desk-payouts.json");
+type Payout = { at: number; amount: number; wallet: string; productId: string };
+
+async function recentPayouts(): Promise<Payout[]> {
+  const since = Date.now() - 86_400_000;
+  const all = await readFile(LEDGER, "utf8")
+    .then((t) => JSON.parse(t) as Payout[])
+    .catch(() => []);
+  return all.filter((p) => p.at >= since);
+}
+
+async function recordPayout(p: Payout) {
+  await writeFile(LEDGER, JSON.stringify([...(await recentPayouts()), p]));
+}
 
 const Body = z.object({ wallet: z.string().min(32).max(44), productId: z.string().min(1) });
 
@@ -104,9 +123,7 @@ export async function POST(req: Request) {
   const reserve = Number((await connection.getTokenAccountBalance(deskUsdc)).value.uiAmount ?? 0);
   if (reserve - payout < RESERVE_FLOOR) return fail("The desk's reserve is too low to pay this out right now.", 503);
 
-  const day = Date.now() - 86_400_000;
-  while (paid.length && paid[0].at < day) paid.shift();
-  const today = paid.reduce((s, p) => s + p.amount, 0);
+  const today = (await recentPayouts()).reduce((s, p) => s + p.amount, 0);
   if (today + payout > reserve * DAILY_SHARE) return fail("The desk has paid out its limit for today. Try again tomorrow.", 429);
 
   /* What the desk already carries on this flight, read from chain so it survives restarts:
@@ -138,7 +155,7 @@ export async function POST(req: Request) {
   tx.feePayer = owner;
   tx.recentBlockhash = (await connection.getLatestBlockhash("confirmed")).blockhash;
   tx.partialSign(desk);
-  paid.push({ at: Date.now(), amount: payout });
+  await recordPayout({ at: Date.now(), amount: payout, wallet: owner.toBase58(), productId: product.id });
 
   return NextResponse.json({
     tx: tx.serialize({ requireAllSignatures: false }).toString("base64"),
