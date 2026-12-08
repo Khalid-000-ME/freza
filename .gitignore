@@ -30,3 +30,4 @@ data/.cu-probe-markets.json
 data/settle.log
 data/rebalance.log
 data/desk-payouts.json
+data/rebalance-spend.json

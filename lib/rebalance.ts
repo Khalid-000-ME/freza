@@ -8,22 +8,44 @@ import { clientFromProvider, connection, marketPrice } from "@/lib/pmamm";
 import { loadProducts, onSale, type LockProduct } from "@/lib/products";
 import { sourceFor } from "@/lib/sources/registry";
 import { loadDesk } from "@/lib/deskKeypair";
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 
 /*
  * Buying cover pushes a step's price up, and nothing pushes it back, so after
  * enough freezes a route costs more than it is worth and stops selling. The
  * rebalancer brings each step back to the price Freza means to sell at: it sells
  * cover the desk holds from bookings first, and buys the other side when it has
- * none. Small trades, re-reading the price after each, with a budget per run.
+ * none. Small trades, re-reading the price after each.
+ *
+ * Buying the other side spends the desk's reserve, which also pays customers at
+ * booking. So the spending is capped three ways: per hold per run (so every hold
+ * gets its turn, not just the first), per day across all runs, and never below a
+ * floor that keeps the reserve for payouts.
  */
 
 /** Act only when a step is this far above its target price. */
 const BAND = 0.05;
 /** One trade, in mUSDC or cover tokens. */
 const CHUNK = 1;
-/** Trades per step per run, and mUSDC spent per run across everything. */
+/** Trades per step per run. */
 const MAX_TRADES = 15;
-const BUDGET = 30;
+/** mUSDC spent per hold per run. */
+const HOLD_BUDGET = Number(process.env.REBALANCE_HOLD_BUDGET ?? 10);
+/** mUSDC spent per day, across every run. */
+const DAILY_BUDGET = Number(process.env.REBALANCE_DAILY_BUDGET ?? 60);
+/** Never spend the reserve below this: payouts at booking come first. */
+const FLOOR = Number(process.env.REBALANCE_FLOOR ?? 300);
+
+/* What the rebalancer spent in the last day, on disk so restarts and separate runs share it. */
+const SPEND_LOG = path.join(process.cwd(), "data", "rebalance-spend.json");
+type Spend = { at: number; amount: number };
+async function spentToday(): Promise<Spend[]> {
+  const since = Date.now() - 86_400_000;
+  return readFile(SPEND_LOG, "utf8")
+    .then((t) => (JSON.parse(t) as Spend[]).filter((s) => s.at >= since))
+    .catch(() => []);
+}
 
 export type StepReport = { product: string; step: number; target: number; before: number; after: number; trades: string[] };
 
@@ -60,10 +82,23 @@ export async function rebalance({ dryRun = false } = {}): Promise<StepReport[]> 
   const client = deskClient(desk);
   const conn = connection();
   const reports: StepReport[] = [];
-  let spent = 0;
+  const log = await spentToday();
+  let todayLeft = DAILY_BUDGET - log.reduce((s, x) => s + x.amount, 0);
+  const usdc = getAssociatedTokenAddressSync(new PublicKey(CONFIG.usdcMint), desk.publicKey);
+  let reserve = await conn.getTokenAccountBalance(usdc).then((b) => Number(b.value.uiAmount ?? 0));
+  /** Can the desk spend one more chunk on this hold? Says why not, for the report. */
+  const blocked = (holdSpent: number) =>
+    holdSpent + CHUNK > HOLD_BUDGET
+      ? "hold's budget for this run used"
+      : CHUNK > todayLeft
+        ? "today's budget used"
+        : reserve - CHUNK < FLOOR
+          ? "reserve at its floor"
+          : null;
 
   for (const product of (await loadProducts()).filter((p) => onSale(p, now))) {
     const goal = await targets(product, now);
+    let holdSpent = 0;
     for (const r of product.rungs) {
       const market = new PublicKey(r.market);
       const read = async () => {
@@ -80,17 +115,25 @@ export async function rebalance({ dryRun = false } = {}): Promise<StepReport[]> 
       for (let i = 0; i < MAX_TRADES && price > target * (1 + BAND); i++) {
         const yesAta = getAssociatedTokenAddressSync(new PublicKey(r.yesMint), desk.publicKey);
         const held = await conn.getTokenAccountBalance(yesAta).then((b) => Number(b.value.uiAmount ?? 0)).catch(() => 0);
+        const stop = held >= CHUNK ? null : blocked(holdSpent);
         if (dryRun) {
-          report.trades.push(held >= CHUNK ? `would sell ${CHUNK} cover` : `would buy ${CHUNK} mUSDC of the other side`);
+          report.trades.push(held >= CHUNK ? `would sell ${CHUNK} cover` : (stop ?? `would buy ${CHUNK} mUSDC of the other side`));
           break;
         }
         if (held >= CHUNK) {
           await client.send.swap(market, "yesToUsdc", CHUNK * 1e6, 0);
           report.trades.push(`sold ${CHUNK} cover`);
         } else {
-          if (spent + CHUNK > BUDGET) break;
+          if (stop) {
+            report.trades.push(`stopped: ${stop}`);
+            break;
+          }
           await client.send.swap(market, "usdcToNo", CHUNK * 1e6, 0);
-          spent += CHUNK;
+          holdSpent += CHUNK;
+          todayLeft -= CHUNK;
+          reserve -= CHUNK;
+          log.push({ at: Date.now(), amount: CHUNK });
+          await writeFile(SPEND_LOG, JSON.stringify(log));
           report.trades.push(`bought ${CHUNK} mUSDC of the other side`);
         }
         price = (await read()) ?? price;
