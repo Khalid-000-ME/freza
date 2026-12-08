@@ -52,11 +52,10 @@ export function Deck({ slides }: { slides: { title: string; body: ReactNode }[] 
   }, [go, i, n]);
 
   return (
-    <div ref={root} className="fixed inset-0 z-[200] grid place-items-center overflow-hidden bg-black text-text">
-      <div
-        className="relative overflow-hidden bg-ink"
-        style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: "center" }}
-      >
+    <div ref={root} className="fixed inset-0 z-[200] flex items-center justify-center overflow-hidden bg-black text-text">
+      {/* Scaled with zoom, not a transform: zoom resizes the layout box, so flex centres
+          it exactly, and Chrome draws SVG text in place (under a scale() it drifts). */}
+      <div className="relative shrink-0 overflow-hidden bg-ink" style={{ width: W, height: H, zoom: scale }}>
         {slides.map((s, k) => (
           <section
             key={k}
