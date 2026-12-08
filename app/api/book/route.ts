@@ -23,8 +23,13 @@ export const dynamic = "force-dynamic";
 
 /** The desk keeps at least this much after any payout. */
 const RESERVE_FLOOR = 50;
-/** The most the desk pays out in a day, across all bookings. */
-const DAILY_CAP = 150;
+/** The most the desk pays out in a day: a share of its reserve, so it grows as the desk does. */
+const DAILY_SHARE = 0.4;
+/**
+ * The most cover the desk may carry on one flight, as a share of its reserve.
+ * Cover on one flight settles on one fare reading, so it all wins or all loses.
+ */
+const FLIGHT_SHARE = 0.25;
 const paid: Array<{ at: number; amount: number }> = [];
 
 const Body = z.object({ wallet: z.string().min(32).max(44), productId: z.string().min(1) });
@@ -75,15 +80,30 @@ export async function POST(req: Request) {
   const value = mine.reduce((s, h) => (settlementSide(fare, h.r.strike, product.direction) === "yes" ? s + h.ui : s), 0);
   const payout = cashoutFor(value);
 
-  const day = Date.now() - 86_400_000;
-  while (paid.length && paid[0].at < day) paid.shift();
-  const today = paid.reduce((s, p) => s + p.amount, 0);
-  if (today + payout > DAILY_CAP) return fail("The desk has paid out its limit for today. Try again tomorrow.", 429);
-
   const usdc = new PublicKey(CONFIG.usdcMint);
   const deskUsdc = getAssociatedTokenAddressSync(usdc, desk.publicKey);
   const reserve = Number((await connection.getTokenAccountBalance(deskUsdc)).value.uiAmount ?? 0);
   if (reserve - payout < RESERVE_FLOOR) return fail("The desk's reserve is too low to pay this out right now.", 503);
+
+  const day = Date.now() - 86_400_000;
+  while (paid.length && paid[0].at < day) paid.shift();
+  const today = paid.reduce((s, p) => s + p.amount, 0);
+  if (today + payout > reserve * DAILY_SHARE) return fail("The desk has paid out its limit for today. Try again tomorrow.", 429);
+
+  /* What the desk already carries on this flight, read from chain so it survives restarts:
+     the cover it holds that pays at today's fare, which it loses if the fare falls back. */
+  const carried = await Promise.all(
+    product.rungs.map(async (r) => {
+      if (settlementSide(fare, r.strike, product.direction) !== "yes") return 0;
+      const ata = getAssociatedTokenAddressSync(new PublicKey(r.yesMint), desk.publicKey);
+      const bal = await connection.getTokenAccountBalance(ata).catch(() => null);
+      return Number(bal?.value.uiAmount ?? 0);
+    }),
+  );
+  const exposure = carried.reduce((s, v) => s + v, 0);
+  if (exposure + value > reserve * FLIGHT_SHARE) {
+    return fail("The desk is carrying as much as it can on this flight. Try again after it settles.", 429);
+  }
 
   const tx = new Transaction();
   for (const h of mine) {
