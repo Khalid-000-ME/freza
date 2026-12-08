@@ -11,12 +11,12 @@ import { loadProducts, onSale } from "@/lib/products";
 export const dynamic = "force-dynamic";
 
 /**
- * "saved" (default): serve only real searches captured earlier, from
- * data/fare-snapshots, and never call the API. "live": search Google Flights
- * through SerpApi. Saved mode exists to spare the 250-a-month free quota while
- * the app is being built.
+ * "live" (default whenever a SerpApi key is set): search Google Flights through
+ * SerpApi, cached for hours, and fall back to a saved search of the same query
+ * if the upstream call fails. "saved": serve only searches captured earlier,
+ * from data/fare-snapshots, and never call the API.
  */
-const MODE = process.env.FARE_SEARCH_MODE === "live" ? "live" : "saved";
+const MODE = process.env.FARE_SEARCH_MODE === "saved" || !process.env.SERPAPI_API_KEY ? "saved" : "live";
 const SNAPSHOTS = path.join(process.cwd(), "data", "fare-snapshots");
 
 const Query = z.object({
@@ -102,6 +102,12 @@ export async function GET(req: Request) {
     try {
       results = await searchFlights(q);
     } catch (e) {
+      /* Upstream trouble: a saved real search of the same query still beats an error. */
+      const saved = await fs
+        .readFile(path.join(SNAPSHOTS, `${key}.json`), "utf8")
+        .then((t) => JSON.parse(t) as FlightResults)
+        .catch(() => null);
+      if (saved) return respond(saved, q);
       const code = e instanceof FlightSearchError ? e.code : "upstream";
       return NextResponse.json(
         { error: e instanceof FlightSearchError ? e.message : "Fare search failed.", code },
@@ -115,6 +121,10 @@ export async function GET(req: Request) {
       .catch(() => {});
   }
 
+  return respond(results, q);
+}
+
+async function respond(results: FlightResults, q: z.infer<typeof Query>) {
   /* A hold can only be bought where a ladder is actually open for this exact query:
      one for rise protection, one for drop protection. */
   const now = Math.floor(Date.now() / 1000);
