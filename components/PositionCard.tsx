@@ -7,6 +7,7 @@ import { countdown, price, usd } from "@/lib/format";
 import { TxProgress, type TxStep } from "./TxProgress";
 import { BookFlight } from "./BookFlight";
 import { DESK_CUT } from "@/lib/desk";
+import { sellCoverToDesk } from "@/lib/deskClient";
 import type { DemoTicket } from "@/lib/tickets";
 import type { useBurnerWallet } from "@/lib/useBurnerWallet";
 
@@ -65,14 +66,7 @@ export function PositionCard({
     if (!burner.publicKey) return;
     setCashing("Collecting…");
     try {
-      const r = await fetch("/api/book", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ wallet: burner.publicKey.toBase58(), productId: product.id }),
-      });
-      const quote = await r.json();
-      if (!r.ok) throw new Error(quote.error ?? "could not collect");
-      await burner.signAndSend(quote.tx);
+      const quote = await sellCoverToDesk(burner, product.id);
       if (ticket) onCollected?.(ticket.id, quote.payout);
       await burner.refresh();
       setCashing(null);

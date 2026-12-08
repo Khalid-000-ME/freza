@@ -93,22 +93,20 @@ export function useBurnerWallet(opts: { storageKey?: string; rpc?: string } = {}
     return fund.funded ? null : fund.reason;
   }, [connection, keypair]);
 
-  /** Co-sign a transaction someone else built (e.g. the desk) and send it. */
-  const signAndSend = useCallback(
+  /** Sign a transaction someone else built (e.g. the desk) and hand it back, unsent. */
+  const cosign = useCallback(
     async (base64: string) => {
       if (!keypair) throw new Error("No wallet yet.");
       const tx = Transaction.from(Buffer.from(base64, "base64"));
       tx.partialSign(keypair);
-      const sig = await connection.sendRawTransaction(tx.serialize());
-      await connection.confirmTransaction(sig, "confirmed");
-      return sig;
+      return tx.serialize({ requireAllSignatures: false }).toString("base64");
     },
-    [connection, keypair],
+    [keypair],
   );
 
   return {
     topUp,
-    signAndSend,
+    cosign,
     publicKey,
     client,
     connection,

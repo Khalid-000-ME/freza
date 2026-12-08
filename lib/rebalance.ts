@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { Keypair, PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
+import { type Keypair, PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { AnchorProvider } from "@anchor-lang/core";
 import { CONFIG } from "@/config";
@@ -9,6 +7,7 @@ import { bookingCurveDrift, digital } from "@/lib/pricing";
 import { clientFromProvider, connection, marketPrice } from "@/lib/pmamm";
 import { loadProducts, onSale, type LockProduct } from "@/lib/products";
 import { sourceFor } from "@/lib/sources/registry";
+import { loadDesk } from "@/lib/deskKeypair";
 
 /*
  * Buying cover pushes a step's price up, and nothing pushes it back, so after
@@ -27,11 +26,6 @@ const MAX_TRADES = 15;
 const BUDGET = 30;
 
 export type StepReport = { product: string; step: number; target: number; before: number; after: number; trades: string[] };
-
-function loadDesk(): Keypair {
-  const file = path.resolve(process.cwd(), CONFIG.keeperKeypair);
-  return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(file, "utf8"))));
-}
 
 function deskClient(desk: Keypair) {
   const sign = <T extends Transaction | VersionedTransaction>(tx: T): T => {

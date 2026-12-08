@@ -10,6 +10,7 @@ import { referenceFrom, type DemoTicket } from "@/lib/tickets";
 import { Logo } from "./Logo";
 import type { useBurnerWallet } from "@/lib/useBurnerWallet";
 import { DESK_CUT } from "@/lib/desk";
+import { sellCoverToDesk } from "@/lib/deskClient";
 import { settlementSide } from "@/lib/pricing";
 
 type Route = { from: string; to: string; date: string; cabin: string };
@@ -85,14 +86,8 @@ export function BookFlight({
     setStatus("paying");
     setError(null);
     try {
-      const r = await fetch("/api/book", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ wallet: burner.publicKey.toBase58(), productId }),
-      });
-      const quote = await r.json();
-      if (!r.ok) throw new Error(quote.error ?? "booking failed");
-      const sig = await burner.signAndSend(quote.tx);
+      const quote = await sellCoverToDesk(burner, productId);
+      const sig = quote.sig;
       const first = picked.segments[0];
       const last = picked.segments[picked.segments.length - 1];
       onBooked({

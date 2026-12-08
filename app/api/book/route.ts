@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { readFileSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
+import { Connection, type Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import {
   createAssociatedTokenAccountIdempotentInstruction,
   createTransferInstruction,
@@ -15,6 +12,8 @@ import { requireAsset } from "@/config/assets";
 import { RESERVE_FLOOR, deskQuote } from "@/lib/desk";
 import type { LockProduct } from "@/lib/products";
 import { BookingFareError, bookingFare } from "@/lib/bookingFare";
+import { recentPayouts, recordOffer } from "@/lib/deskLedger";
+import { loadDesk } from "@/lib/deskKeypair";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +22,7 @@ export const dynamic = "force-dynamic";
  * pays, in the same transaction, their market price at today's fare less its
  * cut (lib/desk.ts). The desk then holds the cover to settlement and carries the risk.
  */
+
 /** The most the desk pays out in a day: a share of its reserve, so it grows as the desk does. */
 const DAILY_SHARE = Number(process.env.DESK_DAILY_SHARE ?? 0.4);
 /**
@@ -30,32 +30,8 @@ const DAILY_SHARE = Number(process.env.DESK_DAILY_SHARE ?? 0.4);
  * Cover on one flight settles on one fare reading, so it all wins or all loses.
  */
 const FLIGHT_SHARE = Number(process.env.DESK_FLIGHT_SHARE ?? 0.25);
-/*
- * Payouts offered in the last day, kept on disk so a restart can't reset the
- * daily limit. Counted when offered, not when sent: an unsent offer still uses
- * up limit for a day, which errs on the side of the reserve.
- */
-const LEDGER = path.join(process.cwd(), "data", "desk-payouts.json");
-type Payout = { at: number; amount: number; wallet: string; productId: string };
-
-async function recentPayouts(): Promise<Payout[]> {
-  const since = Date.now() - 86_400_000;
-  const all = await readFile(LEDGER, "utf8")
-    .then((t) => JSON.parse(t) as Payout[])
-    .catch(() => []);
-  return all.filter((p) => p.at >= since);
-}
-
-async function recordPayout(p: Payout) {
-  await writeFile(LEDGER, JSON.stringify([...(await recentPayouts()), p]));
-}
 
 const Body = z.object({ wallet: z.string().min(32).max(44), productId: z.string().min(1) });
-
-function loadKeeper(): Keypair {
-  const file = path.resolve(process.cwd(), CONFIG.keeperKeypair);
-  return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(file, "utf8"))));
-}
 
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
@@ -114,7 +90,7 @@ export async function POST(req: Request) {
 
   let desk: Keypair;
   try {
-    desk = loadKeeper();
+    desk = loadDesk();
   } catch {
     return fail("Booking is not set up on this server.", 503);
   }
@@ -140,7 +116,7 @@ export async function POST(req: Request) {
   const reserve = Number((await connection.getTokenAccountBalance(deskUsdc)).value.uiAmount ?? 0);
   if (reserve - payout < RESERVE_FLOOR) return fail("The desk's reserve is too low to pay this out right now.", 503);
 
-  const today = (await recentPayouts()).reduce((s, p) => s + p.amount, 0);
+  const today = (await recentPayouts(connection)).reduce((s, p) => s + p.amount, 0);
   if (today + payout > reserve * DAILY_SHARE) return fail("The desk has paid out its limit for today. Try again tomorrow.", 429);
 
   /* What the desk already carries on this flight, valued the way it pays for cover and
@@ -164,11 +140,14 @@ export async function POST(req: Request) {
   }
   tx.feePayer = owner;
   tx.recentBlockhash = (await connection.getLatestBlockhash("confirmed")).blockhash;
-  tx.partialSign(desk);
-  await recordPayout({ at: Date.now(), amount: payout, wallet: owner.toBase58(), productId: product.id });
+  /* Not signed by the desk yet: the customer signs and hands it back to /api/book/send,
+     which checks it is this offer, adds the desk's signature and sends it. */
+  const message = tx.serializeMessage().toString("base64");
+  const nonce = await recordOffer({ amount: payout, wallet: owner.toBase58(), productId: product.id, message });
 
   return NextResponse.json({
-    tx: tx.serialize({ requireAllSignatures: false }).toString("base64"),
+    nonce,
+    tx: tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString("base64"),
     fare,
     worth: quote.worth,
     market: quote.market,
