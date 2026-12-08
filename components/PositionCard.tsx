@@ -44,6 +44,7 @@ export function PositionCard({
   position,
   burner,
   onChanged,
+  onCollected,
   onBooked,
   ticket,
 }: {
@@ -51,6 +52,7 @@ export function PositionCard({
   position: HeldPosition;
   burner: ReturnType<typeof useBurnerWallet>;
   onChanged?: () => void;
+  onCollected?: (ticketId: string, payout: number) => void;
   onBooked?: (t: DemoTicket) => void;
 }) {
   const { product, balances, livePrice } = position;
@@ -71,6 +73,7 @@ export function PositionCard({
       const quote = await r.json();
       if (!r.ok) throw new Error(quote.error ?? "could not collect");
       await burner.signAndSend(quote.tx);
+      if (ticket) onCollected?.(ticket.id, quote.payout);
       await burner.refresh();
       setCashing(null);
       onChanged?.();

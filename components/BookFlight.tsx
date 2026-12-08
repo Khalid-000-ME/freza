@@ -107,6 +107,7 @@ export function BookFlight({
         signature: sig,
         bookedAt: Math.floor(Date.now() / 1000),
         reference: referenceFrom(sig),
+        paidOut: true,
       });
       await burner.refresh();
     } catch (e) {

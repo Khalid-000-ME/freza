@@ -20,6 +20,9 @@ type PositionsData = {
 export default function PositionsPage() {
   const burner = useBurnerWallet({ storageKey: "freza-burner" });
   const tickets = useTickets(burner.publicKey?.toBase58() ?? null);
+  /* Only a booking whose freeze is still unpaid belongs to a hold. A paid-out
+     booking handed its cover to the desk, so any hold you see now is a new one. */
+  const ticketFor = (productId: string) => tickets.tickets.find((t) => t.productId === productId && !t.paidOut);
   const router = useRouter();
 
   const data = useQuery<PositionsData>({
@@ -133,11 +136,12 @@ export default function PositionsPage() {
 
       {[...(held.data ?? [])]
         /* Holds still to book first, booked ones after. */
-        .sort((a, b) => Number(tickets.tickets.some((t) => t.productId === a.product.id)) - Number(tickets.tickets.some((t) => t.productId === b.product.id)))
+        .sort((a, b) => Number(!!ticketFor(a.product.id)) - Number(!!ticketFor(b.product.id)))
         .map((p) => (
         <PositionCard
           key={p.product.id}
-          ticket={tickets.tickets.find((t) => t.productId === p.product.id)}
+          ticket={ticketFor(p.product.id)}
+          onCollected={(id, payout) => tickets.update(id, { paidOut: true, holdValueAtBooking: payout })}
           position={p}
           burner={burner}
           onBooked={(t) => {

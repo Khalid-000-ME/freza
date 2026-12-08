@@ -32,6 +32,8 @@ export type DemoTicket = {
   bookedAt: number;
   /** Six-character booking reference, for the boarding pass. */
   reference: string;
+  /** The freeze was paid out when this ticket was booked (or collected later). */
+  paidOut?: boolean;
 };
 
 const KEY = "freza-tickets";
@@ -69,5 +71,10 @@ export function useTickets(wallet: string | null) {
     localStorage.setItem(KEY, JSON.stringify(next));
     setAll(next);
   }, []);
-  return { tickets: wallet ? all.filter((t) => t.wallet === wallet) : [], all, add, remove };
+  const update = useCallback((id: string, patch: Partial<DemoTicket>) => {
+    const next = readAll().map((t) => (t.id === id ? { ...t, ...patch } : t));
+    localStorage.setItem(KEY, JSON.stringify(next));
+    setAll(next);
+  }, []);
+  return { tickets: wallet ? all.filter((t) => t.wallet === wallet) : [], all, add, remove, update };
 }
