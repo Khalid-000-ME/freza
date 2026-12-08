@@ -2,21 +2,14 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { PublicKey } from "@solana/web3.js";
-import {
-  createAssociatedTokenAccountIdempotentInstruction,
-  createTransferInstruction,
-  getAssociatedTokenAddressSync,
-} from "@solana/spl-token";
 import { Plane, X } from "lucide-react";
-import { PUBLIC_CONFIG } from "@/config/public";
 import { txUrl } from "@/lib/explorer";
 import { usd } from "@/lib/format";
 import type { FlightOffer } from "@/lib/flights/serpapi.cjs";
 import { referenceFrom, type DemoTicket } from "@/lib/tickets";
 import { Logo } from "./Logo";
 import type { useBurnerWallet } from "@/lib/useBurnerWallet";
-import { BOOKING_DEPOSIT, DEMO_RISE, fareAtBooking } from "@/lib/demoFare";
+import { DEMO_RISE, DESK_MARGIN, cashoutFor, fareAtBooking } from "@/lib/demoFare";
 import { settlementSide } from "@/lib/pricing";
 
 type Route = { from: string; to: string; date: string; cabin: string };
@@ -24,9 +17,10 @@ type Route = { from: string; to: string; date: string; cabin: string };
 const hhmm = (s: string) => s.slice(11, 16);
 
 /**
- * Booking. Pick a flight on the held route, pay for it in test
- * mUSDC, get a boarding pass. The hold is untouched: it still pays out at
- * settlement, which is what makes the ticket cost what it did when you froze.
+ * Booking. Pick a flight on the held route and the freeze is cashed out on the
+ * spot: the desk takes your cover and pays what it is worth at today's fare,
+ * less its margin, in the same transaction. The desk then waits for settlement
+ * and carries the risk that the fare falls back.
  */
 export function BookFlight({
   route,
@@ -74,25 +68,23 @@ export function BookFlight({
     (sum, k, i) => (settlementSide(fareToday, k, direction) === "yes" ? sum + (balances[i] ?? 0) : sum),
     0,
   );
-  const total = picked ? nowPrice(picked) * seats : 0;
   const withoutFreeze = picked ? nowPrice(picked) * seats : 0;
-  const balance = burner.balances?.usdc ?? 0;
-  const short = balance < BOOKING_DEPOSIT;
+  const cashout = cashoutFor(holdValue);
+  const short = (burner.balances?.sol ?? 0) < 0.001;
 
   async function pay() {
     if (!picked || !burner.client || !burner.publicKey) return;
     setStatus("paying");
     setError(null);
     try {
-      const mint = new PublicKey(PUBLIC_CONFIG.usdcMint);
-      const desk = new PublicKey(PUBLIC_CONFIG.travelDesk);
-      const from = getAssociatedTokenAddressSync(mint, burner.publicKey);
-      const to = getAssociatedTokenAddressSync(mint, desk);
-      const raw = BigInt(Math.round(BOOKING_DEPOSIT * 1e6));
-      const sig = await burner.client.sendIxs([
-        createAssociatedTokenAccountIdempotentInstruction(burner.publicKey, to, desk, mint),
-        createTransferInstruction(from, to, burner.publicKey, raw),
-      ]);
+      const r = await fetch("/api/book", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ wallet: burner.publicKey.toBase58(), productId }),
+      });
+      const quote = await r.json();
+      if (!r.ok) throw new Error(quote.error ?? "booking failed");
+      const sig = await burner.signAndSend(quote.tx);
       const first = picked.segments[0];
       const last = picked.segments[picked.segments.length - 1];
       onBooked({
@@ -109,9 +101,9 @@ export function BookFlight({
         arrives: last?.arrives ?? "",
         seats,
         pricePerSeat: nowPrice(picked),
-        holdValueAtBooking: holdValue,
+        holdValueAtBooking: quote.payout,
         heldFare,
-        fareAtBooking: fareToday,
+        fareAtBooking: quote.fare,
         signature: sig,
         bookedAt: Math.floor(Date.now() / 1000),
         reference: referenceFrom(sig),
@@ -190,24 +182,28 @@ export function BookFlight({
               <dd className="font-medium tabular-nums">{usd(withoutFreeze)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-dim">Your freeze pays (fare at {usd(fareToday, 0)})</dt>
-              <dd className="font-medium tabular-nums text-up">−{usd(holdValue)}</dd>
+              <dt className="text-dim">Your freeze is worth (fare at {usd(fareToday, 0)})</dt>
+              <dd className="tabular-nums text-dim">{usd(holdValue)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-dim">Paid to you now, less the desk's {Math.round(DESK_MARGIN * 100)}%</dt>
+              <dd className="font-medium tabular-nums text-up">−{usd(cashout)}</dd>
             </div>
             <div className="flex justify-between border-t border-edge pt-2 text-base">
-              <dt>The ticket really costs you</dt>
-              <dd className="font-medium tabular-nums">{usd(Math.max(0, withoutFreeze - holdValue))}</dd>
+              <dt>The ticket costs you</dt>
+              <dd className="font-medium tabular-nums">{usd(Math.max(0, withoutFreeze - cashout))}</dd>
             </div>
           </dl>
           <p className="mt-3 rounded-xl bg-up/10 px-3 py-2 text-sm text-up">
-            Freezing saved you {usd(holdValue)} on this booking.
+            {cashout > 0 ? `Your freeze pays you ${usd(cashout)} the moment you book.` : "The fare has not passed any step of your freeze, so it pays nothing today."}
           </p>
           <p className="mt-2 text-xs text-faint">
-            The ticket is paid to the airline. On chain you only pay a {usd(BOOKING_DEPOSIT)} mUSDC booking deposit, as a record. The freeze pays out on its last day; claim it from My holds.
+            The ticket is paid to the airline. Booking hands your cover to the Freza desk and pays you in mUSDC in one transaction; the desk waits for settlement and takes the risk that the fare falls back. The hold leaves My holds.
           </p>
           <button type="button" className="btn-primary mt-4 w-full py-3.5" disabled={status === "paying" || short || !burner.client} onClick={pay}>
-            {status === "paying" ? "Booking…" : short ? "Top up your wallet to book" : `Book for ${usd(Math.max(0, total - holdValue))} after your freeze`}
+            {status === "paying" ? "Booking…" : short ? "Top up your wallet to book" : `Book and receive ${usd(cashout)}`}
           </button>
-          {short ? <p className="mt-2 text-xs text-dim">Get test funds from the Wallet page.</p> : null}
+          {short ? <p className="mt-2 text-xs text-dim">Your wallet needs a little SOL for the network fee. Get test funds from the Wallet page.</p> : null}
           {error ? <p className="mt-2 text-sm text-down">Not booked, nothing paid: {error}</p> : null}
         </div>
       ) : null}
