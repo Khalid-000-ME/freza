@@ -97,6 +97,61 @@ const ASSETS = [
     },
     enabled: true,
   },
+  {
+    id: "fare-jfk-lax-eco",
+    label: "New York → Los Angeles, economy",
+    blurb: "US domestic, holiday week",
+    class: "fare",
+    direction: "up",
+    source: { kind: "attested", adapter: "fare-v1" },
+    /* Measured from its saved history: 14-day moves give 73% (scripts/backtest-holds.cjs). */
+    sigma: FARE_SIGMA_FLOOR,
+    cap: 0.25,
+    rungCount: 5,
+    tenorsDays: [14],
+    maxSeats: 4,
+    tier: "primary",
+    priceCurrency: "USD",
+    fareQuery: {
+      origin: "JFK",
+      destination: "LAX",
+      departureDate: "2026-12-28",
+      cabin: "ECONOMY",
+      pax: 1,
+      currency: "USD",
+      selection: "cheapest",
+    },
+    /* Off: it departs six days after a 14-day hold ends, in holiday week. The model
+       expects the fare to keep rising (each step 80-92% likely to pay), so a
+       freeze costs nearly what it covers and the price check refuses it. */
+    enabled: false,
+  },
+  {
+    id: "fare-maa-sin-eco",
+    label: "Chennai → Singapore, economy",
+    blurb: "Short-haul international, the most volatile of the three",
+    class: "fare",
+    direction: "up",
+    source: { kind: "attested", adapter: "fare-v1" },
+    /* Measured from its saved history: 14-day moves give 99% (scripts/backtest-holds.cjs). */
+    sigma: 0.99,
+    cap: 0.25,
+    rungCount: 5,
+    tenorsDays: [14],
+    maxSeats: 4,
+    tier: "primary",
+    priceCurrency: "USD",
+    fareQuery: {
+      origin: "MAA",
+      destination: "SIN",
+      departureDate: "2027-01-21",
+      cabin: "ECONOMY",
+      pax: 1,
+      currency: "USD",
+      selection: "cheapest",
+    },
+    enabled: true,
+  },
 ];
 
 /**
