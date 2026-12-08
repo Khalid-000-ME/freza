@@ -2,6 +2,7 @@ import { Deck, Slide, Card, Stat, Formula } from "@/components/deck/Deck";
 import { Arrow, Bars, BookingCurve, FareLine, LadderStairs, Node, PmAmmCurves, Sequence } from "@/components/deck/figures";
 import { HeroBackground, HeroGlobe } from "@/components/HeroArt";
 import { Logo } from "@/components/Logo";
+import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 import { buildLadder, horizonSigma } from "@/lib/pricing";
 import { DESK_CUT, deskQuote } from "@/lib/desk";
 import { historyFor } from "@/lib/fareHistory.cjs";
@@ -414,63 +415,51 @@ export default function TechnicalDeck() {
     {
       title: "Architecture",
       body: (
-        <Slide eyebrow="11 · Architecture" title="One pricing engine, shared by the app, the keeper and the tests.">
-          <div className="grid grid-cols-3 gap-6">
-            <div className="space-y-4">
-              <p className="font-code text-[12px] uppercase tracking-[0.2em] text-faint">Browser</p>
-              <Node title="Next.js 15 app" sub="search · freeze · My holds · book · tickets" />
-              <Node title="Burner wallet" sub="no install; key backed up as a file" />
-              <Node title="Buy planner" sub="lib/buy.cjs · one tx per step" />
-            </div>
-            <div className="space-y-4">
-              <p className="font-code text-[12px] uppercase tracking-[0.2em] text-faint">Server</p>
-              <Node title="Pricing engine" sub="lib/pricing-core.cjs · digital, ladder, booking curve" tone="freza" />
-              <Node title="Quotes & booking" sub="/api/quote · /api/book · /api/book/send" />
-              <Node title="Fares" sub="Google Flights via SerpApi · one search per route a day" />
-              <Node title="Desk" sub="ledger · limits · rebalancer" />
-            </div>
-            <div className="space-y-4">
-              <p className="font-code text-[12px] uppercase tracking-[0.2em] text-faint">Keeper & chain</p>
-              <Node title="settle-auto · every 10 min" sub="attest → settle → refund, by lib/settlement.cjs" tone="warn" />
-              <Node title="rebalance · hourly" sub="record-fares · daily" tone="warn" />
-              <Node title="pm-AMM program on Solana" sub="5 binary markets per hold · mUSDC" tone="up" />
-              <Node title="Signed fare readings" sub="archive + SHA-256 + Ed25519" />
-            </div>
+        <div className="flex h-full items-start gap-10 px-16 pb-24 pt-16">
+          <div className="w-[330px] shrink-0">
+            <p className="font-code text-[13px] uppercase tracking-[0.22em] text-faint">11 · Architecture</p>
+            <h2 className="mt-4 text-[52px] font-medium leading-[1.04] tracking-[-0.035em]">One engine, browser to chain.</h2>
+            <p className="mt-6 text-[19px] leading-[1.55] text-dim">
+              The pricing code that quotes a freeze also seeds its markets, values it at booking and backs 106 tests.
+            </p>
           </div>
-        </Slide>
+          <div className="-mt-6 overflow-hidden rounded-[24px]" style={{ zoom: 0.69 }}>
+            <ArchitectureDiagram />
+          </div>
+        </div>
       ),
     },
     {
-      title: "Honest limits",
+      title: "Roadmap",
       body: (
-        <Slide eyebrow="12 · What's next" title="What we trust today, and how that shrinks.">
+        <Slide eyebrow="12 · What's next" title="From two routes to every route.">
           <div className="grid grid-cols-2 gap-6">
             <Card>
-              <p className="text-[24px] font-medium text-warn">A trusted reader, not a trustless oracle</p>
+              <p className="text-[24px] font-medium">Any route, on demand</p>
               <p className="mt-3 text-[18px] leading-[1.55] text-dim">
-                The operator reads the fare. Every reading is archived, fingerprinted and signed, and settles on the median of
-                several sources, so one site can&apos;t decide it. Next: open disputes inside the window.
+                Opening a route is one row of config and one keeper command, about 0.2 SOL a ladder. Next: open a route the
+                moment a traveller searches it.
               </p>
             </Card>
             <Card>
-              <p className="text-[24px] font-medium">Histories that grow</p>
+              <p className="text-[24px] font-medium">More fare sources</p>
               <p className="mt-3 text-[18px] leading-[1.55] text-dim">
-                Volatility and the desk&apos;s cut are measured, not guessed. Google keeps about 60 days of a route&apos;s fares; a daily fare
-                record now extends every route on sale past that. The cut is re-measured as it grows.
+                Settlement already takes the median across sources. Each new booking site is one more signed reading, and an
+                open dispute window on top.
               </p>
             </Card>
             <Card>
-              <p className="text-[24px] font-medium">Steps, capped at 25%</p>
+              <p className="text-[24px] font-medium">A deeper desk</p>
               <p className="mt-3 text-[18px] leading-[1.55] text-dim">
-                It pays in 5% steps, so between steps it can under-pay by up to one step, and a rise past 25% isn&apos;t covered.
-                The full table is on screen before you pay. The fee is the most you can lose.
+                Its limits are shares of its reserve, so they grow as it does. Outside liquidity providers can earn the
+                pm-AMM fees on every freeze.
               </p>
             </Card>
             <Card>
-              <p className="text-[24px] font-medium">Routes that suit a freeze</p>
+              <p className="text-[24px] font-medium">Inside booking flows</p>
               <p className="mt-3 text-[18px] leading-[1.55] text-dim">
-                Flights that leave well after the hold ends. New York → LA in holiday week is configured but off: every step was
-                80–92% likely to pay, so a freeze would cost what it covers.
+                A freeze is five tokens and one quote call. Any travel app can offer it at checkout and let Freza price and
+                settle it.
               </p>
             </Card>
           </div>
