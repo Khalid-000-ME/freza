@@ -9,7 +9,7 @@ import type { FlightOffer } from "@/lib/flights/serpapi.cjs";
 import { referenceFrom, type DemoTicket } from "@/lib/tickets";
 import { Logo } from "./Logo";
 import type { useBurnerWallet } from "@/lib/useBurnerWallet";
-import { DESK_MARGIN, cashoutFor } from "@/lib/desk";
+import { DESK_CUT } from "@/lib/desk";
 import { settlementSide } from "@/lib/pricing";
 
 type Route = { from: string; to: string; date: string; cabin: string };
@@ -18,9 +18,9 @@ const hhmm = (s: string) => s.slice(11, 16);
 
 /**
  * Booking. Pick a flight on the held route and the freeze is cashed out on the
- * spot: the desk takes your cover and pays what it is worth at today's fare,
- * less its margin, in the same transaction. The desk then waits for settlement
- * and carries the risk that the fare falls back.
+ * spot: the desk takes your cover and pays its market price at today's fare,
+ * less its cut, in the same transaction. The desk then waits for settlement and
+ * carries the risk that the fare falls back.
  */
 export function BookFlight({
   route,
@@ -50,10 +50,16 @@ export function BookFlight({
   const [error, setError] = useState<string | null>(null);
 
   /* Today's real flights and fare, from one search per route per day. */
-  const offers = useQuery<{ fare: number; offers: FlightOffer[]; fetchedAt: number }>({
-    queryKey: ["book", productId],
+  const wallet = burner.publicKey?.toBase58() ?? "";
+  const offers = useQuery<{
+    fare: number;
+    offers: FlightOffer[];
+    fetchedAt: number;
+    quote: { worth: number; market: number; payout: number } | null;
+  }>({
+    queryKey: ["book", productId, wallet],
     queryFn: async () => {
-      const r = await fetch(`/api/book?productId=${encodeURIComponent(productId)}`);
+      const r = await fetch(`/api/book?productId=${encodeURIComponent(productId)}&wallet=${wallet}`);
       const body = await r.json();
       if (!r.ok) throw new Error(body.error ?? "Today's fares could not be loaded.");
       return body;
@@ -65,13 +71,13 @@ export function BookFlight({
   const list = offers.data?.offers ?? [];
   const fareToday = offers.data?.fare ?? heldFare;
   const change = (fareToday - heldFare) / heldFare;
-  /* What the freeze pays at today's fare: 1 mUSDC per token on every step passed. */
-  const holdValue = strikes.reduce(
-    (sum, k, i) => (settlementSide(fareToday, k, direction) === "yes" ? sum + (balances[i] ?? 0) : sum),
-    0,
-  );
+  /* What the freeze would pay if it settled at today's fare: 1 mUSDC per token on every step passed. */
+  const holdValue =
+    offers.data?.quote?.worth ??
+    strikes.reduce((sum, k, i) => (settlementSide(fareToday, k, direction) === "yes" ? sum + (balances[i] ?? 0) : sum), 0);
   const withoutFreeze = picked ? nowPrice(picked) * seats : 0;
-  const cashout = cashoutFor(holdValue);
+  /* What the desk pays now: the server's quote, the same number the booking pays. */
+  const cashout = offers.data?.quote?.payout ?? 0;
   const short = (burner.balances?.sol ?? 0) < 0.001;
 
   async function pay() {
@@ -192,11 +198,11 @@ export function BookFlight({
               <dd className="font-medium tabular-nums">{usd(withoutFreeze)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-dim">Your freeze is worth (fare at {usd(fareToday, 0)})</dt>
+              <dt className="text-dim">Your freeze pays if it settled today (fare at {usd(fareToday, 0)})</dt>
               <dd className="tabular-nums text-dim">{usd(holdValue)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-dim">Paid to you now, less the desk's {Math.round(DESK_MARGIN * 100)}%</dt>
+              <dt className="text-dim">Paid to you now: its market price, less the desk's {Math.round(DESK_CUT * 100)}%</dt>
               <dd className="font-medium tabular-nums text-up">−{usd(cashout)}</dd>
             </div>
             <div className="flex justify-between border-t border-edge pt-2 text-base">
@@ -205,10 +211,10 @@ export function BookFlight({
             </div>
           </dl>
           <p className="mt-3 rounded-xl bg-up/10 px-3 py-2 text-sm text-up">
-            {cashout > 0 ? `Your freeze pays you ${usd(cashout)} the moment you book.` : "The fare has not passed any step of your freeze, so it pays nothing today."}
+            {cashout > 0 ? `Your freeze pays you ${usd(cashout)} the moment you book.` : "Your freeze is worth nothing at today's fare, so it pays nothing if you book now."}
           </p>
           <p className="mt-2 text-xs text-faint">
-            The ticket is paid to the airline. Booking hands your cover to the Freza desk and pays you in mUSDC in one transaction; the desk waits for settlement and takes the risk that the fare falls back. The hold leaves My holds.
+            The ticket is paid to the airline. Booking hands your cover to the Freza desk and pays you in mUSDC in one transaction. The desk pays each step's price today, the chance it still pays when the hold ends, so a step the fare has passed pays more as the end nears, and one it hasn't passed yet still pays a little. The desk then waits for settlement and takes the risk that the fare falls back. The hold leaves My holds.
           </p>
           <button type="button" className="btn-primary mt-4 w-full py-3.5" disabled={status === "paying" || short || !burner.client} onClick={pay}>
             {status === "paying" ? "Booking…" : short ? "Top up your wallet to book" : `Book and receive ${usd(cashout)}`}
