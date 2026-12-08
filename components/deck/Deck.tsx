@@ -81,8 +81,8 @@ export function Deck({ slides, label = "technical deck", mark = false }: { slide
           </div>
         ) : null}
 
-        {/* Footer: wordmark, slide title, counter, progress. */}
-        <div className="pointer-events-none absolute inset-x-16 bottom-8 flex items-center justify-between font-code text-[13px] uppercase tracking-[0.18em] text-faint">
+        {/* Footer: wordmark, slide title, counter, progress. The pitch shows only the bar. */}
+        {mark ? null : <div className="pointer-events-none absolute inset-x-16 bottom-8 flex items-center justify-between font-code text-[13px] uppercase tracking-[0.18em] text-faint">
           <span className="flex items-center gap-3">
             {mark ? <Logo className="h-8 w-8 rounded-[8px] ring-1 ring-white/20" /> : null}
             <span>
@@ -93,7 +93,7 @@ export function Deck({ slides, label = "technical deck", mark = false }: { slide
           <span className="tabular-nums">
             {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
           </span>
-        </div>
+        </div>}
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-edge">
           <div className="h-full bg-text transition-[width] duration-500" style={{ width: `${((i + 1) / n) * 100}%` }} />
         </div>
@@ -113,7 +113,7 @@ export function Slide({
   children,
   className = "",
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: ReactNode;
   lede?: ReactNode;
   children?: ReactNode;
@@ -121,8 +121,8 @@ export function Slide({
 }) {
   return (
     <div className={`flex h-full flex-col px-16 pb-24 pt-16 ${className}`}>
-      <p className="font-code text-[13px] uppercase tracking-[0.22em] text-faint">{eyebrow}</p>
-      <h2 className="mt-4 max-w-[30ch] text-[56px] font-medium leading-[1.04] tracking-[-0.035em]">{title}</h2>
+      {eyebrow ? <p className="font-code text-[13px] uppercase tracking-[0.22em] text-faint">{eyebrow}</p> : null}
+      <h2 className={`${eyebrow ? "mt-4" : ""} max-w-[30ch] text-[56px] font-medium leading-[1.04] tracking-[-0.035em]`}>{title}</h2>
       {lede ? <p className="mt-5 max-w-[68ch] text-[21px] leading-[1.5] text-dim">{lede}</p> : null}
       <div className="mt-10 min-h-0 flex-1">{children}</div>
     </div>

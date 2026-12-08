@@ -2,6 +2,7 @@ import { Deck, Slide, Card, Stat } from "@/components/deck/Deck";
 import { FareLine } from "@/components/deck/figures";
 import { HeroBackground, HeroGlobe } from "@/components/HeroArt";
 import { Logo } from "@/components/Logo";
+import { BadgeCheck, Clock, LineChart, Network, TicketCheck, TrendingDown, TrendingUp } from "lucide-react";
 import { buildLadder, horizonSigma } from "@/lib/pricing";
 import { historyFor } from "@/lib/fareHistory.cjs";
 
@@ -84,7 +85,6 @@ export default function PitchDeck() {
       title: "The pain",
       body: (
         <Slide
-          eyebrow="01 · The pain"
           title="You found the fare. You waited a few days. It's gone."
           lede={`The same seat on the same flight, New York → Los Angeles on ${ROUTES[0].date}. The cheapest fare on Google Flights, read every day for two months:`}
         >
@@ -105,7 +105,6 @@ export default function PitchDeck() {
       title: "Everywhere",
       body: (
         <Slide
-          eyebrow="02 · Every route"
           title="Short hop or long haul, the price never sits still."
           lede="Every route we track, from our own daily record of Google Flights fares. Nobody can tell you which way it goes next."
         >
@@ -114,7 +113,7 @@ export default function PitchDeck() {
               <Card key={r.key} className="space-y-7">
                 <div>
                   <p className="text-[24px] font-medium">{r.name}</p>
-                  <p className="font-code text-[14px] text-faint">departs {r.date} · economy</p>
+                  <p className="text-[16px] text-faint">departs {r.date} · economy</p>
                 </div>
                 <Stat label="Lowest → highest" value={`$${r.lo}–$${r.hi}`} />
                 <div className="grid grid-cols-2 gap-4">
@@ -130,15 +129,15 @@ export default function PitchDeck() {
     {
       title: "The trap",
       body: (
-        <Slide eyebrow="03 · The trap" title="Every traveller is forced into a bet they never asked for.">
+        <Slide title="Every traveller is forced into a bet they never asked for.">
           <div className="grid grid-cols-2 gap-8">
             <Card className="space-y-5 p-10">
-              <p className="font-code text-[13px] uppercase tracking-[0.2em] text-up">Wait to decide</p>
+              <div className="flex items-center gap-4"><Clock className="h-16 w-16 text-up" strokeWidth={1.5} /><p className="text-[22px] font-medium text-up">Wait to decide</p></div>
               <p className="text-[34px] font-medium leading-[1.15]">The fare climbs while you get leave approved, a visa or a yes from friends.</p>
               <p className="text-[19px] text-dim">You pay the rise.</p>
             </Card>
             <Card className="space-y-5 p-10">
-              <p className="font-code text-[13px] uppercase tracking-[0.2em] text-down">Book right away</p>
+              <div className="flex items-center gap-4"><TicketCheck className="h-16 w-16 text-down" strokeWidth={1.5} /><p className="text-[22px] font-medium text-down">Book right away</p></div>
               <p className="text-[34px] font-medium leading-[1.15]">You commit before your plans are firm, then watch the fare drop.</p>
               <p className="text-[19px] text-dim">You overpaid, and your cheap ticket can&apos;t be changed.</p>
             </Card>
@@ -149,7 +148,7 @@ export default function PitchDeck() {
     {
       title: "Today vs Freza",
       body: (
-        <Slide eyebrow="04 · What exists today" title="Holding a fare today is short, narrow and closed.">
+        <Slide title="Holding a fare today is short, narrow and closed.">
           <div className="grid grid-cols-3 gap-6">
             <Card className="space-y-4">
               <p className="text-[24px] font-medium">Airline fare hold</p>
@@ -183,7 +182,6 @@ export default function PitchDeck() {
       title: "An example",
       body: (
         <Slide
-          eyebrow="05 · An example"
           title={`London → New York at $${spot}. Freeze it for $${ladder.quotedPremium.toFixed(2)}.`}
           lede="Two weeks later, whatever the fare does, this is what comes back. Priced live by the same code that sells it."
         >
@@ -192,11 +190,11 @@ export default function PitchDeck() {
               const paid = payoutAt(fare);
               return (
                 <Card key={fare} className="space-y-4 text-center">
-                  <p className="font-code text-[13px] uppercase tracking-[0.2em] text-faint">Fare becomes</p>
+                  <p className="text-[17px] text-dim">Fare becomes</p>
                   <p className="text-[40px] font-medium tabular-nums">${fare}</p>
                   <p className="text-[15px] text-faint">{fare === spot ? "no change" : `+${pct(fare / spot - 1)}`}</p>
                   <div className="h-px bg-edge" />
-                  <p className="font-code text-[13px] uppercase tracking-[0.2em] text-faint">You get</p>
+                  <p className="text-[17px] text-dim">You get</p>
                   <p className={`text-[40px] font-medium tabular-nums ${paid > 0 ? "text-up" : "text-dim"}`}>${paid.toFixed(0)}</p>
                 </Card>
               );
@@ -209,17 +207,16 @@ export default function PitchDeck() {
       title: "Both sides",
       body: (
         <Slide
-          eyebrow="06 · Both sides"
           title="Not booked? Cover the rise. Already booked? Cover the drop."
           lede="The traveller who's waiting fears the fare going up. The one who just paid fears it coming down. Freza sells both on the same fare, so travellers largely fund each other."
         >
           <div className="grid grid-cols-2 gap-8">
             <Card className="space-y-4 p-10">
-              <p className="font-code text-[13px] uppercase tracking-[0.2em] text-up">Freeze · rise cover</p>
+              <div className="flex items-center gap-4"><TrendingUp className="h-16 w-16 text-up" strokeWidth={1.5} /><p className="text-[22px] font-medium text-up">Rise cover</p></div>
               <p className="text-[30px] font-medium leading-[1.2]">Pays the rise above your frozen fare, in five 5% steps.</p>
             </Card>
             <Card className="space-y-4 p-10">
-              <p className="font-code text-[13px] uppercase tracking-[0.2em] text-down">Drop cover</p>
+              <div className="flex items-center gap-4"><TrendingDown className="h-16 w-16 text-down" strokeWidth={1.5} /><p className="text-[22px] font-medium text-down">Drop cover</p></div>
               <p className="text-[30px] font-medium leading-[1.2]">Pays the fall below what you paid, in the same five steps.</p>
             </Card>
           </div>
@@ -229,14 +226,15 @@ export default function PitchDeck() {
     {
       title: "Why it's fair",
       body: (
-        <Slide eyebrow="07 · Why trust it" title="Nothing hidden. Every step is on chain.">
+        <Slide title="Nothing hidden. Every step is on chain.">
           <div className="grid grid-cols-3 gap-6">
             {[
               ["Priced from real fares", "How much each route really moves, measured from its own fare history, plus the climb fares make in the last three weeks."],
               ["Open markets", "Each freeze is five pm-AMM prediction markets on Solana. Anyone can see the price and the pool."],
               ["A signed, published reading", "The final fare is read at noon UTC, fingerprinted and signed. If no valid reading comes, everyone gets their fee back."],
-            ].map(([t, d]) => (
+            ].map(([t, d], k) => (
               <Card key={t} className="space-y-4 p-9">
+                {[<LineChart key="a" className="h-16 w-16 text-freza" strokeWidth={1.5} />, <Network key="b" className="h-16 w-16 text-freza" strokeWidth={1.5} />, <BadgeCheck key="c" className="h-16 w-16 text-freza" strokeWidth={1.5} />][k]}
                 <p className="text-[28px] font-medium leading-[1.2]">{t}</p>
                 <p className="text-[19px] leading-[1.5] text-dim">{d}</p>
               </Card>
@@ -251,8 +249,7 @@ export default function PitchDeck() {
         <div className="relative h-full">
           <HeroBackground />
           <div className="relative flex h-full flex-col items-center justify-center px-16 text-center">
-            <p className="font-code text-[13px] uppercase tracking-[0.22em] text-faint">08 · Next</p>
-            <h2 className="mt-6 max-w-[22ch] text-[84px] font-medium leading-[1] tracking-[-0.045em]">
+            <h2 className="max-w-[22ch] text-[84px] font-medium leading-[1] tracking-[-0.045em]">
               Every route. Inside every booking flow.
             </h2>
             <p className="mt-8 max-w-[52ch] text-[24px] leading-[1.5] text-dim">
