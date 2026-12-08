@@ -62,7 +62,8 @@ export default function TicketsPage() {
   const shown = tickets
     .filter((t) => `${t.from} ${t.to} ${t.airline} ${t.reference}`.toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a, b) => (sort === "flight" ? a.date.localeCompare(b.date) : b.bookedAt - a.bookedAt));
-  const saved = tickets.reduce((s, t) => s + t.holdValueAtBooking, 0);
+  /* Only money actually paid: an old booking's freeze counts once it is collected. */
+  const saved = tickets.reduce((s, t) => s + (t.paidOut ? t.holdValueAtBooking : 0), 0);
   const upcoming = tickets.filter((t) => t.date >= today).length;
 
   return (

@@ -292,14 +292,24 @@ export function BoardingPass({ t }: { t: DemoTicket }) {
         <div>
           <p className="font-code text-[0.62rem] uppercase tracking-[0.14em] text-[#0a0a0a]/45">Ref</p>
           <p className="mt-1 font-code text-lg tracking-[0.12em]">{t.reference}</p>
-          <div
-            className="mt-4 flex h-[4.5rem] w-[4.5rem] -rotate-12 flex-col items-center justify-center rounded-full border-2 border-[#15803d]/70 text-[#15803d]"
-            title="What freezing this fare saved on this ticket"
-          >
-            <span className="font-code text-[0.5rem] uppercase tracking-[0.18em]">Saved</span>
-            <span className="text-sm font-medium leading-tight">{usd(t.holdValueAtBooking, 0)}</span>
-            <span className="font-code text-[0.45rem] uppercase tracking-[0.18em] opacity-80">Freza</span>
-          </div>
+          {t.paidOut ? (
+            <div
+              className="mt-4 flex h-[4.5rem] w-[4.5rem] -rotate-12 flex-col items-center justify-center rounded-full border-2 border-[#15803d]/70 text-[#15803d]"
+              title="What the freeze paid on this ticket"
+            >
+              <span className="font-code text-[0.5rem] uppercase tracking-[0.18em]">Saved</span>
+              <span className="text-sm font-medium leading-tight">{usd(t.holdValueAtBooking, 0)}</span>
+              <span className="font-code text-[0.45rem] uppercase tracking-[0.18em] opacity-80">Freza</span>
+            </div>
+          ) : (
+            /* Booked before payouts at booking: nothing paid yet, so no amount to stamp. */
+            <div
+              className="mt-4 flex h-[4.5rem] w-[4.5rem] -rotate-12 flex-col items-center justify-center rounded-full border-2 border-dashed border-[#0a0a0a]/35 text-center text-[#0a0a0a]/55"
+              title="Collect this freeze's payout from My holds"
+            >
+              <span className="font-code text-[0.5rem] uppercase leading-tight tracking-[0.14em]">Payout<br />to collect</span>
+            </div>
+          )}
         </div>
         <div className="flex h-12 items-stretch gap-[2px]" aria-hidden="true">
           {bars(t.signature).map((w, i) => (
