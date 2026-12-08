@@ -164,7 +164,7 @@ export default function PitchDeck() {
               <Check yes={false}>Backed by one company&apos;s balance sheet</Check>
               <Check yes={false}>Pricing you can&apos;t see into</Check>
             </Card>
-            <Card className="space-y-4 border-freza/60">
+            <Card className="space-y-4 !border-white/80">
               <p className="flex items-center gap-3 text-[24px] font-medium text-freza">
                 <Logo className="h-9 w-9 rounded-[10px] ring-1 ring-white/20" />
                 Freza
