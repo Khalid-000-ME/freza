@@ -139,7 +139,7 @@ export function Stat({ label, value, note, tone }: { label: string; value: React
   const color = tone === "up" ? "text-up" : tone === "down" ? "text-down" : tone === "freza" ? "text-freza" : "text-text";
   return (
     <div>
-      <p className="font-code text-[12px] uppercase tracking-[0.2em] text-faint">{label}</p>
+      <p className="text-[17px] font-medium text-dim">{label}</p>
       <p className={`mt-2 text-[44px] font-medium tabular-nums leading-none tracking-[-0.03em] ${color}`}>{value}</p>
       {note ? <p className="mt-2 text-[15px] text-dim">{note}</p> : null}
     </div>

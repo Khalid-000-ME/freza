@@ -2,6 +2,8 @@ import { Deck, Slide, Card, Stat, Formula } from "@/components/deck/Deck";
 import { Arrow, Bars, BookingCurve, FareLine, LadderStairs, Node, PmAmmCurves, Sequence } from "@/components/deck/figures";
 import { HeroBackground, HeroGlobe } from "@/components/HeroArt";
 import { Logo } from "@/components/Logo";
+import { BuiltOnSolana } from "@/components/deck/BuiltOnSolana";
+import { Eye, Search, Snowflake, Ticket, TrendingDown, TrendingUp } from "lucide-react";
 import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 import { buildLadder, horizonSigma } from "@/lib/pricing";
 import { DESK_CUT, deskQuote } from "@/lib/desk";
@@ -49,16 +51,19 @@ export default function TechnicalDeck() {
           <div className="absolute inset-x-0 bottom-[-64%] mx-auto aspect-square w-[60%] opacity-90">
             <HeroGlobe />
           </div>
-          <div className="relative flex h-full flex-col items-center px-16 pt-[150px] text-center">
-            <div className="flex items-center gap-3 rounded-full border border-edge-strong bg-black/50 px-4 py-2">
-              <Logo className="h-5 w-5" />
-              <span className="font-code text-[13px] uppercase tracking-[0.22em] text-dim">Technical deck</span>
+          <div className="relative flex h-full flex-col items-center px-16 pt-[80px] text-center">
+            <div className="relative">
+              <div className="absolute inset-[-40%] rounded-full bg-freza/25 blur-[60px]" aria-hidden />
+              <Logo className="relative h-[130px] w-[130px] rounded-[30px] shadow-[0_0_80px_rgba(56,189,248,0.35)] ring-1 ring-white/20" />
             </div>
-            <h1 className="mt-8 text-[124px] font-medium leading-[0.95] tracking-[-0.05em]">Freeze the fare.</h1>
+            <p className="mt-5 text-[40px] font-medium tracking-[-0.03em]">Freza <span className="text-dim">· technical deck</span></p>
+            <h1 className="mt-4 text-[112px] font-medium leading-[0.95] tracking-[-0.05em]">Freeze the fare.</h1>
             <p className="mt-7 max-w-[46ch] text-[26px] leading-[1.45] text-dim">
-              A fare freeze for any flight, built from a ladder of pm-AMM binary markets on Solana, settled
-              from a signed fare reading, and paid out the moment you book.
+              Five pm-AMM markets per freeze, a signed fare reading, paid out at booking.
             </p>
+            <div className="mt-7">
+              <BuiltOnSolana />
+            </div>
           </div>
         </div>
       ),
@@ -67,7 +72,6 @@ export default function TechnicalDeck() {
       title: "The problem",
       body: (
         <Slide
-          eyebrow="01 · The problem"
           title="Fares move faster than people decide."
           lede="You find a fare, you wait a day for a colleague or a visa, and it's gone. New York → Los Angeles for 28 December, the cheapest fare every day for two months:"
         >
@@ -88,7 +92,6 @@ export default function TechnicalDeck() {
       title: "Why a curve",
       body: (
         <Slide
-          eyebrow="02 · Why pm-AMM"
           title="Nobody trades this fare. A curve can still make a market in it."
           lede="Options need a market in the thing they cover. There will never be an order book for one route, one date, one cabin. pm-AMM, Paradigm's AMM for prediction markets, quotes a binary outcome from reserves alone, with liquidity that tightens as expiry nears."
         >
@@ -117,7 +120,6 @@ export default function TechnicalDeck() {
       title: "The ladder",
       body: (
         <Slide
-          eyebrow="03 · The product"
           title="A freeze is five binary markets, one for each step of a rise."
           lede={`Each step is its own pm-AMM market: "does the fare finish above this level?" Steps sit at the middle of each 5% band (2.5, 7.5 … 22.5% above the frozen fare), so the ladder pays, on average, exactly the rise you suffer, up to 25%.`}
         >
@@ -145,10 +147,10 @@ export default function TechnicalDeck() {
     {
       title: "Pricing",
       body: (
-        <Slide eyebrow="04 · Pricing" title="Priced on how fares actually move." className="">
+        <Slide title="Priced on how fares actually move." className="">
           <div className="grid grid-cols-3 gap-6">
             <Card>
-              <p className="font-code text-[12px] uppercase tracking-[0.2em] text-faint">Each step</p>
+              <p className="text-[18px] font-medium text-dim">Each step</p>
               <Formula>{"P(fare ≥ K) = Φ(d₂)\nd₂ = [ln(S/K) + μ − σ²T/2] / σ√T"}</Formula>
               <p className="mt-4 text-[17px] leading-[1.55] text-dim">
                 A digital option on a lognormal fare. <span className="text-text">σ</span> is measured per route from real
@@ -156,12 +158,12 @@ export default function TechnicalDeck() {
               </p>
             </Card>
             <Card>
-              <p className="font-code text-[12px] uppercase tracking-[0.2em] text-faint">The booking curve · drift</p>
+              <p className="text-[18px] font-medium text-dim">The booking curve · drift</p>
               <BookingCurve />
               <p className="mt-2 text-[16px] leading-[1.5] text-dim">Flat until 21 days out, then steps at the 21/14/7/3-day fences. Freeze early.</p>
             </Card>
             <Card>
-              <p className="font-code text-[12px] uppercase tracking-[0.2em] text-faint">Backtest · payout ÷ fees</p>
+              <p className="text-[18px] font-medium text-dim">Backtest · payout ÷ fees</p>
               <div className="mt-6">
                 <Bars
                   max={1.7}
@@ -184,13 +186,12 @@ export default function TechnicalDeck() {
       title: "Two sides",
       body: (
         <Slide
-          eyebrow="05 · Both sides of a route"
           title="Travellers mostly pay each other."
           lede="Someone who hasn't booked fears a rise. Someone who has booked fears a drop. Freza sells both, on the same fare reading, so whichever way the fare moves the other side's fees help fund the winners."
         >
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-6">
             <Card className="border-up/40">
-              <p className="font-code text-[12px] uppercase tracking-[0.2em] text-up">Freeze · protects a rise</p>
+              <div className="flex items-center gap-4"><TrendingUp className="h-14 w-14 text-up" strokeWidth={1.5} /><p className="text-[22px] font-medium text-up">Freeze protects a rise</p></div>
               <p className="mt-3 text-[30px] font-medium">Haven&apos;t booked yet</p>
               <p className="mt-2 text-[18px] text-dim">Five steps above the frozen fare. Book through Freza and the desk pays the freeze out on the spot.</p>
             </Card>
@@ -198,7 +199,7 @@ export default function TechnicalDeck() {
               <Node title="One fare reading" sub="settles both" tone="freza" className="text-center" />
             </div>
             <Card className="border-down/40">
-              <p className="font-code text-[12px] uppercase tracking-[0.2em] text-down">Drop cover · protects a fall</p>
+              <div className="flex items-center gap-4"><TrendingDown className="h-14 w-14 text-down" strokeWidth={1.5} /><p className="text-[22px] font-medium text-down">Drop cover protects a fall</p></div>
               <p className="mt-3 text-[30px] font-medium">Already booked</p>
               <p className="mt-2 text-[18px] text-dim">Five steps below the fare paid. Nothing to book; pays at the end if the fare has fallen.</p>
             </Card>
@@ -213,7 +214,6 @@ export default function TechnicalDeck() {
       title: "Buying on chain",
       body: (
         <Slide
-          eyebrow="06 · Buying a freeze"
           title="One swap per step, because compute binds before size."
           lede="A pm-AMM swap solves the invariant on chain. Measured on Solana: 567k–733k compute units per swap, against 1.4M per transaction. So five steps need five transactions, planned by measured size and compute."
         >
@@ -245,7 +245,6 @@ export default function TechnicalDeck() {
       title: "Settlement",
       body: (
         <Slide
-          eyebrow="07 · Settlement"
           title="No oracle prices one route on one date. So Freza reads it, and shows its work."
         >
           <div className="flex items-stretch">
@@ -282,7 +281,6 @@ export default function TechnicalDeck() {
       title: "Booking",
       body: (
         <Slide
-          eyebrow="08 · Booking"
           title="Book the flight, get paid in the same transaction."
           lede="The Freza desk buys the cover at booking. The customer signs the desk's offer; the server checks it and sends it, so the desk's limits see every payout that leaves."
         >
@@ -307,7 +305,7 @@ export default function TechnicalDeck() {
     {
       title: "The desk",
       body: (
-        <Slide eyebrow="09 · The desk" title="What the desk pays, and how much risk it takes.">
+        <Slide title="What the desk pays, and how much risk it takes.">
           <div className="grid grid-cols-[1.1fr_1fr] gap-8">
             <div className="space-y-6">
               <Formula>
@@ -315,7 +313,7 @@ export default function TechnicalDeck() {
                 {`         × (1 − ${DESK_CUT})`}
               </Formula>
               <Card className="p-6">
-                <p className="font-code text-[12px] uppercase tracking-[0.2em] text-faint">
+                <p className="text-[18px] font-medium text-dim">
                   Example · frozen at ${spot}, booked 7 days in at ${bookFare}
                 </p>
                 <table className="mt-4 w-full text-[17px] tabular-nums">
@@ -339,7 +337,7 @@ export default function TechnicalDeck() {
             </div>
             <div className="space-y-6">
               <Card>
-                <p className="font-code text-[12px] uppercase tracking-[0.2em] text-faint">Break-even cut · replayed on real histories</p>
+                <p className="text-[18px] font-medium text-dim">Break-even cut · replayed on real histories</p>
                 <div className="mt-6">
                   <Bars
                     max={45}
@@ -354,7 +352,7 @@ export default function TechnicalDeck() {
                 </div>
               </Card>
               <Card>
-                <p className="font-code text-[12px] uppercase tracking-[0.2em] text-faint">Limits that grow with the reserve</p>
+                <p className="text-[18px] font-medium text-dim">Limits that grow with the reserve</p>
                 <ul className="mt-3 space-y-2 text-[18px] text-dim">
                   <li><span className="text-text">40%</span> of the reserve paid out a day</li>
                   <li><span className="text-text">25%</span> carried on any one flight — it settles on one reading</li>
@@ -370,13 +368,12 @@ export default function TechnicalDeck() {
       title: "Rebalancer",
       body: (
         <Slide
-          eyebrow="10 · Keeping prices fair"
           title="Every freeze pushes a price up. The rebalancer pushes it back."
           lede="Buying YES moves the curve, and nothing moves it back, so after enough freezes a route costs more than it's worth. Each hour the desk sells the cover it bought at booking, or buys the other side, until each step is back at fair value × (1 + load)."
         >
           <div className="grid grid-cols-[1fr_420px] gap-10">
             <Card>
-              <p className="font-code text-[12px] uppercase tracking-[0.2em] text-faint">One real run · step price</p>
+              <p className="text-[18px] font-medium text-dim">One real run · step price</p>
               <p className="mt-2 flex gap-5 font-code text-[12px] text-faint">
                 <span><span className="mr-1.5 inline-block h-2 w-4 rounded-full bg-down/50" />before</span>
                 <span><span className="mr-1.5 inline-block h-2 w-4 rounded-full bg-up" />after</span>
@@ -417,8 +414,7 @@ export default function TechnicalDeck() {
       body: (
         <div className="flex h-full items-start gap-10 px-16 pb-24 pt-16">
           <div className="w-[330px] shrink-0">
-            <p className="font-code text-[13px] uppercase tracking-[0.22em] text-faint">11 · Architecture</p>
-            <h2 className="mt-4 text-[52px] font-medium leading-[1.04] tracking-[-0.035em]">One engine, browser to chain.</h2>
+            <h2 className="text-[52px] font-medium leading-[1.04] tracking-[-0.035em]">One engine, browser to chain.</h2>
             <p className="mt-6 text-[19px] leading-[1.55] text-dim">
               The pricing code that quotes a freeze also seeds its markets, values it at booking and backs 106 tests.
             </p>
@@ -432,7 +428,7 @@ export default function TechnicalDeck() {
     {
       title: "Roadmap",
       body: (
-        <Slide eyebrow="12 · What's next" title="From two routes to every route.">
+        <Slide title="From two routes to every route.">
           <div className="grid grid-cols-2 gap-6">
             <Card>
               <p className="text-[24px] font-medium">Any route, on demand</p>
@@ -471,28 +467,40 @@ export default function TechnicalDeck() {
       body: (
         <div className="relative h-full">
           <HeroBackground />
-          <div className="relative flex h-full flex-col justify-center px-24">
-            <p className="font-code text-[13px] uppercase tracking-[0.22em] text-text/70">The demo</p>
-            <h2 className="mt-4 text-[88px] font-medium leading-[0.98] tracking-[-0.045em]">Search. Freeze. Book.</h2>
-            <ol className="mt-12 grid max-w-[1200px] grid-cols-4 gap-5">
+          <div className="relative flex h-full flex-col items-center justify-center px-24 text-center">
+            <div className="relative">
+              <div className="absolute inset-[-40%] rounded-full bg-freza/25 blur-[60px]" aria-hidden />
+              <Logo className="relative h-[110px] w-[110px] rounded-[26px] shadow-[0_0_80px_rgba(56,189,248,0.35)] ring-1 ring-white/20" />
+            </div>
+            <h2 className="mt-8 text-[88px] font-medium leading-[0.98] tracking-[-0.045em]">Search. Freeze. Book.</h2>
+            <ol className="mt-12 grid w-full max-w-[1300px] grid-cols-4 gap-5 text-left">
               {[
-                ["Search", "Real Google Flights results for a route and date."],
-                ["Freeze", `Five swaps, one per step. About ${(ladder.pctOfNotional * 100).toFixed(0)}% of the fare.`],
-                ["Watch", "My holds reads the cover straight from the wallet's tokens."],
-                ["Book", "The desk pays the freeze out in the same transaction."],
-              ].map(([t, d], k) => (
-                <li key={t} className="rounded-[24px] border border-edge bg-black/60 p-6">
-                  <p className="font-code text-[13px] text-faint">{String(k + 1).padStart(2, "0")}</p>
-                  <p className="mt-3 text-[28px] font-medium">{t}</p>
-                  <p className="mt-2 text-[17px] leading-[1.5] text-dim">{d}</p>
-                </li>
-              ))}
+                [Search, "Search", "Real Google Flights results for a route and date."],
+                [Snowflake, "Freeze", `Five swaps, one per step. About ${(ladder.pctOfNotional * 100).toFixed(0)}% of the fare.`],
+                [Eye, "Watch", "My holds reads the cover straight from the wallet's tokens."],
+                [Ticket, "Book", "The desk pays the freeze out in the same transaction."],
+              ].map(([Icon, t, d]) => {
+                const I = Icon as typeof Search;
+                return (
+                  <li key={t as string} className="rounded-[24px] border border-edge bg-black/60 p-6">
+                    <I className="h-12 w-12 text-freza" strokeWidth={1.5} />
+                    <p className="mt-4 text-[28px] font-medium">{t as string}</p>
+                    <p className="mt-2 text-[17px] leading-[1.5] text-dim">{d as string}</p>
+                  </li>
+                );
+              })}
             </ol>
+            <a href="https://freza.luffyy.tech" target="_blank" rel="noreferrer" className="mt-12 font-code text-[26px] text-freza hover:underline">
+              freza.luffyy.tech
+            </a>
+            <div className="mt-6">
+              <BuiltOnSolana />
+            </div>
           </div>
         </div>
       ),
     },
   ];
 
-  return <Deck slides={slides} />;
+  return <Deck slides={slides} mark />;
 }
