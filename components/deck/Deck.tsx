@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 const W = 1600;
 const H = 900;
 
-export function Deck({ slides }: { slides: { title: string; body: ReactNode }[] }) {
+export function Deck({ slides, label = "technical deck" }: { slides: { title: string; body: ReactNode }[]; label?: string }) {
   const [i, setI] = useState(0);
   const [scale, setScale] = useState(1);
   const root = useRef<HTMLDivElement>(null);
@@ -74,7 +74,7 @@ export function Deck({ slides }: { slides: { title: string; body: ReactNode }[] 
 
         {/* Footer: wordmark, slide title, counter, progress. */}
         <div className="pointer-events-none absolute inset-x-16 bottom-8 flex items-center justify-between font-code text-[13px] uppercase tracking-[0.18em] text-faint">
-          <span>Freza · technical deck</span>
+          <span>Freza · {label}</span>
           <span className="normal-case tracking-normal">{slides[i]?.title}</span>
           <span className="tabular-nums">
             {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
