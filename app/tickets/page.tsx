@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Download, ExternalLink, Trash2 } from "lucide-react";
 import { BoardingPass } from "@/components/BookFlight";
 import { PageHeader } from "@/components/PageHeader";
@@ -14,13 +14,10 @@ type Sort = "flight" | "booked";
 
 /** One ticket with its actions: open, save as PDF, remove. */
 function TicketItem({ t, onRemove }: { t: DemoTicket; onRemove: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
   return (
     <div className="space-y-3">
-      <div ref={ref}>
-        <BoardingPass t={t} />
-      </div>
+      <BoardingPass t={t} />
       <div className="flex flex-wrap items-center gap-2">
         <Link href={`/tickets/${t.id}`} className="btn-ghost px-4 py-2 text-sm">
           <ExternalLink className="h-3.5 w-3.5" /> Open
@@ -30,10 +27,9 @@ function TicketItem({ t, onRemove }: { t: DemoTicket; onRemove: () => void }) {
           className="btn-ghost px-4 py-2 text-sm"
           disabled={saving}
           onClick={async () => {
-            if (!ref.current) return;
             setSaving(true);
             try {
-              await downloadTicketPdf(ref.current, t);
+              await downloadTicketPdf(t);
             } finally {
               setSaving(false);
             }

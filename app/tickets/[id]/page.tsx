@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { use, useRef, useState } from "react";
+import { use, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Download, Trash2 } from "lucide-react";
 import { BoardingPass } from "@/components/BookFlight";
@@ -15,7 +15,6 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
   const t = useTicket(decodeURIComponent(id));
   const { remove } = useTickets(null);
   const router = useRouter();
-  const sheet = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
 
   if (t === undefined) return <main className="shell pb-28 pt-28" />;
@@ -49,7 +48,7 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
         </p>
       </header>
 
-      <div ref={sheet} className="mx-auto grid max-w-[64rem] items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="mx-auto grid max-w-[64rem] items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <BoardingPass t={t} />
 
         <section className="card-muted px-7 py-7">
@@ -87,10 +86,9 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
               className="btn-primary w-full py-3.5"
               disabled={saving}
               onClick={async () => {
-                if (!sheet.current) return;
                 setSaving(true);
                 try {
-                  await downloadTicketPdf(sheet.current, t);
+                  await downloadTicketPdf(t);
                 } finally {
                   setSaving(false);
                 }
