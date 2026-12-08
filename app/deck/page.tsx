@@ -398,7 +398,7 @@ export default function TechnicalDeck() {
             <div className="flex flex-col justify-center gap-8">
               <Stat label="Per hold, per run" value="10 mUSDC" note="so every hold gets its turn" />
               <Stat label="Per day" value="60 mUSDC" />
-              <Stat label="Reserve floor" value="300 mUSDC" note="payouts at booking come first" tone="freza" />
+              <Stat label="Stops buying at" value="300 mUSDC" note="of reserve, so payouts at booking come first" tone="freza" />
             </div>
           </div>
         </Slide>
