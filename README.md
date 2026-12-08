@@ -189,7 +189,7 @@ only if those files move to a small database or object store that the keeper als
 ## Repo map
 
 ```
-app/                 landing · /lock (routes, then seats → review) · /positions · /how-it-works · /stats
+app/                 landing · /lock (routes, then seats → review) · /positions · /how-it-works · /tickets · /wallet
 components/          LockFlow · BuyPanel · PayoutDisclosure · PositionCard · Hash · Navbar · …
 lib/
   pricing-core.cjs   the pricing engine, shared by app, keeper and tests

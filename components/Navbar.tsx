@@ -15,16 +15,16 @@ const GITHUB: NavLink = { href: "https://github.com/Khalid-000-ME/freza", label:
 /* What the bar offers depends on what the page is for. */
 const LINKS: Record<Mode, NavLink[]> = {
   /* Selling the idea: explain it, prove it. */
-  landing: [{ href: "/how-it-works", label: "How it works" }, { href: "/stats", label: "Traction" }, { href: "/positions", label: "My holds" }, GITHUB],
+  landing: [{ href: "/how-it-works", label: "How it works" }, { href: "/positions", label: "My holds" }, GITHUB],
   /* Using the product: get around it. */
   app: [{ href: "/flights", label: "Flights" }, { href: "/lock", label: "Routes" }, { href: "/positions", label: "My holds" }, { href: "/wallet", label: "Wallet" }],
   /* Reading: the other reading pages, and a way into the product. */
-  read: [{ href: "/how-it-works", label: "How it works" }, { href: "/stats", label: "Traction" }, { href: "/positions", label: "My holds" }, GITHUB],
+  read: [{ href: "/how-it-works", label: "How it works" }, { href: "/positions", label: "My holds" }, GITHUB],
 };
 
 function modeOf(path: string): Mode {
   if (path === "/") return "landing";
-  if (path.startsWith("/how-it-works") || path.startsWith("/stats")) return "read";
+  if (path.startsWith("/how-it-works")) return "read";
   return "app";
 }
 
@@ -49,7 +49,6 @@ function crumbOf(path: string, params: URLSearchParams): string | null {
   if (path.startsWith("/tickets/")) return "Ticket";
   if (path.startsWith("/tickets")) return "Tickets";
   if (path.startsWith("/how-it-works")) return "How it works";
-  if (path.startsWith("/stats")) return "Traction";
   return null;
 }
 
