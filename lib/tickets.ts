@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 
 /**
- * Tickets: a record of a booking, kept in this browser beside
- * the wallet that paid for it. The payment itself is a real devnet mUSDC
- * transfer; the ticket is not an airline booking.
+ * Tickets: a record of a booking, kept in this browser beside the wallet that
+ * made it. The booking itself is the on-chain transaction that handed the
+ * freeze's cover to the desk and paid its value out; the ticket is not an
+ * airline booking.
  */
 export type DemoTicket = {
   id: string;
@@ -20,13 +21,16 @@ export type DemoTicket = {
   departs: string;
   arrives: string;
   seats: number;
-  /** USD per seat, from the saved fare search. */
+  /** USD per seat: the picked flight's real fare on the day of booking. */
   pricePerSeat: number;
-  /** What the hold pays at the fare on the day of booking. */
+  /**
+   * What the freeze paid out, in mUSDC. For a booking made before payouts at
+   * booking (paidOut unset), an estimate until it is collected from My holds.
+   */
   holdValueAtBooking: number;
   /** The fare when it was frozen, per seat. */
   heldFare?: number;
-  /** The cheapest fare on the day of booking, per seat (sampled). */
+  /** The cheapest fare on the day of booking, per seat: what the payout was valued at. */
   fareAtBooking?: number;
   signature: string;
   bookedAt: number;
