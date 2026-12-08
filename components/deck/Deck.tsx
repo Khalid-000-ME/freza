@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/Logo";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 /*
@@ -10,7 +11,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 const W = 1600;
 const H = 900;
 
-export function Deck({ slides, label = "technical deck" }: { slides: { title: string; body: ReactNode }[]; label?: string }) {
+export function Deck({ slides, label = "technical deck", mark = false }: { slides: { title: string; body: ReactNode }[]; label?: string; mark?: boolean }) {
   const [i, setI] = useState(0);
   const [scale, setScale] = useState(1);
   const root = useRef<HTMLDivElement>(null);
@@ -72,9 +73,22 @@ export function Deck({ slides, label = "technical deck" }: { slides: { title: st
           </section>
         ))}
 
+        {/* Pitch: the mark top right on every slide but the title. */}
+        {mark && i > 0 ? (
+          <div className="pointer-events-none absolute right-16 top-14 flex items-center gap-3">
+            <Logo className="h-14 w-14 rounded-[14px] shadow-[0_0_48px_rgba(56,189,248,0.35)] ring-1 ring-white/20" />
+            <span className="text-[30px] font-medium tracking-[-0.03em]">Freza</span>
+          </div>
+        ) : null}
+
         {/* Footer: wordmark, slide title, counter, progress. */}
         <div className="pointer-events-none absolute inset-x-16 bottom-8 flex items-center justify-between font-code text-[13px] uppercase tracking-[0.18em] text-faint">
-          <span>Freza · {label}</span>
+          <span className="flex items-center gap-3">
+            {mark ? <Logo className="h-8 w-8 rounded-[8px] ring-1 ring-white/20" /> : null}
+            <span>
+              {mark ? <span className="text-[16px] font-medium normal-case tracking-[-0.01em] text-text">Freza</span> : "Freza"} · {label}
+            </span>
+          </span>
           <span className="normal-case tracking-normal">{slides[i]?.title}</span>
           <span className="tabular-nums">
             {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}

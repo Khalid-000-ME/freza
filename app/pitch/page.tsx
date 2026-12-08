@@ -66,12 +66,13 @@ export default function PitchDeck() {
           <div className="absolute inset-x-0 bottom-[-64%] mx-auto aspect-square w-[60%] opacity-90">
             <HeroGlobe />
           </div>
-          <div className="relative flex h-full flex-col items-center px-16 pt-[170px] text-center">
-            <div className="flex items-center gap-3 rounded-full border border-edge-strong bg-black/50 px-4 py-2">
-              <Logo className="h-5 w-5" />
-              <span className="font-code text-[13px] uppercase tracking-[0.22em] text-dim">Freza</span>
+          <div className="relative flex h-full flex-col items-center px-16 pt-[96px] text-center">
+            <div className="relative">
+              <div className="absolute inset-[-40%] rounded-full bg-freza/25 blur-[60px]" aria-hidden />
+              <Logo className="relative h-[150px] w-[150px] rounded-[34px] shadow-[0_0_80px_rgba(56,189,248,0.35)] ring-1 ring-white/20" />
             </div>
-            <h1 className="mt-8 text-[124px] font-medium leading-[0.95] tracking-[-0.05em]">Freeze the fare.</h1>
+            <p className="mt-6 text-[44px] font-medium tracking-[-0.03em]">Freza</p>
+            <h1 className="mt-6 text-[124px] font-medium leading-[0.95] tracking-[-0.05em]">Freeze the fare.</h1>
             <p className="mt-7 max-w-[40ch] text-[28px] leading-[1.45] text-dim">
               Book when you&apos;re ready. Get paid if it moved.
             </p>
@@ -281,5 +282,5 @@ export default function PitchDeck() {
     },
   ];
 
-  return <Deck slides={slides} label="pitch" />;
+  return <Deck slides={slides} label="pitch" mark />;
 }
